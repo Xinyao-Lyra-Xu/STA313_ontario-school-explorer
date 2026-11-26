@@ -152,9 +152,56 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
 .trend-title { font-size: 1rem; font-weight: 700; margin: 0; }
 .trend-note { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
 
+/* ---- Stage 3: interaction states ---- */
+.list-key { display: none; }
+.school-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.btn-compare.is-added { border-color: var(--ink); }
+.btn-compare.is-added:hover { border-color: var(--teal); color: var(--teal); }
+
+.map-wrap { position: relative; }
+.map-empty { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center;
+  justify-content: center; pointer-events: none; }
+.map-empty > div { background: rgba(255,255,255,.94); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 18px; color: var(--muted); font-weight: 600; }
+
+/* Map labels: number inside selected markers, names beside selected/inspected markers. */
+.leaflet-tooltip.map-num, .leaflet-tooltip.map-name { background: transparent; border: 0;
+  box-shadow: none; padding: 0; }
+.leaflet-tooltip.map-num:before, .leaflet-tooltip.map-name:before { display: none; }
+.leaflet-tooltip.map-num { font: 700 12px/1 Inter, system-ui, sans-serif; color: var(--ink); }
+.leaflet-tooltip.map-name { font: 600 12px/1.2 Inter, system-ui, sans-serif; color: var(--ink);
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
+.leaflet-tooltip.map-name-inspected { color: var(--teal); }
+
+/* 1d details */
+.details-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(140px, .6fr) minmax(0, 1.2fr);
+  gap: 24px; align-items: start; }
+.detail-facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; font-size: 1.02rem; }
+.detail-chip { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px;
+  font-size: .85rem; color: var(--muted); }
+.detail-note { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+.detail-big { font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.detail-big-na { font-size: 1.05rem; color: var(--muted); font-weight: 600; }
+.detail-big-label { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+.details-side p { margin: 0 0 8px; }
+.detail-key { color: var(--muted); }
+
+/* 1e tray chips */
+.tray-chip-num { font-weight: 700; }
+.tray-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tray-chip-remove:hover { color: var(--ink); }
+
+/* View 2: 2a selected schools, validation */
+.selected-list { display: flex; flex-wrap: wrap; gap: 14px 56px; }
+.selected-item { display: flex; gap: 12px; align-items: flex-start; }
+.selected-item .num-badge { width: 34px; height: 34px; font-size: .95rem; }
+.selected-name { font-weight: 700; font-size: 1.2rem; line-height: 1.2; }
+.selected-meta { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.compare-invalid { text-align: center; padding: 48px 20px; margin-top: 16px; color: var(--muted); }
+
 /* ---- Responsive: stack map and list on narrow screens ---- */
 @media (max-width: 992px) {
-  .main-grid, .compare-two { grid-template-columns: 1fr; }
+  .main-grid, .compare-two, .details-grid { grid-template-columns: 1fr; }
   .tray { grid-template-columns: 1fr; }
   .tray-slots { grid-template-columns: 1fr; }
   .app-shell { padding: 20px 16px; }
