@@ -40,9 +40,6 @@ vignettes/*.pdf
 .Renviron
 .env
 
-# pkgdown site
-docs/
-
 # translation temp files
 po/*~
 
@@ -53,3 +50,9 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Project: data files not used by the app (board-level enrolment, OW/ODSP)
+data/ont-sa-characteristic-*.csv
+data/ont-school-enrlmnt-*.csv
+# Duplicate of docs/report.pdf
+/report.pdf
