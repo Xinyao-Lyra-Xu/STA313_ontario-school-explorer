@@ -317,7 +317,8 @@ make_server <- function(data) {
         size <- if (nrow(s) && !is.na(s$enrolment_value[1]))
           paste(fmt_int(s$enrolment_value[1]), "students") else "Enrolment unavailable"
         grades <- if (nrow(s)) grades_label(s$grade_range[1]) else NULL
-        div(class = "selected-item", `data-id` = sel[k],
+        div(class = "selected-item", `data-id` = sel[k], tabindex = "0",
+            `aria-label` = paste("Highlight", name_of(sel[k]), "in all charts"),
             number_badge(k),
             div(div(class = "selected-name", name_of(sel[k])),
                 div(class = "selected-meta", paste(c(grades, size), collapse = " · "))))
