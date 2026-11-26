@@ -25,7 +25,11 @@ base_layout <- function(p, ..., showlegend = FALSE) {
            hoverlabel = list(bgcolor = "#FFFFFF", bordercolor = "#DDE3E3",
                              font = list(family = CH_FONT, color = CH_INK, size = 12)),
            showlegend = showlegend, ...) |>
-    config(displayModeBar = FALSE, responsive = TRUE)
+    config(displayModeBar = FALSE, responsive = TRUE) |>
+    # Linked hover (Stage 5): www/app.js binds plotly_hover/unhover on every chart.
+    # Traces are tagged with meta ("sel" numbered markers, "line" trend lines, "ctx"
+    # context dots) and school-specific annotations carry name = school_id.
+    htmlwidgets::onRender("function(el) { if (window.oseBindPlot) window.oseBindPlot(el); }")
 }
 
 numbered_marker <- function(size = 22) {
@@ -44,7 +48,7 @@ size_plot <- function(others, sel) {
   if (nrow(others)) {
     p <- p |> add_trace(
       data = others, x = ~enrolment_value, y = ~jit(school_id), type = "scatter",
-      mode = "markers", name = "Other schools", showlegend = TRUE,
+      mode = "markers", name = "Other schools", showlegend = TRUE, meta = "ctx",
       marker = list(size = 11, color = CH_OTHER_FILL, line = list(color = CH_OTHER_LINE, width = 1)),
       text = ~paste0(school_name, "<br>", formatC(enrolment_value, format = "d", big.mark = ","),
                      " students"),
@@ -54,7 +58,7 @@ size_plot <- function(others, sel) {
   if (nrow(sel)) {
     p <- p |> add_trace(
       data = sel, x = ~enrolment_value, y = 0, type = "scatter", mode = "markers+text",
-      name = "Selected", showlegend = FALSE, customdata = ~school_id,
+      name = "Selected", showlegend = FALSE, customdata = ~school_id, meta = "sel",
       marker = numbered_marker(26), text = ~num, textposition = "middle center",
       textfont = list(color = CH_INK, size = 13, family = CH_FONT),
       hovertext = ~paste0(num, " · ", school_name, "<br>",
@@ -69,7 +73,7 @@ size_plot <- function(others, sel) {
       last_x <- sel$enrolment_value[i]
     }
     ann <- lapply(seq_len(nrow(sel)), function(i) list(
-      x = sel$enrolment_value[i], y = 0, xref = "x", yref = "y",
+      name = sel$school_id[i], x = sel$enrolment_value[i], y = 0, xref = "x", yref = "y",
       text = paste0("<b>", short_name(sel$school_name[i], 36), "</b> · ",
                     formatC(sel$enrolment_value[i], format = "d", big.mark = ",")),
       showarrow = TRUE, arrowhead = 0, arrowwidth = 1, arrowcolor = CH_INK,
@@ -105,12 +109,14 @@ dot_plot <- function(rows, source) {
     lapply(c(0, 50, 100), function(v) list(type = "line", xref = "x", yref = "paper", x0 = v, x1 = v,
                                            y0 = 0, y1 = 1, line = list(color = CH_GRID, width = 1))))
   ann <- lapply(which(!has), function(i) list(
+    name = rows$school_id[i],
     x = 1, y = rows$y[i], xref = "x", yref = "y", xanchor = "left", showarrow = FALSE,
     text = paste0("N/A — ", rows$status[i]), bgcolor = "#FFFFFF",
     font = list(size = 12, color = CH_MUTED)))
   # Printed values sit to the right of the numbered marker (annotation + pixel shift,
   # so they never overlap the marker).
   ann <- c(ann, lapply(which(has), function(i) list(
+    name = rows$school_id[i],
     x = rows$value[i], y = rows$y[i], xref = "x", yref = "y", xanchor = "left", xshift = 15,
     showarrow = FALSE, text = paste0("<b>", rows$value[i], "%</b>"),
     font = list(size = 14, color = CH_INK))))
@@ -119,7 +125,7 @@ dot_plot <- function(rows, source) {
     d <- rows[has, ]
     p <- p |>
       add_trace(data = d, x = ~value, y = ~y, type = "scatter", mode = "markers+text",
-                customdata = ~school_id, marker = numbered_marker(24), text = ~num,
+                customdata = ~school_id, meta = "sel", marker = numbered_marker(24), text = ~num,
                 textposition = "middle center",
                 textfont = list(color = CH_INK, size = 12, family = CH_FONT),
                 hovertext = ~paste0(num, " · ", school_name,
@@ -162,7 +168,7 @@ trend_plot <- function(tr, labels, bands, y_range, source) {
     d <- d[order(d$x), ]
     p <- p |> add_trace(
       data = d, x = ~x, y = ~value, type = "scatter", mode = "lines+markers",
-      connectgaps = FALSE, customdata = ~school_id,
+      connectgaps = FALSE, customdata = ~school_id, meta = "line",
       line = list(color = CH_INK, width = 2), marker = list(size = 7, color = CH_INK),
       hovertext = ~paste0(num, " · ", school_name, "<br>", labels[x], ": ",
                           ifelse(is.na(value), "no data", paste0(value, "%"))),
@@ -179,6 +185,7 @@ trend_plot <- function(tr, labels, bands, y_range, source) {
     for (k in seq_along(o)[-1]) ly[o[k]] <- max(ly[o[k]], ly[o[k - 1]] + gap)
     if (max(ly) > y_range[2]) ly <- ly - (max(ly) - y_range[2])
     ann <- c(ann, lapply(seq_len(nrow(e)), function(i) list(
+      name = e$school_id[i],
       x = e$x[i], y = ly[i], xref = "x", yref = "y", xanchor = "left", xshift = 8,
       showarrow = FALSE, text = paste0("<b>", e$num[i], "</b> · ", e$value[i], "%"),
       font = list(size = 12, color = CH_INK))))
@@ -192,7 +199,7 @@ trend_plot <- function(tr, labels, bands, y_range, source) {
     starts <- which(!is.na(d$value) & c(TRUE, is.na(head(d$value, -1))))
     end_x <- if (length(ends)) e$x[e$school_id == id] else integer(0)
     for (s in starts) if (!d$x[s] %in% end_x)   # a lone final point already has the end label
-      st[[length(st) + 1]] <- d[s, c("x", "value", "num")]
+      st[[length(st) + 1]] <- d[s, c("school_id", "x", "value", "num")]
   }
   if (length(st)) {
     st <- do.call(rbind, st)
@@ -204,6 +211,7 @@ trend_plot <- function(tr, labels, bands, y_range, source) {
       st$ly[i] <- ly[i]
     }
     ann <- c(ann, lapply(seq_len(nrow(st)), function(i) list(
+      name = st$school_id[i],
       x = st$x[i], y = st$ly[i], xref = "x", yref = "y", xanchor = "right", xshift = -7,
       showarrow = FALSE, text = st$num[i], font = list(size = 11, color = CH_MUTED))))
   }

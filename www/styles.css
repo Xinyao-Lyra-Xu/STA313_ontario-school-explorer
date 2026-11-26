@@ -199,6 +199,13 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
 .selected-meta { color: var(--muted); font-size: .9rem; margin-top: 2px; }
 .compare-invalid { text-align: center; padding: 48px 20px; margin-top: 16px; color: var(--muted); }
 
+/* ---- Stage 5: linked highlight in 2a ---- */
+.selected-item { cursor: default; border-radius: 8px; padding: 2px 6px 2px 2px; transition: opacity .12s; }
+.selected-item:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.selected-item.is-hl .num-badge { background: var(--teal); border-color: var(--teal); color: #fff; }
+.selected-item.is-hl .selected-name { color: var(--teal); }
+.selected-list.has-hl .selected-item:not(.is-hl) { opacity: .4; }
+
 /* ---- Stage 4: chart captions ---- */
 .chart-period { color: var(--muted); font-size: .82rem; margin: 6px 0 0; }
 .chart-gap { font-weight: 700; margin: 6px 0 0; }
