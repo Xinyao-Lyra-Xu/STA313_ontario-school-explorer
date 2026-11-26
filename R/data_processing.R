@@ -1,0 +1,213 @@
+# R/data_processing.R
+# Load, clean, standardise and derive fields for the Ontario School Explorer.
+# Every rule below is documented in docs/DATA_NOTES.md (section numbers in comments).
+# Called once at app start-up via load_school_data().
+
+library(readr)
+library(dplyr)
+library(tidyr)
+
+# ---- Constants (single place to change group decisions) ----------------------
+
+DATA_PATH      <- file.path("data", "ont-school-demo-info.csv")
+CROSSWALK_PATH <- file.path("data", "municipality_crosswalk.csv")
+
+# D6 (pending group confirmation): special-purpose schools excluded by default.
+EXCLUDED_SPECIAL_CONDITIONS <- c("Adult", "Online School", "Continuing Education")
+
+# D2 (pending group confirmation): first record year of the destreamed Grade 9 math.
+# Before this year math is reported as separate Academic / Applied results; the 2f
+# math trend starts here and never joins the two eras.
+MATH_DESTREAMED_START <- "2021-2022"
+
+# D3: record years that carry one EQAO assessment block. The ministry's resource note
+# for the 2019-20 file states its EQAO data is based on 2018-19, and the values are
+# identical across these three record years (DATA_NOTES s.9).
+CARRIED_BLOCK        <- c("2018-2019", "2019-2020", "2020-2021")
+CARRIED_BLOCK_PERIOD <- "2018-2019"
+
+DEFAULT_MUNICIPALITY <- "Toronto"   # D7
+
+# Missing-value statuses (D4). Only these two are used for missing values.
+STATUS_REPORTED     <- "Reported"
+STATUS_NA_STRUCT    <- "Not applicable"
+STATUS_NOT_REPORTED <- "Not reported in source data"
+
+# Assessment measures: internal key -> source column.
+MEASURES <- c(
+  math          = "percentage_of_grade_9_students_achieving_the_provincial_standard_in_mathematics",
+  math_academic = "percentage_of_grade_9_students_achieving_the_provincial_standard_in_academic_mathematics",
+  math_applied  = "percentage_of_grade_9_students_achieving_the_provincial_standard_in_applied_mathematics",
+  osslt         = "percentage_of_students_that_passed_the_grade_10_osslt_on_their_first_attempt"
+)
+
+# "2024-2025" -> "2024–25" for display.
+year_label <- function(y) paste0(substr(y, 1, 4), "–", substr(y, 8, 9))
+
+# ---- Grade 9 filter (DATA_NOTES s.5) -----------------------------------------
+
+offers_grade_9 <- function(grade_range) {
+  to_num <- function(g) {
+    g <- toupper(trimws(g))
+    ifelse(g == "JK", -1, ifelse(g %in% c("K", "SK"), 0, suppressWarnings(as.numeric(g))))
+  }
+  lo <- to_num(sub("-.*$", "", grade_range))
+  hi <- to_num(sub("^.*-", "", grade_range))
+  !is.na(lo) & !is.na(hi) & lo <= 9 & hi >= 9
+}
+
+# ---- Percentage scale correction (D1, DATA_NOTES s.8) ------------------------
+# Scale is decided per column x record year:
+#   * column-year max <= 1           -> whole column-year is proportions: x100.
+#   * column-year mixed (some non-integer values in (0,1), others > 1):
+#       - non-integer values in (0,1) -> x100 (unambiguous);
+#       - values exactly 1            -> AMBIGUOUS (1% or 100%): set to NA, listed;
+#       - values exactly 0            -> AMBIGUOUS but identical on both scales:
+#                                        kept as 0, listed;
+#       - values > 1                  -> unchanged.
+#   * otherwise                       -> percent scale, unchanged.
+# Returns the corrected values plus per-cell flags.
+correct_scale <- function(v, year) {
+  out <- v
+  corrected <- ambiguous <- rep(FALSE, length(v))
+  for (y in unique(year)) {
+    i <- which(year == y & !is.na(v))
+    if (!length(i)) next
+    vy <- v[i]
+    frac <- vy > 0 & vy < 1 & vy != round(vy)
+    if (max(vy) <= 1) {
+      out[i] <- round(vy * 100)
+      corrected[i] <- vy != 0          # 0 stays 0; count only real changes
+    } else if (any(frac)) {
+      out[i[frac]] <- round(vy[frac] * 100)
+      corrected[i[frac]] <- TRUE
+      amb1 <- vy == 1
+      out[i[amb1]] <- NA
+      ambiguous[i[amb1 | vy == 0]] <- TRUE
+    }
+  }
+  list(value = out, corrected = corrected, ambiguous = ambiguous)
+}
+
+# ---- Main loader ---------------------------------------------------------------
+
+load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) {
+  raw <- read_csv(path, col_types = cols(.default = col_character()),
+                  na = character(0), progress = FALSE)
+  crosswalk <- read_csv(crosswalk_path, col_types = cols(.default = col_character()),
+                        progress = FALSE)
+
+  g9_all <- raw |>
+    filter(school_level == "Secondary", offers_grade_9(grade_range))
+
+  # D6 exclusion log (per record year), then drop.
+  exclusion_log <- g9_all |>
+    filter(school_special_condition_code %in% EXCLUDED_SPECIAL_CONDITIONS) |>
+    count(year, school_special_condition_code, name = "schools")
+  g9 <- g9_all |>
+    filter(!school_special_condition_code %in% EXCLUDED_SPECIAL_CONDITIONS)
+
+  # ---- School attributes (one row per school x record year) ----
+  schools <- g9 |>
+    mutate(
+      latitude  = suppressWarnings(as.numeric(latitude)),
+      longitude = suppressWarnings(as.numeric(longitude)),
+      has_location = !is.na(latitude) & !is.na(longitude),
+      # Enrolment: numeric value + raw status code ("SP" or "NA" in source). UI shows
+      # "Enrolment unavailable" for both (D4: never call it "suppressed").
+      enrolment_value  = suppressWarnings(as.numeric(enrolment)),
+      enrolment_status = ifelse(is.na(enrolment_value), STATUS_NOT_REPORTED, STATUS_REPORTED),
+      enrolment_source_code = ifelse(is.na(enrolment_value), enrolment, NA_character_),
+      municipality_original = na_if(municipality, "NA"),
+      school_language = na_if(school_language, "NA"),
+      street = na_if(street, "NA"), city = na_if(city, "NA"),
+      postal_code = na_if(postal_code, "NA")
+    ) |>
+    left_join(crosswalk |> select(original, municipality_clean = clean),
+              by = c("municipality_original" = "original")) |>
+    mutate(
+      # D5 row-level guard: the Hamilton relabel only applies inside the City of
+      # Hamilton (west of 79.5 W). A row east of that keeps the real township name.
+      municipality_clean = ifelse(
+        municipality_original %in% "Hamilton, Township of" &
+          (is.na(longitude) | longitude > -79.5),
+        "Hamilton Township", municipality_clean),
+      year_label = year_label(year)
+    ) |>
+    select(school_id = school_number, year, year_label, school_name, school_type,
+           school_language, special_condition = school_special_condition_code,
+           grade_range, board_number, board_name, street, city, postal_code,
+           municipality = municipality_clean, municipality_original,
+           enrolment_value, enrolment_status, enrolment_source_code,
+           latitude, longitude, has_location)
+
+  # ---- Assessments (long: school x record year x measure) ----
+  scale_log <- list()
+  assess <- lapply(names(MEASURES), function(m) {
+    v <- suppressWarnings(as.numeric(g9[[MEASURES[[m]]]]))
+    sc <- correct_scale(v, g9$year)
+    scale_log[[m]] <<- tibble(year = g9$year, corrected = sc$corrected, ambiguous = sc$ambiguous)
+    tibble(school_id = g9$school_number, year = g9$year, measure = m,
+           value = sc$value, scale_corrected = sc$corrected, scale_ambiguous = sc$ambiguous,
+           raw_value = v)
+  }) |> bind_rows()
+
+  is_pre <- assess$year < MATH_DESTREAMED_START
+  structural_na <- (assess$measure == "math" & is_pre) |
+                   (assess$measure %in% c("math_academic", "math_applied") & !is_pre)
+  assessments <- assess |>
+    mutate(
+      status = case_when(
+        structural_na   ~ STATUS_NA_STRUCT,
+        !is.na(value)   ~ STATUS_REPORTED,
+        TRUE            ~ STATUS_NOT_REPORTED),
+      # D3: assessment period shown to users (the block is labelled 2018-19).
+      assessment_period = ifelse(year %in% CARRIED_BLOCK, CARRIED_BLOCK_PERIOD, year),
+      assessment_label  = year_label(assessment_period),
+      carried_forward   = year %in% setdiff(CARRIED_BLOCK, CARRIED_BLOCK_PERIOD)
+    )
+
+  # D3: carried record years (2019-20, 2020-21) show the block's source record
+  # (2018-19) for the same school, so the block has one value everywhere. Falls back to
+  # the row's own value if the school has no 2018-19 record.
+  block_src <- assessments |>
+    filter(year == CARRIED_BLOCK_PERIOD) |>
+    select(school_id, measure, src_value = value, src_status = status)
+  assessments <- assessments |>
+    left_join(block_src, by = c("school_id", "measure")) |>
+    mutate(
+      use_src = carried_forward & !is.na(src_status),
+      value   = ifelse(use_src, src_value, value),
+      status  = ifelse(use_src, src_status, status)
+    ) |>
+    select(-src_value, -src_status, -use_src)
+
+  # Audit tables for DATA_NOTES.
+  scale_summary <- bind_rows(scale_log, .id = "measure") |>
+    group_by(measure, year) |>
+    summarise(converted = sum(corrected), ambiguous = sum(ambiguous), .groups = "drop") |>
+    filter(converted > 0 | ambiguous > 0)
+  ambiguous_cells <- assessments |>
+    filter(scale_ambiguous) |>
+    left_join(schools |> select(school_id, year, school_name, board_name),
+              by = c("school_id", "year")) |>
+    select(measure, year, school_id, school_name, board_name, raw_value, value)
+  relabel_log <- schools |>
+    filter(municipality_original %in% "Hamilton, Township of") |>
+    distinct(school_id, municipality, latitude, longitude, .keep_all = FALSE) |>
+    group_by(school_id, municipality) |>
+    summarise(lat = first(latitude), lon = first(longitude), .groups = "drop")
+
+  list(
+    schools = schools,
+    assessments = assessments,
+    years = sort(unique(schools$year), decreasing = TRUE),
+    audit = list(exclusions = exclusion_log, scale = scale_summary,
+                 ambiguous = ambiguous_cells, hamilton_relabel = relabel_log)
+  )
+}
+
+# Filter choices for one record year (used by 1a).
+municipality_choices <- function(schools, yr) {
+  sort(unique(na.omit(schools$municipality[schools$year == yr])))
+}
