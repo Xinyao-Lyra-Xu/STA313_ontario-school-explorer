@@ -199,6 +199,14 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
 .selected-meta { color: var(--muted); font-size: .9rem; margin-top: 2px; }
 .compare-invalid { text-align: center; padding: 48px 20px; margin-top: 16px; color: var(--muted); }
 
+/* ---- Stage 4: chart captions ---- */
+.chart-period { color: var(--muted); font-size: .82rem; margin: 6px 0 0; }
+.chart-gap { font-weight: 700; margin: 6px 0 0; }
+.chart-note { color: var(--muted); font-size: .82rem; margin: 4px 0 0; }
+.trend-empty { min-height: 120px; display: flex; align-items: center; justify-content: center;
+  text-align: center; color: var(--muted); font-size: .9rem; padding: 12px; }
+.compare-block .plotly, .trend-card .plotly { margin-top: 6px; }
+
 /* ---- Responsive: stack map and list on narrow screens ---- */
 @media (max-width: 992px) {
   .main-grid, .compare-two, .details-grid { grid-template-columns: 1fr; }
