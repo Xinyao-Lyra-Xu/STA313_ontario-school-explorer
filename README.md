@@ -85,6 +85,8 @@ The app is deployed to shinyapps.io from the repository root:
 rsconnect::deployApp(appName = "ontario-school-explorer")
 ```
 
+**shinyapps.io does not update itself from GitHub.** The live app only changes when someone runs `deployApp()` again. After a pull request is merged into `main`, check out the updated `main` and redeploy with the command above. It updates the existing app at the same URL.
+
 `.rscignore` and `data/.rscignore` keep `scripts/`, `docs/`, `report.pdf` and the unused data files out of the upload, which is 13 files. rsconnect applies each `.rscignore` only to its own folder. Deployment credentials live in your local rsconnect configuration and are never committed (`rsconnect/` is in `.gitignore`).
 
 ## Project structure

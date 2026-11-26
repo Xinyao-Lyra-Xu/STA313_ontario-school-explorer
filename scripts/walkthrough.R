@@ -316,6 +316,23 @@ check("E2", "municipality change empties the tray and names the dropped schools"
       wait_js(paste0(n_tray, " === 0 && /Removed from comparison/.test($('.shiny-notification').text())")))
 map_fits("E1", "Ottawa after tray drop")
 
+cat("\n== E11 responsive layout ==\n")
+set_muni("Toronto")
+for (w in c(800, 1024, 1280)) {
+  b$Emulation$setDeviceMetricsOverride(width = w, height = 1000, deviceScaleFactor = 1, mobile = FALSE)
+  Sys.sleep(1.5)
+  r <- js("(function(){var m=document.querySelector('.panel-map').getBoundingClientRect(), l=document.querySelector('.panel-list').getBoundingClientRect(), lines=0;
+    document.querySelectorAll('.school-row .school-name').forEach(function(e){var lh=parseFloat(getComputedStyle(e).lineHeight)||16;
+      lines=Math.max(lines, Math.round(e.getBoundingClientRect().height/lh));});
+    return {stacked: l.top >= m.bottom - 1, lines: lines, overflow: document.documentElement.scrollWidth > window.innerWidth + 1};})()")
+  check("E11", sprintf("%dpx: %s, school names <= 2 lines, no horizontal scroll", w,
+                       if (w < 1100) "map and list stacked" else "side by side"),
+        r$lines <= 2 && !r$overflow && identical(r$stacked, w < 1100),
+        sprintf("(stacked %s, max %s lines)", r$stacked, r$lines))
+  if (w == 800) shot("E11_responsive_800.png")
+}
+b$Emulation$setDeviceMetricsOverride(width = 1600, height = 1400, deviceScaleFactor = 1, mobile = FALSE)
+
 cat("\n== E10 app log ==\n")
 if (is.null(app)) {
   cat("[SKIP] E10  app log not available for a deployed app (see rsconnect::showLogs())\n")

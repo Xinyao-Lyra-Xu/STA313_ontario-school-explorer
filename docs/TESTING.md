@@ -3,7 +3,7 @@
 **Date tested:** 2026-11-26
 **Environment:** Windows 11, R 4.6.2, Microsoft Edge (headless, Chromium), 1600 × 1400 window (plus a resize to 1200 × 1300)
 **Packages:** shiny 1.15.0, bslib 0.12.0, leaflet 2.2.3, plotly 4.12.1, dplyr 1.2.1, tidyr 1.3.2, readr 2.2.0
-**Result:** 44 of 44 automated checks passed; the app logged no warnings or errors.
+**Result:** 47 of 47 automated checks passed; the app logged no warnings or errors.
 
 Each check runs in a real browser with real clicks and mouse events, using the real dataset. Results are not computed in R directly.
 
@@ -15,7 +15,7 @@ Each check runs in a real browser with real clicks and mouse events, using the r
 
 Two notes on the live run:
 - **One timeout.** In the first live run, a single browser command timed out after 60 s on the network. The rerun passed, and the app log showed no errors at that time.
-- **Fixed waits replaced.** The live app answers more slowly than a local one. The walkthrough now waits for conditions (for example, "the tray has grown") instead of fixed delays. The local run still passes 44 of 44.
+- **Fixed waits replaced.** The live app answers more slowly than a local one. The walkthrough now waits for conditions (for example, "the tray has grown") instead of fixed delays. The local run passes 47 of 47 (44 plus the 3 responsive checks added later).
 
 ```sh
 Rscript scripts/walkthrough.R --url=https://xinyao-xu.shinyapps.io/ontario-school-explorer/ [output_dir]
@@ -72,13 +72,14 @@ The app itself never loads `chromote`, and `.rscignore` keeps `scripts/` out of 
 | E7 | The comparison view shows 2a and all five charts. | ✅ Pass |
 | E9 | 2f labels at the same position are at least 12px apart, and each is joined to its own line by a short leader. | ✅ Pass |
 | E10 | The app printed no warnings or errors during the whole walkthrough. | ✅ Pass |
+| E11 | Responsive layout at 800, 1024 and 1280px: map and list stack below 1100px, school names wrap to at most 2 lines, no horizontal scrolling. | ✅ Pass |
 
 ## Checked by eye, not automated
 
 | Check | Result |
 |---|---|
 | Layout matches the mockups (figure 1 and figure 2) at 1600px | ✅ Reviewed (Stage 2–5 screenshots) |
-| Narrow screen (~820px): map and list stack, tray stacks | ✅ Reviewed at Stage 2 only. ⚠️ Not re-checked after Stages 3–5. |
+| Responsive layout at 800, 1024 and 1280px. Map and list stack below 1100px. School names wrap to at most 2 lines. No horizontal scrolling. | ✅ Pass, 2026-11-26, measured in the browser (column widths and line counts), locally and on the live app. Before the fix, names wrapped to 6 lines at 1024px. |
 | Teal marks only focus or selection, never "better" | ✅ Reviewed |
 | Keyboard: Tab to a list row and press Enter to inspect; Tab to a 2a name to highlight it | ⚠️ Implemented, **not tested** |
 
