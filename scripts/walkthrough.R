@@ -2,9 +2,10 @@
 # Automated end-to-end walkthrough of the Ontario School Explorer (DEV ONLY).
 #
 # Usage, from the repo root:
-#   Rscript scripts/walkthrough.R [output_dir]
+#   Rscript scripts/walkthrough.R [output_dir]                 # starts the app locally
+#   Rscript scripts/walkthrough.R --url=https://... [output_dir]   # tests a deployed app
 #
-# It starts the app itself on a free local port, drives it in a headless Chromium
+# Without --url it starts the app itself on a free local port, drives it in a headless Chromium
 # browser with real clicks and mouse events, prints PASS/FAIL for every check (IDs match
 # docs/TESTING.md), saves screenshots to output_dir (default: a temp folder), and fails
 # if the app printed any warning or error while running.
@@ -15,6 +16,8 @@
 #   falls back to the default Edge path on Windows; or set CHROMOTE_CHROME yourself.
 
 args <- commandArgs(TRUE)
+remote_url <- sub("^--url=", "", grep("^--url=", args, value = TRUE))
+args <- grep("^--url=", args, value = TRUE, invert = TRUE)
 out_dir <- if (length(args)) args[1] else file.path(tempdir(), "ose-walkthrough")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 stopifnot(file.exists("app.R"))
@@ -30,20 +33,26 @@ if (!nzchar(Sys.getenv("CHROMOTE_CHROME"))) {
 }
 options(chromote.headless = "new", chromote.timeout = 60)
 
-# ---- Start the app --------------------------------------------------------------------
-port <- 7300 + sample(0:400, 1)
-log_file <- tempfile("ose-app-", fileext = ".log")
-rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
-app <- processx::process$new(
-  rscript, c("-e", sprintf("options(warn = 1); shiny::runApp('.', port = %d, launch.browser = FALSE)", port)),
-  stdout = log_file, stderr = "2>&1", cleanup = TRUE)   # killed at the end (or if R exits)
-for (i in 1:120) {
-  if (file.exists(log_file) && any(grepl("Listening on", readLines(log_file, warn = FALSE)))) break
-  if (!app$is_alive()) stop("App exited during start-up:\n", paste(readLines(log_file), collapse = "\n"))
-  Sys.sleep(0.5)
+# ---- Start the app (or use a deployed one) -------------------------------------------
+app <- NULL
+if (length(remote_url)) {
+  url <- remote_url
+  cat("Testing deployed app at", url, "\n")
+} else {
+  port <- 7300 + sample(0:400, 1)
+  log_file <- tempfile("ose-app-", fileext = ".log")
+  rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  app <- processx::process$new(
+    rscript, c("-e", sprintf("options(warn = 1); shiny::runApp('.', port = %d, launch.browser = FALSE)", port)),
+    stdout = log_file, stderr = "2>&1", cleanup = TRUE)   # killed at the end (or if R exits)
+  for (i in 1:120) {
+    if (file.exists(log_file) && any(grepl("Listening on", readLines(log_file, warn = FALSE)))) break
+    if (!app$is_alive()) stop("App exited during start-up:\n", paste(readLines(log_file), collapse = "\n"))
+    Sys.sleep(0.5)
+  }
+  url <- sprintf("http://127.0.0.1:%d/", port)
+  cat("App running at", url, "\n")
 }
-url <- sprintf("http://127.0.0.1:%d/", port)
-cat("App running at", url, "\n")
 
 # Data facts used by the checks (same loader the app uses).
 suppressMessages(source("R/data_processing.R"))
@@ -72,8 +81,23 @@ shot <- function(name, selector = "body") b$screenshot(file.path(out_dir, name),
 q <- function(x) jsonlite::toJSON(x, auto_unbox = TRUE)
 set_muni <- function(m) { js(sprintf("$('#f_muni')[0].selectize.setValue(%s); null", q(m))); idle(2) }
 set_sel  <- function(id, v) { js(sprintf("$('#%s').val(%s).trigger('change'); null", id, q(v))); idle(2) }
-add      <- function(id) { js(sprintf("document.querySelector('.btn-compare[data-id=\"%s\"]').click(); null", id)); idle(0.6) }
-add_any  <- function(id) { js(sprintf("Shiny.setInputValue('compare_click', '%s', {priority:'event'}); null", id)); idle(0.6) }
+# Wait for a JS condition instead of a fixed delay (a deployed app adds network latency).
+wait_js <- function(cond, timeout = 10) {
+  t0 <- Sys.time()
+  while (as.numeric(difftime(Sys.time(), t0, units = "secs")) < timeout) {
+    if (isTRUE(js(cond))) return(TRUE)
+    Sys.sleep(0.25)
+  }
+  FALSE
+}
+n_tray <- "$('.tray-chip:not(.tray-chip-empty)').length"
+add_and_wait <- function(click_js) {
+  before <- js(n_tray)
+  js(click_js)
+  wait_js(sprintf("%s > %d", n_tray, before)); idle(0.4)
+}
+add     <- function(id) add_and_wait(sprintf("document.querySelector('.btn-compare[data-id=\"%s\"]').click(); null", id))
+add_any <- function(id) add_and_wait(sprintf("Shiny.setInputValue('compare_click', '%s', {priority:'event'}); null", id))
 clear_tray <- function() {
   for (k in 1:3) { js("var r=$('.tray-chip-remove')[0]; if (r) r.click(); null"); idle(0.4) }
 }
@@ -289,18 +313,22 @@ js("$('#back_to_map_invalid').click(); null"); idle(1)
 cat("\n== E2 municipality change drops tray ==\n")
 add("895407"); add("729019"); set_muni("Ottawa")
 check("E2", "municipality change empties the tray and names the dropped schools",
-      length(tray()) == 0 && grepl("Removed from comparison", js("$('.shiny-notification').text()")))
+      wait_js(paste0(n_tray, " === 0 && /Removed from comparison/.test($('.shiny-notification').text())")))
 map_fits("E1", "Ottawa after tray drop")
 
 cat("\n== E10 app log ==\n")
-Sys.sleep(1)
-log <- readLines(log_file, warn = FALSE)
-bad <- grep("Warning|Error", log, value = TRUE)
-check("E10", "app printed no warnings or errors during the walkthrough", length(bad) == 0,
-      if (length(bad)) paste(head(bad, 3), collapse = " | ") else "")
+if (is.null(app)) {
+  cat("[SKIP] E10  app log not available for a deployed app (see rsconnect::showLogs())\n")
+} else {
+  Sys.sleep(1)
+  log <- readLines(log_file, warn = FALSE)
+  bad <- grep("Warning|Error", log, value = TRUE)
+  check("E10", "app printed no warnings or errors during the walkthrough", length(bad) == 0,
+        if (length(bad)) paste(head(bad, 3), collapse = " | ") else "")
+}
 
 b$close()
-app$kill()
+if (!is.null(app)) app$kill()
 cat(sprintf("\nTOTAL: %d passed, %d failed. Screenshots in %s\n", sum(results$ok), sum(!results$ok), normalizePath(out_dir)))
 write.csv(results, file.path(out_dir, "walkthrough_results.csv"), row.names = FALSE)
 quit(status = if (all(results$ok)) 0 else 1)
