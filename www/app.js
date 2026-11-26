@@ -173,13 +173,16 @@
       }
     });
     var anns = (gd.layout && gd.layout.annotations) || [], upd = {};
-    if (!gd._oseAnnColors) gd._oseAnnColors = anns.map(function (a) { return a.font && a.font.color; });
+    if (!gd._oseAnnColors) {
+      gd._oseAnnColors = anns.map(function (a) { return a.font && a.font.color; });
+      gd._oseArrowColors = anns.map(function (a) { return a.arrowcolor; });
+    }
     anns.forEach(function (a, j) {
       if (!a.name) return;                       // band labels etc. stay as they are
       var me = on && String(a.name) === hlId;
       upd["annotations[" + j + "].opacity"] = !on || me ? 1 : FADE;
       upd["annotations[" + j + "].font.color"] = me ? TEAL : (gd._oseAnnColors[j] || INK);
-      if (a.showarrow) upd["annotations[" + j + "].arrowcolor"] = me ? TEAL : INK;
+      if (a.showarrow) upd["annotations[" + j + "].arrowcolor"] = me ? TEAL : (gd._oseArrowColors[j] || INK);
     });
     if (Object.keys(upd).length) Plotly.relayout(gd, upd);
   }
