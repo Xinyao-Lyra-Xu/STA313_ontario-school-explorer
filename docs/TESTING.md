@@ -11,7 +11,7 @@ Each check runs in a real browser with real clicks and mouse events, using the r
 
 **URL:** <https://xinyao-xu.shinyapps.io/ontario-school-explorer/>
 **Tested:** 2026-11-26. shinyapps.io runs R 4.6.2 and shiny 1.15.0, according to the app's startup log.
-**Result:** 43 of 43 checks passed against the live URL. E10 (app log) can't be read from the browser, so it was checked separately with `rsconnect::showLogs()`: no warnings or errors.
+**Result:** 46 of 46 checks passed against the live URL after the responsive-fix redeploy (commit `86acc39`), including the E11 responsive checks; 43 of 43 on the first deploy. E10 (app log) can't be read from the browser, so it was checked separately with `rsconnect::showLogs()`: no warnings or errors.
 
 Two notes on the live run:
 - **One timeout.** In the first live run, a single browser command timed out after 60 s on the network. The rerun passed, and the app log showed no errors at that time.
