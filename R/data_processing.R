@@ -4,7 +4,7 @@
 # Called once at app start-up via load_school_data().
 
 library(readr)
-library(dplyr)
+library(dplyr, warn.conflicts = FALSE)
 library(tidyr)
 
 # ---- Constants (single place to change group decisions) ----------------------

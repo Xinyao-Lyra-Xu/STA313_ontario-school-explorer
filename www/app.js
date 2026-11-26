@@ -46,7 +46,28 @@
     }
   }
 
+  // ---- Map fit (sent by the server whenever the filtered set changes) ----------
+  var pendingFit = null;
+  function getMap() {
+    var w = window.HTMLWidgets && HTMLWidgets.find("#map");
+    return w && w.getMap ? w.getMap() : null;
+  }
+  function applyFit(f) {
+    var m = getMap(), el = document.getElementById("map");
+    if (!m || !el || el.clientWidth === 0 || el.clientHeight === 0) { pendingFit = f; return; }
+    pendingFit = null;
+    m.invalidateSize(false);                    // never fit against a stale cached size
+    if (f.single) {
+      m.setView([(f.lat1 + f.lat2) / 2, (f.lng1 + f.lng2) / 2], 14, { animate: false });
+    } else {
+      m.fitBounds([[f.lat1, f.lng1], [f.lat2, f.lng2]],
+                  { padding: [24, 24], maxZoom: 14, animate: false });
+    }
+  }
+  window.oseApplyPendingFit = function () { if (pendingFit) applyFit(pendingFit); };
+
   $(document).on("shiny:connected", function () {
+    Shiny.addCustomMessageHandler("fit-map", applyFit);
     Shiny.addCustomMessageHandler("inspect-row", function (m) {
       inspectedId = (m && m.id !== null && m.id !== undefined) ? String(m.id) : null;
       applyInspect(!!(m && m.scroll));
@@ -105,8 +126,9 @@
   $(document).on("shown.bs.tab", function () {
     setTimeout(function () {
       updateFooter();
-      var w = window.HTMLWidgets && HTMLWidgets.find("#map");
-      if (w && w.getMap && w.getMap()) w.getMap().invalidateSize(false);
+      var m = getMap();
+      if (m) m.invalidateSize(false);
+      window.oseApplyPendingFit();
     }, 0);
     setHighlight(null);
   });
@@ -151,13 +173,16 @@
       }
     });
     var anns = (gd.layout && gd.layout.annotations) || [], upd = {};
-    if (!gd._oseAnnColors) gd._oseAnnColors = anns.map(function (a) { return a.font && a.font.color; });
+    if (!gd._oseAnnColors) {
+      gd._oseAnnColors = anns.map(function (a) { return a.font && a.font.color; });
+      gd._oseArrowColors = anns.map(function (a) { return a.arrowcolor; });
+    }
     anns.forEach(function (a, j) {
       if (!a.name) return;                       // band labels etc. stay as they are
       var me = on && String(a.name) === hlId;
       upd["annotations[" + j + "].opacity"] = !on || me ? 1 : FADE;
       upd["annotations[" + j + "].font.color"] = me ? TEAL : (gd._oseAnnColors[j] || INK);
-      if (a.showarrow) upd["annotations[" + j + "].arrowcolor"] = me ? TEAL : INK;
+      if (a.showarrow) upd["annotations[" + j + "].arrowcolor"] = me ? TEAL : (gd._oseArrowColors[j] || INK);
     });
     if (Object.keys(upd).length) Plotly.relayout(gd, upd);
   }

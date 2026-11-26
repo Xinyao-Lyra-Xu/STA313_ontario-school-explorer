@@ -75,28 +75,42 @@ make_server <- function(data) {
       d
     })
 
+    # All eligible schools in the selected municipality + record year, ignoring the
+    # type/language filters. This set defines the comparison (tray, View 2, 2b context).
+    muni_year <- reactive({
+      req(input$f_year, input$f_muni)
+      schools[schools$year == input$f_year & schools$municipality %in% input$f_muni, ]
+    })
+
     name_of <- function(ids) {
-      d <- filtered()
+      d <- muni_year()
       nm <- d$school_name[match(ids, d$school_id)]
       ifelse(is.na(nm), latest_name[ids], nm)
     }
 
-    # When filters change, drop selected schools that are no longer in the filter set
-    # and say which ones. Debounced so that multi-input changes (e.g. Reset) settle first.
-    filtered_settled <- debounce(filtered, 400)
-    observeEvent(filtered_settled(), {
-      ids <- unique(filtered_settled()$school_id)
+    # Only a municipality or year change drops tray schools (the comparison is defined
+    # by municipality + year). Type/language changes keep the tray intact, even when a
+    # selected school is hidden from the current list and map. Debounced so multi-input
+    # changes (e.g. Reset) settle first.
+    muni_year_settled <- debounce(muni_year, 400)
+    observeEvent(muni_year_settled(), {
+      ids <- unique(muni_year_settled()$school_id)
       sel <- isolate(state$selected_ids)
       dropped <- sel[!sel %in% ids]
       if (length(dropped)) {
         state$selected_ids <- sel[sel %in% ids]
         showNotification(
-          paste0("Removed from comparison (not in the current filters): ",
+          paste0("Removed from comparison (not in ", isolate(input$f_muni), ", ",
+                 year_label(isolate(input$f_year)), "): ",
                  paste(latest_name[dropped], collapse = "; "), "."),
           type = "warning", duration = 8)
       }
+    })
+    # The inspected school clears if it leaves the filtered set (any filter).
+    filtered_settled <- debounce(filtered, 400)
+    observeEvent(filtered_settled(), {
       insp <- isolate(state$inspected_id)
-      if (!is.null(insp) && !insp %in% ids) state$inspected_id <- NULL
+      if (!is.null(insp) && !insp %in% filtered_settled()$school_id) state$inspected_id <- NULL
     })
 
     output$match_count <- renderText({
@@ -191,25 +205,29 @@ make_server <- function(data) {
     observeEvent(input$map_zoom, map_ready(TRUE), once = TRUE)
 
     # Base layer: equal-size grey markers for every matching school with a location
-    # (size never encodes enrolment). Refit bounds whenever the filters change.
+    # (size never encodes enrolment). Refit whenever the filters change.
+    # The fit itself runs in the browser (www/app.js "fit-map"): it re-measures the map
+    # container first (Leaflet caches its size, which goes stale while the map view is
+    # hidden and made fitBounds zoom to street level), caps the zoom at 14, uses setView
+    # for a single school, and defers the fit if the map is currently hidden. An empty
+    # result keeps the previous view; the next non-empty result refits as usual.
     observe({
       req(map_ready())
       d <- filtered()
-      loc <- d[d$has_location, ]
+      loc <- d[d$has_location & is.finite(d$latitude) & is.finite(d$longitude), ]
       p <- leaflet::leafletProxy("map") |> leaflet::clearGroup("base")
       if (!nrow(loc)) return()
-      p <- p |> leaflet::addCircleMarkers(
+      p |> leaflet::addCircleMarkers(
         data = loc, lng = ~longitude, lat = ~latitude, layerId = ~school_id, group = "base",
         radius = 7, stroke = TRUE, color = "#8E9A9F", weight = 1.5, opacity = 1,
         fillColor = "#C3CCCF", fillOpacity = 1, label = ~school_name,
         options = leaflet::pathOptions(pane = "base"))
-      if (diff(range(loc$latitude)) < 0.005 && diff(range(loc$longitude)) < 0.005) {
-        p |> leaflet::setView(mean(loc$longitude), mean(loc$latitude), zoom = 14)
-      } else {
-        p |> leaflet::fitBounds(min(loc$longitude), min(loc$latitude),
-                                max(loc$longitude), max(loc$latitude),
-                                options = list(padding = c(24, 24)))
-      }
+      single <- nrow(loc) == 1 ||
+        (diff(range(loc$latitude)) < 0.002 && diff(range(loc$longitude)) < 0.002)
+      session$sendCustomMessage("fit-map", list(
+        single = single,
+        lat1 = min(loc$latitude), lng1 = min(loc$longitude),
+        lat2 = max(loc$latitude), lng2 = max(loc$longitude)))
     })
 
     # Overlay layers: numbered markers for selected schools, teal outer ring for the
@@ -311,7 +329,7 @@ make_server <- function(data) {
     })
     output$compare_selected <- renderUI({
       sel <- state$selected_ids
-      d <- filtered()
+      d <- muni_year()     # tray schools hidden by type/language filters still appear
       div(class = "selected-list", lapply(seq_along(sel), function(k) {
         s <- d[d$school_id == sel[k], ]
         size <- if (nrow(s) && !is.na(s$enrolment_value[1]))
@@ -337,9 +355,7 @@ make_server <- function(data) {
     })
     # 2b context: ALL Grade 9 secondary schools in the same municipality and record
     # year, independent of the type/language filters and of the shortlist.
-    size_context <- reactive({
-      schools[schools$year == input$f_year & schools$municipality %in% input$f_muni, ]
-    })
+    size_context <- muni_year
 
     output$size_plot <- renderPlotly({
       s <- compare_sel()
