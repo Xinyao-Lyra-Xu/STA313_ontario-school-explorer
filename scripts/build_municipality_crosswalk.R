@@ -1,6 +1,6 @@
-# R/build_municipality_crosswalk.R
+# scripts/build_municipality_crosswalk.R
 # One-off helper that (re)generates data/municipality_crosswalk.csv.
-# Run from the repo root:  Rscript R/build_municipality_crosswalk.R
+# Run from the repo root:  Rscript scripts/build_municipality_crosswalk.R
 #
 # The crosswalk is an explicit lookup table: original -> clean, plus a reason column.
 # It is committed and reviewed by hand. The app reads the CSV; it never strips names

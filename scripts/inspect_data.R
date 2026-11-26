@@ -1,7 +1,7 @@
-# R/inspect_data.R
+# scripts/inspect_data.R
 # Stage 1: inspect data/ont-school-demo-info.csv before building the app.
 # Base R only (no package dependencies). Run from the repo root:
-#   Rscript R/inspect_data.R
+#   Rscript scripts/inspect_data.R
 # Findings are summarised by hand in docs/DATA_NOTES.md.
 
 path <- file.path("data", "ont-school-demo-info.csv")

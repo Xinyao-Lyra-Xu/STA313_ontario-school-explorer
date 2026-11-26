@@ -28,10 +28,11 @@ CARRIED_BLOCK_PERIOD <- "2018-2019"
 
 DEFAULT_MUNICIPALITY <- "Toronto"   # D7
 
-# Missing-value statuses (D4). Only these two are used for missing values.
+# Missing-value statuses (D4), plus the D1 status for unresolvable exact-1 cells.
 STATUS_REPORTED     <- "Reported"
 STATUS_NA_STRUCT    <- "Not applicable"
 STATUS_NOT_REPORTED <- "Not reported in source data"
+STATUS_AMBIGUOUS    <- "Ambiguous in source data"
 
 # Assessment measures: internal key -> source column.
 MEASURES <- c(
@@ -61,7 +62,8 @@ offers_grade_9 <- function(grade_range) {
 #   * column-year max <= 1           -> whole column-year is proportions: x100.
 #   * column-year mixed (some non-integer values in (0,1), others > 1):
 #       - non-integer values in (0,1) -> x100 (unambiguous);
-#       - values exactly 1            -> AMBIGUOUS (1% or 100%): set to NA, listed;
+#       - values exactly 1            -> AMBIGUOUS (1% or 100%): set to NA here and
+#                                        resolved per row in load_school_data();
 #       - values exactly 0            -> AMBIGUOUS but identical on both scales:
 #                                        kept as 0, listed;
 #       - values > 1                  -> unchanged.
@@ -142,14 +144,39 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
            latitude, longitude, has_location)
 
   # ---- Assessments (long: school x record year x measure) ----
+  raw_mat <- sapply(MEASURES, function(col) suppressWarnings(as.numeric(g9[[col]])))
+  is_prop <- function(x) !is.na(x) & x > 0 & x < 1 & x != round(x)
   scale_log <- list()
+  one_log <- list()
   assess <- lapply(names(MEASURES), function(m) {
-    v <- suppressWarnings(as.numeric(g9[[MEASURES[[m]]]]))
+    v <- raw_mat[, m]
     sc <- correct_scale(v, g9$year)
+    amb_status <- rep(NA_character_, length(v))
+    # D1 (Stage 3 rule): an ambiguous exact 1 becomes 100% only when the same school's
+    # OTHER assessment columns in the same record year are in proportion format;
+    # otherwise it stays NA with status "Ambiguous in source data".
+    ones <- which(sc$ambiguous & v %in% 1)
+    for (i in ones) {
+      others <- raw_mat[i, setdiff(names(MEASURES), m)]
+      prop_cols <- names(others)[is_prop(others)]
+      if (length(prop_cols)) {
+        sc$value[i] <- 100
+        sc$corrected[i] <- TRUE
+        rule <- sprintf("converted to 100%%: same-row %s in proportion format (%s)",
+                        paste(prop_cols, collapse = ", "),
+                        paste(others[prop_cols], collapse = ", "))
+      } else {
+        amb_status[i] <- STATUS_AMBIGUOUS
+        rule <- "kept N/A: no other assessment column in this school-year is in proportion format"
+      }
+      one_log[[length(one_log) + 1]] <<- tibble(
+        measure = m, year = g9$year[i], school_id = g9$school_number[i],
+        school_name = g9$school_name[i], raw_value = v[i], value = sc$value[i], rule = rule)
+    }
     scale_log[[m]] <<- tibble(year = g9$year, corrected = sc$corrected, ambiguous = sc$ambiguous)
     tibble(school_id = g9$school_number, year = g9$year, measure = m,
            value = sc$value, scale_corrected = sc$corrected, scale_ambiguous = sc$ambiguous,
-           raw_value = v)
+           ambiguous_status = amb_status, raw_value = v)
   }) |> bind_rows()
 
   is_pre <- assess$year < MATH_DESTREAMED_START
@@ -158,9 +185,10 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
   assessments <- assess |>
     mutate(
       status = case_when(
-        structural_na   ~ STATUS_NA_STRUCT,
-        !is.na(value)   ~ STATUS_REPORTED,
-        TRUE            ~ STATUS_NOT_REPORTED),
+        structural_na               ~ STATUS_NA_STRUCT,
+        !is.na(value)               ~ STATUS_REPORTED,
+        !is.na(ambiguous_status)    ~ ambiguous_status,
+        TRUE                        ~ STATUS_NOT_REPORTED),
       # D3: assessment period shown to users (the block is labelled 2018-19).
       assessment_period = ifelse(year %in% CARRIED_BLOCK, CARRIED_BLOCK_PERIOD, year),
       assessment_label  = year_label(assessment_period),
@@ -180,7 +208,7 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
       value   = ifelse(use_src, src_value, value),
       status  = ifelse(use_src, src_status, status)
     ) |>
-    select(-src_value, -src_status, -use_src)
+    select(-src_value, -src_status, -use_src, -ambiguous_status)
 
   # Audit tables for DATA_NOTES.
   scale_summary <- bind_rows(scale_log, .id = "measure") |>
@@ -203,7 +231,8 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
     assessments = assessments,
     years = sort(unique(schools$year), decreasing = TRUE),
     audit = list(exclusions = exclusion_log, scale = scale_summary,
-                 ambiguous = ambiguous_cells, hamilton_relabel = relabel_log)
+                 ambiguous = ambiguous_cells, ambiguous_ones = bind_rows(one_log),
+                 hamilton_relabel = relabel_log)
   )
 }
 
