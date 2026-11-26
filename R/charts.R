@@ -6,6 +6,7 @@
 # trace carries customdata = school_id so Stage 5 can link hover across charts.
 
 library(plotly)
+library(htmlwidgets)
 
 CH_INK    <- "#23313A"
 CH_MUTED  <- "#66757D"
@@ -29,7 +30,7 @@ base_layout <- function(p, ..., showlegend = FALSE) {
     # Linked hover (Stage 5): www/app.js binds plotly_hover/unhover on every chart.
     # Traces are tagged with meta ("sel" numbered markers, "line" trend lines, "ctx"
     # context dots) and school-specific annotations carry name = school_id.
-    htmlwidgets::onRender("function(el) { if (window.oseBindPlot) window.oseBindPlot(el); }")
+    onRender("function(el) { if (window.oseBindPlot) window.oseBindPlot(el); }")
 }
 
 numbered_marker <- function(size = 22) {
@@ -147,12 +148,43 @@ dot_plot <- function(rows, source) {
       margin = list(l = 10, r = 10, t = 6, b = 30))
 }
 
+# Vertical label dodging: spread labels symmetrically around their true positions until
+# neighbours are at least `gap` apart, then keep them inside [lo, hi].
+dodge <- function(y, gap, lo, hi) {
+  if (length(y) < 2) return(pmin(pmax(y, lo), hi))
+  o <- order(y); v <- y[o]
+  for (iter in 1:100) {
+    moved <- FALSE
+    for (k in seq_along(v)[-1]) {
+      d <- v[k] - v[k - 1]
+      if (d < gap - 1e-9) { s <- (gap - d) / 2; v[k - 1] <- v[k - 1] - s; v[k] <- v[k] + s; moved <- TRUE }
+    }
+    if (v[1] < lo) v <- v + (lo - v[1])
+    if (v[length(v)] > hi) v <- v - (v[length(v)] - hi)
+    if (!moved) break
+  }
+  y[o] <- v
+  y
+}
+
 # ---- 2f trend small multiple -------------------------------------------------------
 # tr:     long data (school_id, num, school_name, x = period index, value) with NA for
 #         missing periods, so lines break instead of bridging gaps.
 # labels: period labels in x order. bands: data frame (x0, x1, label) of shaded ranges.
-trend_plot <- function(tr, labels, bands, y_range, source) {
+trend_plot <- function(tr, labels, bands, y_range, source, height_px = 250) {
   K <- length(labels)
+  # Pixels per y unit inside the plot area (height minus top/bottom margins below), so
+  # label dodging can use a minimum gap in pixels.
+  px_per_unit <- (height_px - 8 - 30) / diff(y_range)
+  min_gap <- 14 / px_per_unit                 # >= 12px between label centres
+  label_ann <- function(id, x, y_true, y_label, text, side, colour) {
+    list(name = id, x = x, y = y_true, xref = "x", yref = "y", text = text,
+         showarrow = TRUE, arrowhead = 0, arrowwidth = 1, arrowcolor = "#B8C2C5", standoff = 4,
+         ax = if (side == "right") 16 else -14,
+         ay = -(y_label - y_true) * px_per_unit,       # pixel offset from its own point
+         xanchor = if (side == "right") "left" else "right", yanchor = "middle",
+         font = list(size = if (side == "right") 12 else 11, color = colour))
+  }
   shapes <- lapply(seq_len(nrow(bands)), function(i) list(
     type = "rect", xref = "x", yref = "y", x0 = bands$x0[i] - 0.5, x1 = bands$x1[i] + 0.5,
     y0 = y_range[1], y1 = y_range[2], fillcolor = CH_SHADE, line = list(width = 0), layer = "below"))
@@ -178,17 +210,17 @@ trend_plot <- function(tr, labels, bands, y_range, source) {
   }
   if (length(ends)) {
     e <- do.call(rbind, ends)
-    # Endpoint labels "number · value", pushed apart vertically so close values stay
-    # readable (markers stay at their true positions).
-    span <- diff(y_range); gap <- 0.085 * span
-    o <- order(e$value); ly <- e$value
-    for (k in seq_along(o)[-1]) ly[o[k]] <- max(ly[o[k]], ly[o[k - 1]] + gap)
-    if (max(ly) > y_range[2]) ly <- ly - (max(ly) - y_range[2])
-    ann <- c(ann, lapply(seq_len(nrow(e)), function(i) list(
-      name = e$school_id[i],
-      x = e$x[i], y = ly[i], xref = "x", yref = "y", xanchor = "left", xshift = 8,
-      showarrow = FALSE, text = paste0("<b>", e$num[i], "</b> · ", e$value[i], "%"),
-      font = list(size = 12, color = CH_INK))))
+    # Endpoint labels "number · value", dodged vertically (>= 12px apart) and joined to
+    # their own point by a short leader, so each label stays next to its own line.
+    # Labels sharing an x position are dodged together.
+    e$ly <- e$value
+    for (xx in unique(e$x)) {
+      i <- which(e$x == xx)
+      e$ly[i] <- dodge(e$value[i], min_gap, y_range[1], y_range[2])
+    }
+    ann <- c(ann, lapply(seq_len(nrow(e)), function(i) label_ann(
+      e$school_id[i], e$x[i], e$value[i], e$ly[i],
+      paste0("<b>", e$num[i], "</b> · ", e$value[i], "%"), "right", CH_INK)))
   }
   # Number at the first point of every line segment, so segments separated by a gap
   # (e.g. OSSLT before and after 2019-21) can still be identified. Labels that share an
@@ -203,17 +235,13 @@ trend_plot <- function(tr, labels, bands, y_range, source) {
   }
   if (length(st)) {
     st <- do.call(rbind, st)
-    sgap <- 0.07 * diff(y_range)
     st$ly <- st$value
     for (xx in unique(st$x)) {
-      i <- which(st$x == xx); o <- i[order(st$value[i])]; ly <- st$value
-      for (k in seq_along(o)[-1]) ly[o[k]] <- max(ly[o[k]], ly[o[k - 1]] + sgap)
-      st$ly[i] <- ly[i]
+      i <- which(st$x == xx)
+      st$ly[i] <- dodge(st$value[i], min_gap, y_range[1], y_range[2])
     }
-    ann <- c(ann, lapply(seq_len(nrow(st)), function(i) list(
-      name = st$school_id[i],
-      x = st$x[i], y = st$ly[i], xref = "x", yref = "y", xanchor = "right", xshift = -7,
-      showarrow = FALSE, text = st$num[i], font = list(size = 11, color = CH_MUTED))))
+    ann <- c(ann, lapply(seq_len(nrow(st)), function(i) label_ann(
+      st$school_id[i], st$x[i], st$value[i], st$ly[i], st$num[i], "left", CH_MUTED)))
   }
   p |>
     base_layout(
