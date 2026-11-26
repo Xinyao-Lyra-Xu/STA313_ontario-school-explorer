@@ -59,7 +59,7 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
 
 /* ---- Panels ---- */
 .panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; }
-.main-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr);
+.main-grid { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   gap: 22px; align-items: stretch; }
 .panel-map { background: var(--panel); }
 .panel-list { background: #fff; display: flex; flex-direction: column; }
@@ -77,8 +77,10 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
   background-color: transparent; box-shadow: none; width: auto; }
 .filter-box select { background-position: right 4px center; }
 
+/* The name column gets a guaranteed minimum and twice the share of the free space, so
+   long school names wrap to at most two lines; the bar column takes what is left. */
 .list-columns, .school-row { display: grid;
-  grid-template-columns: 40px minmax(0, 1.25fr) minmax(0, 1fr) 72px 118px;
+  grid-template-columns: 36px minmax(180px, 3fr) minmax(60px, 1fr) 64px 104px;
   align-items: center; column-gap: 12px; }
 .list-columns { color: var(--muted); font-size: .85rem; font-weight: 600;
   padding: 16px 8px 8px; border-bottom: 1px solid var(--line); }
@@ -217,10 +219,21 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
   text-align: center; color: var(--muted); font-size: .9rem; padding: 12px; }
 .compare-block .plotly, .trend-card .plotly { margin-top: 6px; }
 
-/* ---- Responsive: stack map and list on narrow screens ---- */
+/* ---- Responsive ---- */
+/* Map and list stack below 1100px: side by side, the list would be too narrow for long
+   school names (checked at 800, 1024 and 1280px; see docs/TESTING.md). */
+@media (max-width: 1099.98px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 992px) {
-  .main-grid, .compare-two, .details-grid { grid-template-columns: 1fr; }
+  .compare-two, .details-grid { grid-template-columns: 1fr; }
   .tray { grid-template-columns: 1fr; }
   .tray-slots { grid-template-columns: 1fr; }
   .app-shell { padding: 20px 16px; }
+}
+/* Phones: drop the enrolment bar column; the printed value stays. */
+@media (max-width: 560px) {
+  .list-columns, .school-row { grid-template-columns: 30px minmax(0, 1fr) 60px 96px; column-gap: 8px; }
+  .col-bar, .list-columns .col-bar-head { display: none; }
+  .list-columns .col-action { display: none; }
 }
