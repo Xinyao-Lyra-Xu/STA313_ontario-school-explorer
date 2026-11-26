@@ -1,6 +1,7 @@
 # R/ui_compare.R
 # View 2: Compare schools (docs/figure2_compare.png).
-# Stage 3: header, validation state and 2a selected schools. Charts arrive in Stage 4.
+# Header, validation state, 2a selected schools, 2b-2d dot plots and 2f trends.
+# Chart builders live in R/charts.R; data shaping in R/server.R.
 
 compare_view <- function() {
   div(
@@ -29,31 +30,36 @@ compare_view <- function() {
       div(class = "compare-block",
           section_title("2b", "School size", textOutput("size_subtitle", inline = TRUE),
                         level = "h3"),
-          chart_placeholder("School size dot plot (Stage 4)", "150px")),
+          plotlyOutput("size_plot", height = "200px"),
+          uiOutput("size_note")),
 
       div(class = "compare-two",
           div(class = "compare-block",
               section_title("2c", "Grade 9 mathematics", "Meeting the provincial standard",
                             level = "h3"),
-              chart_placeholder("Grade 9 mathematics dot plot (Stage 4)")),
+              uiOutput("math_period"),
+              uiOutput("math_plot_ui"),
+              uiOutput("math_gap")),
           div(class = "compare-block",
               section_title("2d", "Grade 10 literacy", "OSSLT first-attempt pass rate",
                             level = "h3"),
-              chart_placeholder("Grade 10 literacy dot plot (Stage 4)"))),
+              uiOutput("osslt_period"),
+              uiOutput("osslt_plot_ui"),
+              uiOutput("osslt_gap"))),
 
       div(class = "panel panel-trend",
           div(class = "trend-header",
               section_title("2f", "Change over time", level = "h3"),
-              span(class = "hint", "By assessment year")),
+              span(class = "hint", "By assessment year · all years in the data")),
           div(class = "compare-two",
               div(class = "trend-card",
                   h4(class = "trend-title", "Grade 9 mathematics"),
-                  chart_placeholder("Trend from 2021–22 (Stage 4)", "170px"),
-                  p(class = "trend-note",
-                    "Earlier results came from separate Academic and Applied assessments and are not shown as a trend.")),
+                  uiOutput("trend_math_ui"),
+                  p(class = "trend-note", textOutput("trend_math_note", inline = TRUE))),
               div(class = "trend-card",
                   h4(class = "trend-title", "Grade 10 literacy"),
-                  chart_placeholder("OSSLT trend (Stage 4)", "170px"))))),
+                  uiOutput("trend_osslt_ui"),
+                  p(class = "trend-note", textOutput("trend_osslt_note", inline = TRUE)))))),
 
     div(class = "app-footer",
         "Results are not an overall school rating. Missing years remain unconnected.")

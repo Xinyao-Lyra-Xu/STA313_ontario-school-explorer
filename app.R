@@ -6,7 +6,7 @@ library(bslib)
 library(leaflet)
 library(plotly)
 
-for (f in c("R/data_processing.R", "R/components.R", "R/ui_explore.R",
+for (f in c("R/data_processing.R", "R/components.R", "R/charts.R", "R/ui_explore.R",
             "R/ui_compare.R", "R/server.R")) source(f, local = TRUE)
 
 school_data <- load_school_data()
