@@ -7,6 +7,20 @@
 
 Each check runs in a real browser with real clicks and mouse events, using the real dataset. Results are not computed in R directly.
 
+## Deployed app (shinyapps.io)
+
+**URL:** <https://xinyao-xu.shinyapps.io/ontario-school-explorer/>
+**Tested:** 2026-11-26. shinyapps.io runs R 4.6.2 and shiny 1.15.0, according to the app's startup log.
+**Result:** 43 of 43 checks passed against the live URL. E10 (app log) can't be read from the browser, so it was checked separately with `rsconnect::showLogs()`: no warnings or errors.
+
+Two notes on the live run:
+- **One timeout.** In the first live run, a single browser command timed out after 60 s on the network. The rerun passed, and the app log showed no errors at that time.
+- **Fixed waits replaced.** The live app answers more slowly than a local one. The walkthrough now waits for conditions (for example, "the tray has grown") instead of fixed delays. The local run still passes 44 of 44.
+
+```sh
+Rscript scripts/walkthrough.R --url=https://xinyao-xu.shinyapps.io/ontario-school-explorer/ [output_dir]
+```
+
 ## How to rerun
 
 ```r

@@ -1,5 +1,7 @@
 # Ontario School Explorer
 
+**Live app:** <https://xinyao-xu.shinyapps.io/ontario-school-explorer/> (shinyapps.io, R 4.6.2)
+
 An R Shiny app for parents and guardians of students about to start Grade 9 in Ontario. It helps them **explore and compare** the secondary schools in a municipality.
 
 - **Explore:** filter by municipality, school type, language and data year; see the schools on a map and in a list with enrolment; open a school's details.
@@ -71,8 +73,19 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 The automated walkthrough (dev only, needs the `chromote` package and Chrome or Edge):
 
 ```sh
-Rscript scripts/walkthrough.R [output_dir]
+Rscript scripts/walkthrough.R [output_dir]                      # starts the app locally
+Rscript scripts/walkthrough.R --url=https://xinyao-xu.shinyapps.io/ontario-school-explorer/   # live app
 ```
+
+## Deployment
+
+The app is deployed to shinyapps.io from the repository root:
+
+```r
+rsconnect::deployApp(appName = "ontario-school-explorer")
+```
+
+`.rscignore` and `data/.rscignore` keep `scripts/`, `docs/`, `report.pdf` and the unused data files out of the upload, which is 13 files. rsconnect applies each `.rscignore` only to its own folder. Deployment credentials live in your local rsconnect configuration and are never committed (`rsconnect/` is in `.gitignore`).
 
 ## Project structure
 
@@ -99,5 +112,5 @@ scripts/                       dev-only, not used by the app
 docs/
   CODER_BRIEF.md  report.pdf  figure1_explore.png  figure2_compare.png
   DATA_NOTES.md   TESTING.md
-.rscignore                     files left out of a shinyapps.io bundle
+.rscignore, data/.rscignore    files left out of a shinyapps.io bundle
 ```
