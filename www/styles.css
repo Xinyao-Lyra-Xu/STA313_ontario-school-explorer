@@ -157,6 +157,9 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
 .school-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 .btn-compare.is-added { border-color: var(--ink); }
 .btn-compare.is-added:hover { border-color: var(--teal); color: var(--teal); }
+.btn-compare .lbl-hover { display: none; }
+.btn-compare.is-added:hover .lbl-on, .btn-compare.is-added:focus-visible .lbl-on { display: none; }
+.btn-compare.is-added:hover .lbl-hover, .btn-compare.is-added:focus-visible .lbl-hover { display: inline; }
 
 .map-wrap { position: relative; }
 .map-empty { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center;
