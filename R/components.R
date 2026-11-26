@@ -34,7 +34,9 @@ school_row <- function(s, bar_pct, badge = NULL, inspected = FALSE, added = FALS
   } else {
     span(class = "enrol-value", fmt_int(s$enrolment_value))
   }
-  btn_label <- if (added) "✓ Added" else "+ Compare"
+  # "✓ Added" is a toggle: on hover/focus it reads "Remove" (CSS swaps the two spans).
+  btn_label <- if (added) tagList(span(class = "lbl-on", "✓ Added"),
+                                  span(class = "lbl-hover", "Remove")) else "+ Compare"
   btn_title <- if (added) "Remove from comparison" else if (tray_full)
     "The comparison tray is full (3 schools)" else "Add to comparison"
   div(
@@ -51,6 +53,8 @@ school_row <- function(s, bar_pct, badge = NULL, inspected = FALSE, added = FALS
     div(class = "col-action",
         tags$button(type = "button", class = paste("btn-compare", if (added) "is-added"),
                     `data-id` = s$school_id, title = btn_title,
+                    `aria-label` = if (added) paste("Remove", s$school_name, "from comparison")
+                                   else paste("Add", s$school_name, "to comparison"),
                     `aria-pressed` = if (added) "true" else "false",
                     disabled = if (tray_full && !added) NA,
                     btn_label))
