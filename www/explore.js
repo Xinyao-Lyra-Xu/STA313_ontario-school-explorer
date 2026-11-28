@@ -67,7 +67,88 @@
   }
   window.oseApplyPendingFit = function () { if (pendingFit) applyFit(pendingFit); };
 
+  // ---- Linked hover between map and list (task: see where a listed school is, and
+  // which row a marker belongs to). Hover only highlights; clicking still inspects.
+  function rowOf(id) { return document.querySelector('.school-row[data-id="' + id + '"]'); }
+  function markerIds(l) {
+    var id = l && l.options && l.options.layerId;
+    if (id === undefined || id === null) return null;
+    id = String(id);
+    if (id === "ring" || id === "home") return null;
+    return id.replace(/^sel_/, "");
+  }
+  function bindLayer(l) {
+    var id = markerIds(l);
+    if (id === null || l._oseHover) return;
+    l._oseHover = true;
+    // While a hover card is open, the docked cards fade so they never cover it.
+    l.on("mouseover", function () {
+      var r = rowOf(id); if (r) r.classList.add("is-hover");
+      var w = document.querySelector(".view-explore .map-wrap"); if (w) w.classList.add("is-hovering");
+    });
+    l.on("mouseout", function () {
+      var r = rowOf(id); if (r) r.classList.remove("is-hover");
+      var w = document.querySelector(".view-explore .map-wrap"); if (w) w.classList.remove("is-hovering");
+    });
+  }
+  function bindMap(m) {
+    if (m._oseBound) return;
+    m._oseBound = true;
+    m.eachLayer(bindLayer);
+    m.on("layeradd", function (e) { bindLayer(e.layer); });
+  }
+  function highlightMarker(id, on) {
+    var m = getMap();
+    if (!m || !m.layerManager) return;
+    var base = m.layerManager.getLayer("marker", id);
+    if (base && base.setStyle) {
+      if (on) {
+        if (!base._oseStyle) base._oseStyle = { weight: base.options.weight, color: base.options.color, radius: base.getRadius() };
+        base.setStyle({ weight: 3, color: getComputedStyle(document.documentElement).getPropertyValue("--viewing").trim() });
+        base.setRadius(9);
+        base.bringToFront();
+      } else if (base._oseStyle) {
+        base.setStyle({ weight: base._oseStyle.weight, color: base._oseStyle.color });
+        base.setRadius(base._oseStyle.radius);
+        base._oseStyle = null;
+      }
+    }
+    var sel = m.layerManager.getLayer("marker", "sel_" + id);
+    if (sel && sel._icon) sel._icon.classList.toggle("is-hover", on);
+  }
+  $(document).on("mouseenter", ".school-row", function () { highlightMarker(this.getAttribute("data-id"), true); });
+  $(document).on("mouseleave", ".school-row", function () { highlightMarker(this.getAttribute("data-id"), false); });
+
+  // ---- Map/List toggle below 900px (task: switch between where and what on a phone).
+  function showPanel(which) {
+    var grid = document.querySelector(".view-explore .main-grid");
+    if (!grid) return;
+    grid.classList.toggle("show-list", which === "list");
+    document.querySelectorAll(".view-toggle .toggle-btn").forEach(function (b) {
+      var on = b.getAttribute("data-show") === which;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    setTimeout(function () {
+      if (which === "map") { var m = getMap(); if (m) m.invalidateSize(false); window.oseApplyPendingFit(); }
+      else updateFooter();
+    }, 0);
+  }
+  $(document).on("click", ".view-toggle .toggle-btn", function () { showPanel(this.getAttribute("data-show")); });
+
+  // ---- Docked details card: close it (task: see the whole map again), and add or remove
+  // the school (task: build the shortlist without going back to the list).
+  $(document).on("click", ".details-close", function () { send("details_close", Date.now()); });
+  $(document).on("click", ".btn-dock-compare", function () {
+    if (!this.disabled) send("compare_click", this.getAttribute("data-id"));
+  });
+
   $(document).on("shiny:connected", function () {
+    // Bind the hover link as soon as the Leaflet map exists (markers arrive later).
+    var tries = 0, t = setInterval(function () {
+      var m = getMap();
+      if (m) { clearInterval(t); bindMap(m); } else if (++tries > 150) clearInterval(t);
+    }, 200);
     Shiny.addCustomMessageHandler("fit-map", applyFit);
     Shiny.addCustomMessageHandler("inspect-row", function (m) {
       inspectedId = (m && m.id !== null && m.id !== undefined) ? String(m.id) : null;
