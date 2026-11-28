@@ -126,7 +126,7 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
       # ministry glossary, "SP" = suppressed because the school has fewer than 50 students
       # and "NA" = not available (not provided by the board). The UI shows these as
       # "Enrolment not published (fewer than 50 students)" and "Enrolment unavailable"
-      # (enrolment_text() in R/components.R): "not published", never "suppressed", and
+      # (enrolment_text() in R/components_shared.R): "not published", never "suppressed", and
       # never 0 or an estimate.
       enrolment_value  = suppressWarnings(as.numeric(enrolment)),
       enrolment_status = ifelse(is.na(enrolment_value), STATUS_NOT_REPORTED, STATUS_REPORTED),
