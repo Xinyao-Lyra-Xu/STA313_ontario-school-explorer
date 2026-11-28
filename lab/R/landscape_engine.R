@@ -24,7 +24,7 @@ GRID_N     <- 60
 PAD_KM     <- 2
 MASK_KM    <- 2.5
 KM_PER_DEG <- 111.32
-MIN_KERNEL_SCHOOLS <- 3     # results and student context: fewer within 2h -> NA
+MIN_KERNEL_SCHOOLS <- 3     # results, student context, growth, average size: fewer -> NA
 MIN_SPREAD_SCHOOLS <- 4     # spread of results: fewer within R -> NA
 GROWTH_BASE_YEAR   <- "2017-2018"
 
@@ -46,7 +46,7 @@ city_frame <- local({
     all <- s[s$year == year & s$municipality %in% city, ]
     loc <- all[all$has_location & is.finite(all$latitude) & is.finite(all$longitude), ]
     fr <- list(ok = nrow(loc) > 0, city = city, year = year, all = all, loc = loc,
-               n_noloc = nrow(all) - nrow(loc))
+               n_noloc = nrow(all) - nrow(loc), enrol_notes = enrol_notes(lab, city))
     if (fr$ok) {
       lat_c <- mean(range(loc$latitude)); lon_c <- mean(range(loc$longitude))
       kx <- cos(lat_c * pi / 180) * KM_PER_DEG
@@ -155,11 +155,11 @@ scheme_students <- function(fr, D, o) {
   total <- as.vector(within[, pub, drop = FALSE] %*% e[pub])
   unpub_txt <- ifelse(n_unpub > 0, sprintf("; %d more with enrolment not published, left out", n_unpub), "")
   if (identical(o$students, "average")) {
-    v <- ifelse(n_pub > 0, total / pmax(n_pub, 1), NA)
-    txt <- ifelse(n_pub > 0,
+    v <- ifelse(n_pub >= MIN_KERNEL_SCHOOLS, total / pmax(n_pub, 1), NA)
+    txt <- ifelse(n_pub >= MIN_KERNEL_SCHOOLS,
       sprintf("Average size %s students across the %d %s within %g km%s",
               lab_fmt_int(v), n_pub, sys_noun(o$system, n_pub), o$R, unpub_txt),
-      sprintf("No %s with a published enrolment within %g km: not drawn%s", sys_noun(o$system), o$R, unpub_txt))
+      sprintf("Fewer than %d %s with a published enrolment within %g km (%d): not drawn%s", MIN_KERNEL_SCHOOLS, sys_noun(o$system), o$R, n_pub, unpub_txt))
   } else {
     # No school within R: the total really is 0 students at schools within R. Only
     # unpublished schools within R: unknown, so not drawn.
@@ -184,11 +184,11 @@ scheme_growth <- function(fr, D, o) {
   n_out <- as.integer(rowSums(within[, !ok, drop = FALSE]))
   s1 <- as.vector(within[, ok, drop = FALSE] %*% e1[ok])
   s0 <- as.vector(within[, ok, drop = FALSE] %*% e0[ok])
-  pct <- ifelse(n > 0 & s0 > 0, 100 * (s1 - s0) / s0, NA)
+  pct <- ifelse(n >= MIN_KERNEL_SCHOOLS & s0 > 0, 100 * (s1 - s0) / s0, NA)
   out_txt <- ifelse(n_out > 0, sprintf("; %d more left out (opened, closed or not published in one of the years)", n_out), "")
   txt <- ifelse(is.na(pct),
-    sprintf("No %s within %g km with a published enrolment in both %s and %s: not drawn%s",
-            sys_noun(o$system), o$R, year_label(GROWTH_BASE_YEAR), year_label(fr$year), out_txt),
+    sprintf("Fewer than %d %s within %g km with a published enrolment in both %s and %s (%d): not drawn%s", MIN_KERNEL_SCHOOLS,
+            sys_noun(o$system), o$R, year_label(GROWTH_BASE_YEAR), year_label(fr$year), n, out_txt),
     sprintf("%s%s%%: %s → %s students at the same %d %s within %g km, %s to %s%s",
             ifelse(pct > 0, "+", ""), formatC(pct, format = "f", digits = 1), lab_fmt_int(s0), lab_fmt_int(s1),
             n, sys_noun(o$system, n), o$R, year_label(GROWTH_BASE_YEAR), year_label(fr$year), out_txt))
@@ -238,6 +238,11 @@ scheme_diversity <- function(fr, D, o) {
 # ---- Registry: labels, definitions and honesty captions ----------------------------------
 # Each text function gets (o, fr). Captions say what the height is, what it is not, and
 # the masking rule.
+# The city's enrolment data note (enrol_notes() in lab_data.R) for any of `years`, or NULL.
+enrol_note_for <- function(fr, years) {
+  n <- fr$enrol_notes[names(fr$enrol_notes) %in% years]
+  if (length(n)) unname(n[1]) else NULL
+}
 MASK_TXT <- sprintf("The surface is drawn only within %s km of a secondary school (a stand-in for where people live; lakes and parks are not removed).", MASK_KM)
 NOT_RATING <- "Not a school rating; schools are not assigned by distance."
 
@@ -284,7 +289,8 @@ SCHEMES <- list(
     caption = function(o, fr) paste(
       "It counts students at nearby schools, not students who live nearby; a school counts at every spot within its radius.",
       "Schools whose enrolment is not published (fewer than 50 students, or not provided by the board) are left out and counted in the hover, never as 0.",
-      MASK_TXT)),
+      if (identical(o$students, "average")) sprintf("The average is left blank where fewer than %d schools with a published figure are within %g km.", MIN_KERNEL_SCHOOLS, o$R),
+      enrol_note_for(fr, fr$year), MASK_TXT)),
   growth = list(
     label = "Growth hotspots", fn = scheme_growth, uses = "R", diverging = TRUE,
     unit = function(o) "% change",
@@ -293,7 +299,9 @@ SCHEMES <- list(
                                          sys_noun(o$system), o$R, year_label(GROWTH_BASE_YEAR), year_label(fr$year)),
     caption = function(o, fr) paste(NOT_RATING,
       "Only schools with a published enrolment in both years are compared; schools that opened, closed or were not published in either year are left out and counted in the hover.",
-      "It describes enrolment at nearby schools, not population change.", MASK_TXT)),
+      sprintf("Spots with fewer than %d such schools within %g km are left blank.", MIN_KERNEL_SCHOOLS, o$R),
+      "It describes enrolment at nearby schools, not population change.",
+      enrol_note_for(fr, c(GROWTH_BASE_YEAR, fr$year)), MASK_TXT)),
   context = list(
     label = "Student context", fn = scheme_context, uses = c("h", "demo"), diverging = FALSE,
     unit = function(o) "%",

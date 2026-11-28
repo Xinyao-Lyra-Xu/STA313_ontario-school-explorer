@@ -126,7 +126,8 @@ systems_server <- function(id, lab, lab_dir = ".") {
       p(class = "lab-caption", sprintf("Area = total enrolment, %s. %d %s with enrolment not published (fewer than 50 students, or not provided) %s drawn as a fixed, hollow wedge equal to %s students so %s stay%s visible; that size is not real. Having a system nearby is not the same as being eligible: check each board's admission rules.",
                                        year_label(input$year), attr(t, "n_unpub"), plural(attr(t, "n_unpub"), "school"),
                                        if (attr(t, "n_unpub") == 1) "is" else "are", lab_fmt_int(attr(t, "fixed")),
-                                       if (attr(t, "n_unpub") == 1) "it" else "they", if (attr(t, "n_unpub") == 1) "s" else ""))
+                                       if (attr(t, "n_unpub") == 1) "it" else "they", if (attr(t, "n_unpub") == 1) "s" else ""),
+        if (input$year %in% names(notes <- enrol_notes(lab, input$city))) tagList(tags$br(), notes[[input$year]]))
     })
     output$shsm <- renderUI({
       d <- lab$schools[lab$schools$year == input$year & lab$schools$municipality %in% input$city, ]

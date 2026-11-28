@@ -45,19 +45,6 @@ tm_changes <- function(td, yi, base) {
 
 tm_totals <- function(td) colSums(td$E, na.rm = TRUE)
 
-# Years whose total moves more than 10% against both neighbouring years while the number
-# of schools with a published figure changes by less than 5%: flagged as a data note.
-# The source gives no reason, so the note states the fact and nothing more.
-tm_total_dips <- function(td) {
-  tot <- tm_totals(td); n <- colSums(td$code == "num"); k <- length(tot); out <- character(0)
-  for (i in seq_len(k)[-c(1, k)]) {
-    a <- (tot[i] - tot[i - 1]) / tot[i - 1]; b <- (tot[i] - tot[i + 1]) / tot[i + 1]
-    if (abs(a) > 0.10 && abs(b) > 0.10 && sign(a) == sign(b) && abs(n[i] - n[i - 1]) / n[i - 1] < 0.05)
-      out <- c(out, sprintf("Data note: the %s total is %d%% %s the year before, with almost the same number of schools reporting. The source does not explain it; read that year with care.",
-                            year_label(td$years[i]), abs(round(100 * a)), if (a < 0) "below" else "above"))
-  }
-  out
-}
 
 fmt_change <- function(p) paste0(ifelse(p > 0, "+", ""), round(p), "%")
 
@@ -188,7 +175,7 @@ timemachine_server <- function(id, lab) {
         div(class = "probe-text", sprintf("%s: %s students at the %d schools with a published figure (%s since %s)",
                                           year_label(d$years[i]), lab_fmt_int(tot[i]), sum(d$code[, i] == "num"),
                                           fmt_change(100 * (tot[i] - tot[1]) / tot[1]), year_label(d$years[1]))),
-        lapply(tm_total_dips(d), function(x) div(class = "probe-key tm-dip", x)),
+        lapply(enrol_notes(lab, input$city), function(x) div(class = "probe-key tm-dip", x)),
         div(class = "probe-h probe-closest", if (is.null(chg)) "Pick a later year to see changes"
             else sprintf("Biggest changes in size, %s to %s", year_label(d$years[chg$b]), year_label(d$years[i]))),
         if (!is.null(chg)) tagList(

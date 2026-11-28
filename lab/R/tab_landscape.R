@@ -54,7 +54,12 @@ landscape_ui <- function(id, lab) {
       checkboxInput(ns("pins"), "Show the schools as pins", TRUE)
     ),
     div(class = "lab-main",
-        uiOutput(ns("head")),
+        div(class = "land-top",
+            uiOutput(ns("head")),
+            # Orientation inset: where the grid sits in the city (same tiles as the probe).
+            div(class = "land-inset",
+                leaflet::leafletOutput(ns("inset"), height = "190px"),
+                div(class = "land-inset-key", "Dashed: grid · shaded: drawn area · ✚ = 0, 0 km · dot: spot under the pointer"))),
         div(class = "lab-plot-card",
             div(class = "lab-plot-hint", textOutput(ns("hint"), inline = TRUE)),
             plotly::plotlyOutput(ns("plot"), height = "600px")),
@@ -100,8 +105,49 @@ landscape_server <- function(id, lab) {
 
     output$plot <- plotly::renderPlotly({
       req(fr()$ok)
-      lab_landscape_plot(fr(), hres(), cres(), view = input$view, pins = isTRUE(input$pins), system = input$system) |>
-        no_shiny_events()
+      p <- lab_landscape_plot(fr(), hres(), cres(), view = input$view, pins = isTRUE(input$pins), system = input$system)
+      p$x$source <- session$ns("land")
+      p$x$shinyEvents <- list("plotly_afterplot", "plotly_hover")   # hover drives the inset dot
+      p
+    })
+
+    # ---- Orientation inset (linked to the plot) ----------------------------------------
+    # km grid coordinates back to lat/lng (the inverse of the frame's projection).
+    to_ll <- function(f, X, Y) list(lat = f$centre[["lat"]] + Y / KM_PER_DEG, lng = f$centre[["lng"]] + X / f$kx)
+    output$inset <- leaflet::renderLeaflet({
+      leaflet::leaflet(options = leaflet::leafletOptions(zoomControl = FALSE, attributionControl = FALSE,
+                                                         dragging = FALSE, scrollWheelZoom = FALSE, zoomSnap = 0.25)) |>
+        leaflet::addProviderTiles(leaflet::providers$Esri.WorldGrayCanvas) |>
+        leaflet::setView(-79.4, 43.7, zoom = 9)
+    })
+    inset_ready <- reactiveVal(FALSE)
+    observeEvent(input$inset_zoom, inset_ready(TRUE), once = TRUE)
+    observe({
+      req(inset_ready()); f <- fr(); req(f$ok)
+      a <- to_ll(f, min(f$xs), min(f$ys)); b <- to_ll(f, max(f$xs), max(f$ys))
+      leaflet::leafletProxy("inset") |> leaflet::clearShapes() |> leaflet::clearMarkers() |>
+        leaflet::addCircles(lng = f$loc$longitude, lat = f$loc$latitude, radius = MASK_KM * 1000, stroke = FALSE,
+                            fillColor = THEME$ramp[3], fillOpacity = 0.18, options = leaflet::pathOptions(interactive = FALSE)) |>
+        leaflet::addRectangles(lng1 = a$lng, lat1 = a$lat, lng2 = b$lng, lat2 = b$lat, color = LAB_INK, weight = 1.2,
+                               dashArray = "4 3", fill = FALSE, options = leaflet::pathOptions(interactive = FALSE)) |>
+        leaflet::addLabelOnlyMarkers(lng = f$centre[["lng"]], lat = f$centre[["lat"]], label = "✚",
+                                     labelOptions = leaflet::labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center",
+                                                                          className = "land-inset-centre")) |>
+        leaflet::fitBounds(a$lng, a$lat, b$lng, b$lat)
+    })
+    hover <- reactive({
+      v <- session$rootScope()$input[[paste0("plotly_hover-", session$ns("land"))]]   # plotly sets a top-level input
+      if (is.null(v)) return(NULL)
+      pt <- tryCatch(jsonlite::fromJSON(v), error = function(e) NULL)
+      if (is.null(pt) || !length(pt$x)) NULL else list(x = as.numeric(pt$x[1]), y = as.numeric(pt$y[1]))
+    })
+    observe({
+      req(inset_ready()); h <- hover(); f <- isolate(fr())
+      p <- leaflet::leafletProxy("inset") |> leaflet::removeMarker("hover")
+      if (is.null(h) || !isTRUE(f$ok) || anyNA(unlist(h))) return()
+      ll <- to_ll(f, h$x, h$y)
+      p |> leaflet::addCircleMarkers(lng = ll$lng, lat = ll$lat, layerId = "hover", radius = 5, color = THEME$card,
+                                     weight = 2, fillColor = LAB_INK, fillOpacity = 1)
     })
 
     output$foot <- renderUI({

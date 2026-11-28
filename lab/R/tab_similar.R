@@ -97,7 +97,7 @@ similar_server <- function(id, lab) {
     })
     # Clicks arrive on plotly's raw Shiny input for this source (registered on the plot
     # below), read directly so nothing is evaluated before the scatter exists.
-    clicked <- reactive({ v <- input[[paste0("plotly_click-", session$ns("sim"))]]; if (is.null(v)) NULL else jsonlite::fromJSON(v) })
+    clicked <- reactive({ v <- session$rootScope()$input[[paste0("plotly_click-", session$ns("sim"))]]; if (is.null(v)) NULL else jsonlite::fromJSON(v) })
     observeEvent(clicked(), {
       cd <- clicked()$customdata
       if (length(cd) && !is.na(cd[[1]])) updateSelectizeInput(session, "school", selected = cd[[1]])

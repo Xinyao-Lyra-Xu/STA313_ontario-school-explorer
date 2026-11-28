@@ -193,6 +193,7 @@ probe_server <- function(id, lab) {
         div(class = "probe-h", "Median enrolment over time (same schools followed back)"),
         svg_lines(sm$years, sm$city_line, sm$near_line),
         div(class = "probe-key", sprintf("Solid: schools near the pin · dashed: all of %s · years without a published figure are skipped, never joined", city)),
+        lapply(enrol_notes(lab, city), function(x) div(class = "probe-key tm-dip", x)),
         if (length(i0) >= 2) div(class = "probe-text", sprintf("Nearby median: %s students (%s) → %s (%s)",
                                                          lab_fmt_int(nl[i0[1]]), year_label(sm$years[i0[1]]),
                                                          lab_fmt_int(nl[max(i0)]), year_label(sm$years[max(i0)]))),

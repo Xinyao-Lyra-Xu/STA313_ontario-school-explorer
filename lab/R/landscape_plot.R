@@ -38,8 +38,9 @@ lab_landscape_plot <- function(fr, hr, cr = NULL, view = "3d", pins = TRUE, syst
   pin_txt <- sprintf("<b>%s</b><br>%s · %s<br>%s<br>At this school: %s",
                      htmltools::htmlEscape(loc$school_name), loc$system, grades_text(loc$grade_range),
                      enrol_short(loc$enrolment_value, loc$enrolment_source_code), hr$pin_text)
-  axis <- function(title) list(title = title, showspikes = FALSE, gridcolor = THEME$card_border,
-                               zeroline = FALSE, color = THEME$muted, backgroundcolor = THEME$page)
+  axis <- function(title, n = 6) list(title = list(text = title, font = list(size = 12)), showspikes = FALSE,
+                                      gridcolor = THEME$card_border, zeroline = FALSE, color = THEME$muted,
+                                      backgroundcolor = THEME$page, nticks = n, tickfont = list(size = 10))
 
   if (identical(view, "2d")) {
     p <- plotly::plot_ly() |>
@@ -76,7 +77,7 @@ lab_landscape_plot <- function(fr, hr, cr = NULL, view = "3d", pins = TRUE, syst
     plotly::add_trace(type = "surface", x = fr$xs, y = fr$ys, z = zh, surfacecolor = zc, text = txt,
                       hovertemplate = "%{text}<extra></extra>", colorscale = cs,
                       cmin = rg$cmin, cmax = rg$cmax, cmid = rg$cmid,
-                      colorbar = list(title = list(text = colorbar_title(col)), thickness = 14, len = 0.7),
+                      colorbar = list(title = list(text = colorbar_title(col)), thickness = 14, len = 0.7, y = 0.45),
                       lighting = list(ambient = 0.75, diffuse = 0.6, specular = 0.05, roughness = 0.9),
                       lightposition = list(x = -1e4, y = -1e4, z = 2e4),
                       contours = list(z = list(show = FALSE)))
@@ -113,9 +114,11 @@ lab_landscape_plot <- function(fr, hr, cr = NULL, view = "3d", pins = TRUE, syst
   p |>
     plotly::layout(
       uirevision = "landscape-3d", transition = list(duration = 0),
-      scene = list(xaxis = axis("km east"), yaxis = axis("km north"), zaxis = axis(hr$unit),
+      # Fewer z ticks and a camera from the south-south-west keep the near corner, where the
+      # z axis meets the y-axis labels, free of overlapping ticks.
+      scene = list(xaxis = axis("km east"), yaxis = axis("km north", 5), zaxis = axis(hr$unit, 4),
                    aspectmode = "manual", aspectratio = list(x = wx / w, y = wy / w, z = 0.38),
-                   camera = list(eye = list(x = -0.62, y = -1.05, z = 0.62),
+                   camera = list(eye = list(x = -0.38, y = -1.18, z = 0.66),
                                  center = list(x = 0, y = 0, z = -0.12))),
       paper_bgcolor = THEME$card, margin = list(l = 0, r = 0, t = 0, b = 0),
       font = list(family = "Inter, sans-serif")) |>
