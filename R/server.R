@@ -187,7 +187,9 @@ make_server <- function(data) {
       }
       num <- match(d$school_id, sel)
       ord <- if (identical(input$sort_by, "enrolment")) {
-        order(is.na(d$enrolment_value), -d$enrolment_value, d$school_name)
+        # Published numbers (all >= 50) first, then "fewer than 50" (SP), then no data (NA).
+        grp <- match(enrolment_kind(d$enrolment_value, d$enrolment_source_code), c("number", "sp", "na"))
+        order(grp, -d$enrolment_value, d$school_name)
       } else {
         # "Selected first": selected schools in selection order, then A-Z.
         order(is.na(num), num, d$school_name)
@@ -352,8 +354,7 @@ make_server <- function(data) {
       d <- muni_year()     # tray schools hidden by type/language filters still appear
       div(class = "selected-list", lapply(seq_along(sel), function(k) {
         s <- d[d$school_id == sel[k], ]
-        size <- if (nrow(s) && !is.na(s$enrolment_value[1]))
-          paste(fmt_int(s$enrolment_value[1]), "students") else "Enrolment unavailable"
+        size <- if (nrow(s)) enrolment_text(s$enrolment_value[1], s$enrolment_source_code[1], "short")
         grades <- if (nrow(s)) grades_label(s$grade_range[1]) else NULL
         div(class = "selected-item", `data-id` = sel[k], tabindex = "0",
             `aria-label` = paste("Highlight", name_of(sel[k]), "in all charts"),
@@ -383,15 +384,33 @@ make_server <- function(data) {
       others <- ctx[!ctx$school_id %in% s$school_id & !is.na(ctx$enrolment_value), ]
       size_plot(others, s[!is.na(s$enrolment_value), ])
     })
+    # Schools with no published enrolment are left off 2b (never drawn at a made-up size).
+    # The note counts them by reason (D4): "SP" = fewer than 50 students, "NA" = no data.
     output$size_note <- renderUI({
       s <- compare_sel()
-      n_na <- sum(is.na(size_context()$enrolment_value))
-      sel_na <- s$school_name[is.na(s$enrolment_value)]
-      msgs <- c(
-        if (n_na) sprintf("%d %s in %s without enrolment data %s not shown.", n_na,
-                          if (n_na == 1) "school" else "schools", input$f_muni,
-                          if (n_na == 1) "is" else "are"),
-        if (length(sel_na)) paste0("Enrolment unavailable for: ", paste(sel_na, collapse = "; "), "."))
+      ctx <- size_context()
+      has <- function(n) if (n == 1) "has" else "have"
+      sp_txt <- "fewer than 50 students (enrolment not published)"
+      na_txt <- "no enrolment data"
+      k <- enrolment_kind(ctx$enrolment_value, ctx$enrolment_source_code)
+      n_sp <- sum(k == "sp"); n_na <- sum(k == "na")
+      lead <- function(n) sprintf("%d %s in %s %s", n, if (n == 1) "school" else "schools",
+                                  input$f_muni, has(n))
+      not_shown <- function(n) if (n == 1) "it is not shown on this chart." else "they are not shown on this chart."
+      context <- if (n_sp && n_na) {
+        sprintf("%s %s and %d %s %s; neither group is shown on this chart.",
+                lead(n_sp), sp_txt, n_na, has(n_na), na_txt)
+      } else if (n_sp) {
+        sprintf("%s %s; %s", lead(n_sp), sp_txt, not_shown(n_sp))
+      } else if (n_na) {
+        sprintf("%s %s; %s", lead(n_na), na_txt, not_shown(n_na))
+      }
+      sk <- enrolment_kind(s$enrolment_value, s$enrolment_source_code)
+      parts <- c(
+        if (any(sk == "sp")) paste(and_list(s$school_name[sk == "sp"]), has(sum(sk == "sp")), sp_txt),
+        if (any(sk == "na")) paste(and_list(s$school_name[sk == "na"]), has(sum(sk == "na")), na_txt))
+      selected <- if (length(parts)) paste0("Of the selected schools, ", paste(parts, collapse = " and "), ".")
+      msgs <- c(context, selected)
       if (length(msgs)) p(class = "chart-note", paste(msgs, collapse = " "))
     })
 
@@ -450,10 +469,8 @@ make_server <- function(data) {
         r <- rows[rows$label_suffix == g & !is.na(rows$value), ]
         if (nrow(r) < 2) next
         nm <- function(i) paste0(r$num[i], " ", r$school_name[i])
-        and <- function(x) if (length(x) < 2) x else
-          paste(paste(head(x, -1), collapse = ", "), "and", tail(x, 1))
         hi_v <- max(r$value); lo_v <- min(r$value); d <- hi_v - lo_v
-        hi <- and(nm(which(r$value == hi_v))); lo <- and(nm(which(r$value == lo_v)))
+        hi <- and_list(nm(which(r$value == hi_v))); lo <- and_list(nm(which(r$value == lo_v)))
         pts <- function(x) paste(x, if (x == 1) "percentage point" else "percentage points")
         txt <- if (d == 0) {
           paste0(if (nrow(r) == 2) "Both schools: " else "All three schools: ", hi_v, "%.")
@@ -479,10 +496,12 @@ make_server <- function(data) {
     output$math_gap  <- renderUI(gap_sentence(math_rows()))
     output$osslt_gap <- renderUI(gap_sentence(osslt_rows()))
 
-    # 2f trends. x = assessment periods in order. Carried record years (2019-20,
-    # 2020-21) have no value of their own: the block is plotted once at 2018-19 and
-    # those years are shaded "No new assessment". Years where no selected school has a
-    # value are shaded "No data". NA rows break the lines (gaps are never bridged).
+    # 2f trends. x = assessment periods in order, from EQAO_COMPARABLE_START (2021-22)
+    # for both math and OSSLT: the ministry glossary says results from 2021-22 on are not
+    # comparable with earlier years. Years where no selected school has a value are
+    # shaded "No data", and NA rows break the lines (gaps are never bridged). The carried
+    # 2019-20/2020-21 handling ("No new assessment") only applies if the trend start is
+    # ever moved before 2021-22; the by-year charts (2c/2d) handle D3 on their own.
     trend_data <- function(measure, years) {
       s <- compare_sel()
       a <- assessments[assessments$measure == measure & assessments$school_id %in% s$school_id &
@@ -505,9 +524,9 @@ make_server <- function(data) {
       keep <- runs$values != ""
       data.frame(x0 = starts[keep], x1 = ends[keep], label = runs$values[keep])
     }
-    math_years  <- years_asc[years_asc >= MATH_DESTREAMED_START]
-    trend_math  <- reactive(trend_data("math", math_years))
-    trend_osslt <- reactive(trend_data("osslt", years_asc))
+    trend_years <- years_asc[years_asc >= EQAO_COMPARABLE_START]
+    trend_math  <- reactive(trend_data("math", trend_years))
+    trend_osslt <- reactive(trend_data("osslt", trend_years))
     # Shared y range: 50-100% by default; both panels widen together if any value < 50.
     trend_range <- reactive({
       v <- c(trend_math()$value, trend_osslt()$value)
@@ -525,27 +544,34 @@ make_server <- function(data) {
     output$trend_osslt_ui <- renderUI(trend_ui(trend_osslt(), "trend_osslt", "OSSLT"))
     output$trend_math <- renderPlotly({
       tr <- trend_math()
-      trend_plot(tr, year_label(math_years), trend_bands(tr, math_years), trend_range(), "trend_math")
+      trend_plot(tr, year_label(trend_years), trend_bands(tr, trend_years), trend_range(), "trend_math")
     })
     output$trend_osslt <- renderPlotly({
       tr <- trend_osslt()
-      trend_plot(tr, year_label(years_asc), trend_bands(tr, years_asc), trend_range(), "trend_osslt")
+      trend_plot(tr, year_label(trend_years), trend_bands(tr, trend_years), trend_range(), "trend_osslt")
     })
     # Name any selected school with no value at all in the trend (it has no line).
     no_trend <- function(tr) {
       ids <- unique(tr$school_id)
       miss <- ids[vapply(ids, function(i) all(is.na(tr$value[tr$school_id == i])), TRUE)]
       if (!length(miss)) return("")
+      miss <- miss[order(as.integer(tr$num[match(miss, tr$school_id)]))]   # selection order
       lab <- paste0(tr$num[match(miss, tr$school_id)], " ", tr$school_name[match(miss, tr$school_id)])
-      paste0(" No results in any year for: ", paste(lab, collapse = "; "), ".")
+      paste0(" No results from ", year_label(EQAO_COMPARABLE_START), " on for: ",
+             paste(lab, collapse = "; "), ".")
     }
+    trend_start_note <- paste0(
+      "Starts at ", year_label(EQAO_COMPARABLE_START), ": EQAO changed its assessments that year, ",
+      "and the ministry advises against comparing results with earlier years. ")
     output$trend_math_note <- renderText(paste0(
-      "Starts at ", year_label(MATH_DESTREAMED_START), ", when the destreamed course and assessment began. ",
-      "Earlier results came from separate Academic and Applied assessments and are not shown as a trend.",
+      trend_start_note,
+      "Earlier years had separate Academic and Applied results; to see them, choose an earlier ",
+      "data year on the map view and read the math chart above.",
       no_trend(trend_math())))
     output$trend_osslt_note <- renderText(paste0(
-      year_label("2019-2020"), " and ", year_label("2020-2021"), ": no new assessment; the source repeats the ",
-      year_label(CARRIED_BLOCK_PERIOD), " results, plotted once. Lines are not connected across missing years.",
+      trend_start_note,
+      "To see earlier results, choose an earlier data year on the map view and read the ",
+      "literacy chart above.",
       no_trend(trend_osslt())))
   }
 }

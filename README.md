@@ -11,7 +11,7 @@ The app explains itself, so no report is needed to use it:
 - A **How to use** strip at the top says who the tool is for and gives three steps.
 - The **Explore / Select / Compare** pill shows the current step and moves between steps.
 - **ⓘ tooltips** explain the data year, total enrolment, "meeting the provincial standard" and the OSSLT first-attempt pass rate. The wording follows the Ministry of Education's School Information Finder glossary and EQAO's Explanation of terms.
-- An **About the data** window, linked from both footers, covers the source, the licence, which schools are included, rounding, missing values, the 2021–22 math change and the 2019–21 gap.
+- An **About the data** window, linked from both footers, covers the source, the licence, which schools are included, rounding, enrolment that is not published or unavailable, missing values, the 2021–22 assessment change and the 2019–21 gap.
 
 The app does **not** rank, score or recommend schools. Teal marks the school you are focused on or have selected, never a "better" school.
 
@@ -54,9 +54,9 @@ How the data was inspected, every cleaning rule, and all counts are in **[docs/D
 | # | Decision |
 |---|---|
 | D1 | About 1,750 assessment values are stored as proportions (0.44) rather than percentages (44). The scale is decided per column and year, and proportions are converted to percentages. A value of exactly `1` that can't be resolved is shown as N/A, "Ambiguous in source data". |
-| D2 | Before 2021-22, Grade 9 math was reported separately for Academic and Applied courses. The app shows both separately and never combines them. The math trend starts in 2021-22, when the destreamed course began. |
-| D3 | The 2018-19, 2019-20 and 2020-21 files repeat the same EQAO results; testing paused during COVID-19. These are labelled as the 2018–19 assessment and plotted once; 2019-20 and 2020-21 are shaded "No new assessment". |
-| D4 | Missing results show "N/A" plus the reason the data supports: "Not applicable" or "Not reported in source data". A missing value is never shown as 0. |
+| D2 | Before 2021-22, Grade 9 math was reported separately for Academic and Applied courses. The app shows both separately and never combines them. Both trends (math and OSSLT) start in 2021-22: the ministry's glossary says EQAO changed its assessments that year and results from then on should not be compared with earlier years. |
+| D3 | The 2018-19, 2019-20 and 2020-21 files repeat the same EQAO results; testing paused during COVID-19. For those data years, the math and literacy charts label the results as the 2018–19 assessment. The trends start in 2021-22 (D2), so they never include this block. |
+| D4 | Missing results show "N/A" plus the reason the data supports: "Not applicable" or "Not reported in source data". Missing enrolment follows the ministry glossary: `SP` (fewer than 50 students) shows "Enrolment not published (fewer than 50 students)", and `NA` (not provided by the board) shows "Enrolment unavailable". A missing value is never shown as 0, and neither enrolment code is placed on the size chart. |
 | D5 | Municipality names changed format in 2021-22, and most City of Hamilton schools are labelled "Hamilton, Township of". An explicit crosswalk fixes both; the Hamilton change was verified using school coordinates. |
 | D6 | Adult, online and continuing-education schools are excluded by default; Grade 9 families can't usually choose them. |
 | D7 | The app opens on Toronto, the latest year, and all types and languages. |
@@ -65,8 +65,8 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 
 ## Known limitations
 
-- **Enrolment is rounded to the nearest 5 by the ministry.** Small schools have no enrolment figure in the source; the app shows "Enrolment unavailable" and leaves them out of the size chart.
-- **Trends only cover comparable periods.** The math trend starts in 2021-22. OSSLT has no new results for 2019-20 and 2020-21. When there are fewer than two comparable periods, the app explains why instead of drawing a trend.
+- **Enrolment is rounded to the nearest 5 by the ministry, and not published for schools with fewer than 50 students.** The app says "not published (fewer than 50 students)" for those schools and "Enrolment unavailable" when the board gave no figure. Both are left out of the size chart, and its note counts each group.
+- **Trends only cover comparable periods.** Both trends start in 2021-22, because the ministry advises against comparing EQAO results across that year's change. Earlier results are still shown in the math and literacy charts when you choose an earlier data year. When there are fewer than two comparable periods, the app explains why instead of drawing a trend.
 - **The assessment year isn't stated in the file.** Values are labelled by record year. The exception is the 2018-19 block, confirmed by the ministry's note for the 2019-20 file.
 - **Special-purpose schools are excluded** (D6). Alternative, vocational and provincial schools for Deaf and Blind students are kept.
 - A few cells can't be resolved (D1). 51 school-year rows (after the D6 exclusion) have no municipality in the source, so they never appear under a municipality filter.
@@ -76,7 +76,7 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 
 ## Testing
 
-[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 65 of 65 checks.
+[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 72 of 72 checks.
 
 The automated walkthrough (dev only, needs the `chromote` package and Chrome or Edge):
 

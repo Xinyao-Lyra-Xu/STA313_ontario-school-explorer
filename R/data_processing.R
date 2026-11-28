@@ -16,9 +16,16 @@ CROSSWALK_PATH <- file.path("data", "municipality_crosswalk.csv")
 EXCLUDED_SPECIAL_CONDITIONS <- c("Adult", "Online School", "Continuing Education")
 
 # D2 (pending group confirmation): first record year of the destreamed Grade 9 math.
-# Before this year math is reported as separate Academic / Applied results; the 2f
-# math trend starts here and never joins the two eras.
+# Before this year math is reported as separate Academic / Applied results, which are
+# never combined with the destreamed result.
 MATH_DESTREAMED_START <- "2021-2022"
+
+# First year of EQAO results that can be compared over time. The ministry's School
+# Information Finder glossary (SRC_GLOSSARY in R/content.R) says EQAO changed its
+# assessments substantially in 2021-22, so results from then on should not be compared
+# with earlier years. Both 2f trends (math and OSSLT) start here; the by-year charts
+# (2c/2d) still show any record year.
+EQAO_COMPARABLE_START <- MATH_DESTREAMED_START
 
 # D3: record years that carry one EQAO assessment block. The ministry's resource note
 # for the 2019-20 file states its EQAO data is based on 2018-19, and the values are
@@ -115,8 +122,12 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
       latitude  = suppressWarnings(as.numeric(latitude)),
       longitude = suppressWarnings(as.numeric(longitude)),
       has_location = !is.na(latitude) & !is.na(longitude),
-      # Enrolment: numeric value + raw status code ("SP" or "NA" in source). UI shows
-      # "Enrolment unavailable" for both (D4: never call it "suppressed").
+      # Enrolment: numeric value + the source code when there is no number (D4). Per the
+      # ministry glossary, "SP" = suppressed because the school has fewer than 50 students
+      # and "NA" = not available (not provided by the board). The UI shows these as
+      # "Enrolment not published (fewer than 50 students)" and "Enrolment unavailable"
+      # (enrolment_text() in R/components.R): "not published", never "suppressed", and
+      # never 0 or an estimate.
       enrolment_value  = suppressWarnings(as.numeric(enrolment)),
       enrolment_status = ifelse(is.na(enrolment_value), STATUS_NOT_REPORTED, STATUS_REPORTED),
       enrolment_source_code = ifelse(is.na(enrolment_value), enrolment, NA_character_),

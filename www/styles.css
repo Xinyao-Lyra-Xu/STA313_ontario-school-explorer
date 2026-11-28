@@ -228,6 +228,7 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
 .detail-note { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
 .detail-big { font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .detail-big-na { font-size: 1.05rem; color: var(--muted); font-weight: 600; }
+.detail-big-sp { font-size: 1.45rem; }
 .detail-big-label { color: var(--muted); font-size: .9rem; margin-top: 4px; }
 .details-side p { margin: 0 0 8px; }
 .detail-key { color: var(--muted); }

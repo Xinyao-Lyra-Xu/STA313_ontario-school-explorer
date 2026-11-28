@@ -1,13 +1,13 @@
 # Testing
 
-**Date tested:** 2026-11-27 (branch `final-polish`, local run)
+**Date tested:** 2026-11-28 (branch `final-polish`, local run)
 **Environment:** Windows 11, R 4.6.2, Microsoft Edge (headless, Chromium), 1600 × 1400 window (plus resizes to 800, 1024, 1280 and 1440 px wide)
 **Packages:** shiny 1.15.0, bslib 0.12.0, leaflet 2.2.3, plotly 4.12.1, dplyr 1.2.1, tidyr 1.3.2, readr 2.2.0
-**Result:** 65 of 65 automated checks passed; the app logged no warnings or errors.
+**Result:** 72 of 72 automated checks passed; the app logged no warnings or errors.
 
 Each check runs in a real browser with real clicks and mouse events, using the real dataset. Results are not computed in R directly.
 
-The `final-polish` branch adds 18 checks for the self-explanatory layer and the chart fixes (A1–A5, B1–B3, below). It also updates T10, E4 and E5 for the new step pill and the new 2c/2d labels. The previous version passed 47 of 47.
+The `final-polish` branch adds 18 checks for the self-explanatory layer and the chart fixes (A1–A5, B1–B3, below). It also updates T10, E4 and E5 for the new step pill and the new 2c/2d labels. The previous version passed 47 of 47. A second round (2026-11-28) adds 7 checks for two data fixes taken from the ministry glossary (D2, D4, below): the enrolment wording and the trend start. It also rewrites T12 and T13, and the A3 and A4 checks, for those fixes.
 
 ## Deployed app (shinyapps.io)
 
@@ -58,8 +58,8 @@ The app itself never loads `chromote`, and `.rscignore` keeps `scripts/` out of 
 | T9 | Numbers follow selection order | Tray order matches the order schools were added. Sorting by enrolment keeps the numbers. Removing #1 renumbers the tray, badges and markers to 1 and 2. | ✅ Pass |
 | T10 | Navigation both ways preserves filters and selection | Two round trips to the comparison view: Compare button and Back to map, then the step pill both ways. Filters, tray, inspected school, sort, list scroll position and map zoom/centre were all unchanged. | ✅ Pass |
 | T11 | Hover highlights across all comparison charts | Real mouse over a 2a name: that school's markers turn teal in 2b, 2c and 2d, its trend lines turn teal, and the other schools fade. Moving away restores the default. Hovering a 2c marker highlights its school. | ✅ Pass |
-| T12 | Missing values show status, not zero | A school with no results shows "N/A — Not reported in source data" and no dot (it is not plotted at 0). Missing enrolment shows "Enrolment unavailable", and the school is left out of 2b with a note. | ✅ Pass |
-| T13 | Trend gaps unconnected | The OSSLT trend has no points at 2019-20 or 2020-21, and no line segment crosses that gap (`connectgaps = false`). The band is labelled "No new assessment". | ✅ Pass |
+| T12 | Missing values show status, not zero | A school with no results shows "N/A — Not reported in source data" and no dot (it is not plotted at 0). Schools with no published enrolment are left out of 2b: the chart has a dot for every other Toronto school with a number, all at 50 or more, and none for the SP or NA schools. The wording is checked under D4 below. | ✅ Pass |
+| T13 | Trend gaps unconnected | Every 2f line has `connectgaps = false`, so a missing year breaks the line. Both trends now start in 2021–22 (D2 below), so the "No new assessment" band can no longer appear in 2f; the check confirms it is absent. | ✅ Pass |
 | T14 | Empty state with 0 matches | Hamilton + Provincial gives "0 schools", a friendly message, a Reset button, and a "No schools to show" overlay on the map. The empty-state Reset restores the defaults. | ✅ Pass |
 
 ## Additional checks (design decisions and review fixes)
@@ -83,16 +83,30 @@ The app itself never loads `chromote`, and `.rscignore` keeps `scripts/` out of 
 |---|---|---|
 | A1 | The How to use strip shows who the tool is for (families of students starting Grade 9), says it does not rank schools, and has three steps: choose a municipality, click a school on the map or list, add 2–3 schools with "+ Compare". | ✅ Pass |
 | A2 | Step pill: Explore is current with an empty tray, Select once a school is in the tray, Compare in the comparison view. The Select step opens the map view scrolled to the school list. The Compare step with fewer than 2 schools shows the validation message (E4). | ✅ Pass (4 checks) |
-| A3 | Each info tooltip opens on keyboard focus and shows its definition. Data year: record year, with the 2018–19 carried results. Total enrolment: all grades, rounded to the nearest 5. 2c: met or exceeded the provincial standard, EQAO Level 3. 2d: passed the OSSLT on the first attempt in Grade 10. | ✅ Pass (4 checks) |
-| A4 | "About the data" opens a modal from both footers. It covers source, licence, record years, the D6 exclusions, rounding, the D4 statuses ("never shown as 0"), the 2021–22 math change, the 2019–21 gap and "not an overall rating", and links the glossary. | ✅ Pass (2 checks) |
+| A3 | Each info tooltip opens on keyboard focus and shows its definition. Data year: record year, with the 2018–19 carried results. Total enrolment: all grades, rounded to the nearest 5, not published for schools with fewer than 50 students. 2c: met or exceeded the provincial standard, EQAO Level 3. 2d: passed the OSSLT on the first attempt in Grade 10. | ✅ Pass (4 checks) |
+| A4 | "About the data" opens a modal from both footers. It covers source, licence, record years, the D6 exclusions, rounding, the two enrolment codes (not published under 50 students; not provided by the board), the D4 statuses ("never shown as 0"), the 2021–22 assessment change with both trends starting in 2021–22, the 2019–21 gap and "not an overall rating", and links the glossary. No text in it says "suppressed". | ✅ Pass (2 checks) |
 | A5 | No visible heading in either view starts with a figure code (1a, 2c, ...). | ✅ Pass (2 checks) |
 | B1 | 2c/2d rows show full school names with no ellipsis, inside the chart, for A Y Jackson, Agincourt and Albert Campbell (Toronto 2024–25). The longest name in a municipality with 2+ schools (61 characters) wraps to two lines and stays inside the chart. | ✅ Pass (2 checks) |
 | B2 | Toronto 2024–25 OSSLT is 92 / 90 / 92 for those three schools. The sentence names both schools at 92%: "Results range from 90% (2 Agincourt Collegiate Institute) to 92% (1 A Y Jackson Secondary School and 3 Albert Campbell Collegiate Institute), a difference of 2 percentage points." | ✅ Pass |
 | B3 | 2b labels, measured in the browser: no two labels overlap, every leader line starts at its own marker and crosses no other label, and no label covers a dot. Checked for the close Toronto trio (1,270 / 1,400 / 1,460) and for the two long-named schools. | ✅ Pass (2 checks) |
 
+## Data fixes from the ministry glossary (D2, D4)
+
+Added 2026-11-28. Toronto 2024–25 has 17 schools with enrolment code `SP` and 2 with `NA`.
+
+| ID | Check | Result |
+|---|---|---|
+| D2 | The 2f OSSLT trend's x labels are exactly 2021–22, 2022–23, 2023–24 and 2024–25, with nothing before 2021. | ✅ Pass |
+| D2 | The 2f math trend uses the same four years. | ✅ Pass |
+| D2 | Both trend notes start "Starts at 2021–22: EQAO changed its assessments that year" and say the ministry advises against comparing with earlier years. The math note keeps the Academic/Applied sentence, and the literacy note points to the literacy chart for earlier years. | ✅ Pass |
+| D4 | SP school (ALPHA II Alternative School, 901908): 1d shows "Fewer than 50 / students (enrolment not published)". The list shows "under 50" with the tooltip "Enrolment not published (fewer than 50 students)" and no bar. | ✅ Pass |
+| D4 | NA school (Caring and Safe School 3, 899704, 2024–25): 1d shows "Enrolment unavailable"; the list shows "unavailable" and no bar. | ✅ Pass |
+| D4 | 2a selected schools: the SP school reads "Under 50 students (not published)", the NA school "Enrolment unavailable" and the third school its number of students. | ✅ Pass |
+| D4 | The 2b note reads, exactly: "17 schools in Toronto have fewer than 50 students (enrolment not published) and 2 have no enrolment data; neither group is shown on this chart. Of the selected schools, ALPHA II Alternative School has fewer than 50 students (enrolment not published) and Caring and Safe School 3 has no enrolment data." The expected counts are computed from the data. | ✅ Pass |
+
 ## Screenshots
 
-`scripts/walkthrough.R` saves its screenshots to the output folder you pass it. These include `view1_explore_1440.png` and `view2_compare_1440.png` (full page at 1440px), `A4_about_modal.png` and `B1_long_names.png`. They are kept outside the repository.
+`scripts/walkthrough.R` saves its screenshots to the output folder you pass it. These include `view1_explore_1440.png` and `view2_compare_1440.png` (full page at 1440px), `A4_about_modal.png` and `B1_long_names.png`. For the data fixes it also saves `D4_sp_details_1d.png` (1d for a school under 50 students), `D4_compare_sp_na_1440.png` (the comparison view with the 2b note and both trends) and `D4_about_enrolment.png` (the Enrolment section of About the data). They are kept outside the repository.
 
 ## Checked by eye, not automated
 
