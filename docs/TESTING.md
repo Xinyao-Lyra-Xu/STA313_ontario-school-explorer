@@ -1,27 +1,29 @@
 # Testing
 
-**Date tested:** 2026-11-28 (branch `final-polish`, local run)
-**Environment:** Windows 11, R 4.6.2, Microsoft Edge (headless, Chromium), 1600 × 1400 window (plus resizes to 800, 1024, 1280 and 1440 px wide)
+**Date tested:** 2026-11-28 (branch `step0-foundation`, local run)
+**Environment:** Windows 11, R 4.6.2, Microsoft Edge (headless, Chromium), 1600 × 1400 window (plus resizes to 800, 1024, 1280, 1366 and 1440 px wide)
 **Packages:** shiny 1.15.0, bslib 0.12.0, leaflet 2.2.3, plotly 4.12.1, dplyr 1.2.1, tidyr 1.3.2, readr 2.2.0
-**Result:** 72 of 72 automated checks passed; the app logged no warnings or errors.
+**Result:** 81 of 81 automated checks passed; the app logged no warnings or errors.
 
-Each check runs in a real browser with real clicks and mouse events, using the real dataset. Results are not computed in R directly.
+Each browser check runs in a real browser with real clicks and mouse events, using the real dataset. Results are not computed in R directly. The data contract checks (DC) and the token check (S1) run in R without a browser.
 
 The `final-polish` branch adds 18 checks for the self-explanatory layer and the chart fixes (A1–A5, B1–B3, below). It also updates T10, E4 and E5 for the new step pill and the new 2c/2d labels. The previous version passed 47 of 47. A second round (2026-11-28) adds 7 checks for two data fixes taken from the ministry glossary (D2, D4, below): the enrolment wording and the trend start. It also rewrites T12 and T13, and the A3 and A4 checks, for those fixes.
+
+Step 0 (branch `step0-foundation`) splits the code and the tests by view. The 72 earlier checks are unchanged and now run from `scripts/tests/test_explore.R` (View 1) and `scripts/tests/test_compare.R` (View 2). Each file starts from a freshly loaded page, so the files can run alone or in any order. Step 0 adds 9 checks: S1 (design tokens) and DC1–DC8 (data contract), in the last table below.
 
 ## Deployed app (shinyapps.io)
 
 **URL:** <https://xinyao-xu.shinyapps.io/ontario-school-explorer/>
-**Not yet redeployed with `final-polish`.** The live results below are for the previous version (`main` at `76e7050`).
+**Not yet redeployed since `final-polish` (PR #3) and Step 0.** The live results below are for `main` at `76e7050`.
 **Tested:** 2026-11-26. shinyapps.io runs R 4.6.2 and shiny 1.15.0, according to the app's startup log.
 **Result:** 46 of 46 checks passed against the live URL after the responsive-fix redeploy (commit `86acc39`), including the E11 responsive checks; 43 of 43 on the first deploy. E10 (app log) can't be read from the browser, so it was checked separately with `rsconnect::showLogs()`: no warnings or errors.
 
 Two notes on the live run:
 - **One timeout.** In the first live run, a single browser command timed out after 60 s on the network. The rerun passed, and the app log showed no errors at that time.
-- **Fixed waits replaced.** The live app answers more slowly than a local one. The walkthrough now waits for conditions (for example, "the tray has grown") instead of fixed delays. The local run passes 47 of 47 (44 plus the 3 responsive checks added later).
+- **Fixed waits replaced.** The live app answers more slowly than a local one. The browser tests wait for conditions (for example, "the tray has grown") instead of fixed delays. The local run then passed 47 of 47 (44 plus the 3 responsive checks added later).
 
 ```sh
-Rscript scripts/walkthrough.R --url=https://xinyao-xu.shinyapps.io/ontario-school-explorer/ [output_dir]
+Rscript scripts/run_tests.R --url=https://xinyao-xu.shinyapps.io/ontario-school-explorer/ [output_dir]
 ```
 
 ## How to rerun
@@ -31,14 +33,18 @@ install.packages("chromote")            # dev-only; also installs processx and j
 ```
 
 ```sh
-Rscript scripts/walkthrough.R [output_dir]
+Rscript scripts/run_tests.R [output_dir]                       # everything
+Rscript scripts/run_tests.R --only=data [output_dir]           # data contract only (no browser)
+Rscript scripts/run_tests.R --only=explore,compare [output_dir]
 ```
 
-What the script does:
-- Starts the app on a free local port.
-- Drives it in headless Chrome or Edge. If chromote can't find Chrome on Windows, it falls back to Edge. You can also set `CHROMOTE_CHROME`.
+What the runner does:
+- Checks that every design token in `R/theme.R` is declared with the same value in `www/base.css` (S1).
+- Runs `scripts/tests/test_data.R`: the data contract in DATA_NOTES §14 (DC1–DC8).
+- Starts the app on a free local port and drives it in headless Chrome or Edge. If chromote can't find Chrome on Windows, it falls back to Edge. You can also set `CHROMOTE_CHROME`.
+- Runs `scripts/tests/test_explore.R` and `scripts/tests/test_compare.R`, each from a freshly loaded page.
 - Prints PASS/FAIL for each check, using the IDs below.
-- Writes `walkthrough_results.csv` and screenshots to `output_dir`.
+- Writes `test_results.csv` and screenshots to `output_dir`.
 - Exits with status 1 if any check fails.
 
 The app itself never loads `chromote`, and `.rscignore` keeps `scripts/` out of a shinyapps.io bundle.
@@ -74,7 +80,7 @@ The app itself never loads `chromote`, and `.rscignore` keeps `scripts/` out of 
 | E6 | Both 2f panels share one y range (50–100%, widened together when any value is below 50). | ✅ Pass |
 | E7 | The comparison view shows 2a and all five charts. | ✅ Pass |
 | E9 | 2f labels at the same position are at least 12px apart, and each is joined to its own line by a short leader. | ✅ Pass |
-| E10 | The app printed no warnings or errors during the whole walkthrough. | ✅ Pass |
+| E10 | The app printed no warnings or errors during the whole test run. | ✅ Pass |
 | E11 | Responsive layout at 800, 1024 and 1280px: map and list stack below 1100px, school names wrap to at most 2 lines, no horizontal scrolling (the How to use strip included). | ✅ Pass |
 
 ## Self-explanatory layer and chart fixes (`final-polish`)
@@ -104,9 +110,23 @@ Added 2026-11-28. Toronto 2024–25 has 17 schools with enrolment code `SP` and 
 | D4 | 2a selected schools: the SP school reads "Under 50 students (not published)", the NA school "Enrolment unavailable" and the third school its number of students. | ✅ Pass |
 | D4 | The 2b note reads, exactly: "17 schools in Toronto have fewer than 50 students (enrolment not published) and 2 have no enrolment data; neither group is shown on this chart. Of the selected schools, ALPHA II Alternative School has fewer than 50 students (enrolment not published) and Caring and Safe School 3 has no enrolment data." The expected counts are computed from the data. | ✅ Pass |
 
+## Step 0: design tokens and data contract
+
+| ID | Check | Result |
+|---|---|---|
+| S1 | Every design token in `R/theme.R` (theme_css_vars(), 37 tokens) is declared with the same value in the `:root` block of `www/base.css`. | ✅ Pass |
+| DC1 | `data$schools` has all 21 contract columns with the documented types (DATA_NOTES §14.1). | ✅ Pass |
+| DC2 | `data$assessments` has all 11 contract columns with the documented types (§14.2). | ✅ Pass |
+| DC3 | Categorical columns use only the documented values: school type, language, measure, the four result statuses, the two enrolment statuses and the enrolment codes `SP` / `NA`. | ✅ Pass |
+| DC4 | Value and status agree: "Reported" exactly when a value is present, for enrolment and for results; an enrolment code exactly when there is no number. | ✅ Pass |
+| DC5 | Results are between 0 and 100%; every published enrolment is at least 50 and a multiple of 5. | ✅ Pass |
+| DC6 | Counts match DATA_NOTES: 925 schools, 868–886 per record year, 514 `SP` and 49 `NA` enrolment rows. | ✅ Pass |
+| DC7 | No adult, online or continuing-education school is included (D6). | ✅ Pass |
+| DC8 | `load_external_data()` returns the six documented slots, all empty (§14.3). This check changes when a source is added. | ✅ Pass |
+
 ## Screenshots
 
-`scripts/walkthrough.R` saves its screenshots to the output folder you pass it. These include `view1_explore_1440.png` and `view2_compare_1440.png` (full page at 1440px), `A4_about_modal.png` and `B1_long_names.png`. For the data fixes it also saves `D4_sp_details_1d.png` (1d for a school under 50 students), `D4_compare_sp_na_1440.png` (the comparison view with the 2b note and both trends) and `D4_about_enrolment.png` (the Enrolment section of About the data). They are kept outside the repository.
+`scripts/run_tests.R` saves the screenshots to the output folder you pass it. These include `view1_explore_1440.png` and `view2_compare_1440.png` (full page at 1440px), the first screen of each view at 1440 × 900 and 1366 × 768 (`view1_explore_1440x900.png`, `view1_explore_1366x768.png`, `view2_compare_1440x900.png`, `view2_compare_1366x768.png`), `A4_about_modal.png` and `B1_long_names.png`. For the data fixes it also saves `D4_sp_details_1d.png` (1d for a school under 50 students), `D4_compare_sp_na_1440.png` (the comparison view with the 2b note and both trends) and `D4_about_enrolment.png` (the Enrolment section of About the data). They are kept outside the repository.
 
 ## Checked by eye, not automated
 
@@ -121,7 +141,7 @@ Added 2026-11-28. Toronto 2024–25 has 17 schools with enrolment code `SP` and 
 ## Known gaps in testing
 
 - Plotly's programmatic hover API (`Plotly.Fx.hover`) doesn't fire hover events, so T11 uses simulated real mouse movement instead.
-- Bootstrap 5 turns on smooth scrolling, so the walkthrough scrolls with `behavior: 'instant'` before it measures positions.
+- Bootstrap 5 turns on smooth scrolling, so the browser tests scroll with `behavior: 'instant'` before they measure positions.
 - A3 opens tooltips with programmatic focus. Hover is checked by eye, and a real Tab key press is not tested.
 - B3 estimates 2b label widths for a plot at least 1,000px wide. It was checked at 1600px and 1440px. On a phone-width screen, long labels can still crowd each other.
 - Only Chromium (Edge) was tested. Firefox and Safari were not.
