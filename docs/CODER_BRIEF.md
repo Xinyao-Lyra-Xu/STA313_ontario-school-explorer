@@ -1,4 +1,4 @@
-# Ontario School Explorer — Brief for the Coding Agent
+# Ontario School Explorer — Implementation brief
 
 You are building the first working version (MVP) of **Ontario School Explorer**, an R Shiny app for an STA313 group project. The design is fixed by the group's report. Your job is to implement it faithfully, not to redesign it.
 

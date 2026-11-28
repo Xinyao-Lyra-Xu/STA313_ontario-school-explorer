@@ -6,28 +6,31 @@ library(bslib)
 library(leaflet)
 library(plotly)
 
-for (f in c("R/data_processing.R", "R/components.R", "R/content.R", "R/charts.R",
-            "R/ui_explore.R", "R/ui_compare.R", "R/server.R")) source(f, local = TRUE)
+# Explicit source order: tokens, data, shared UI helpers, view components, text, charts,
+# view UIs, then the server modules before the shared server that wires them together.
+for (f in c("R/theme.R",
+            "R/data_processing.R", "R/data_external.R",
+            "R/components_shared.R", "R/components_explore.R", "R/components_compare.R",
+            "R/content.R", "R/charts.R",
+            "R/ui_explore.R", "R/ui_compare.R",
+            "R/server_explore.R", "R/server_compare.R", "R/server.R")) source(f, local = TRUE)
 
 school_data <- load_school_data()
+school_data$external <- load_external_data()   # empty slots until the extra sources land
 
-theme <- bs_theme(
-  version = 5,
-  bg = "#FFFFFF", fg = "#23313A",
-  primary = "#0F8A7E",
-  base_font = font_collection(font_google("Inter", local = FALSE),
-                              "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"),
-  "border-radius" = "8px"
-)
+# ?v=<file time> makes browsers fetch the new CSS/JS after a redeploy.
+asset <- function(file) paste0(file, "?v=", as.integer(file.mtime(file.path("www", file))))
 
 ui <- page_fluid(
-  theme = theme,
+  theme = app_theme(),
   title = "Ontario School Explorer",
   tags$head(
-    # ?v=<file time> makes browsers fetch the new CSS/JS after a redeploy.
-    tags$link(rel = "stylesheet",
-              href = paste0("styles.css?v=", as.integer(file.mtime("www/styles.css")))),
-    tags$script(src = paste0("app.js?v=", as.integer(file.mtime("www/app.js"))))
+    tags$link(rel = "stylesheet", href = asset("base.css")),
+    tags$link(rel = "stylesheet", href = asset("explore.css")),
+    tags$link(rel = "stylesheet", href = asset("compare.css")),
+    tags$script(src = asset("shared.js")),
+    tags$script(src = asset("explore.js")),
+    tags$script(src = asset("compare.js"))
   ),
   div(class = "app-shell",
       navset_hidden(

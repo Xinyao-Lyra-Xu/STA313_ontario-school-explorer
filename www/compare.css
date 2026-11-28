@@ -1,0 +1,44 @@
+/* www/compare.css — View 2 (Compare): selected schools, school size, Grade 9 math and
+   Grade 10 literacy, trends. Colours come from the tokens in base.css. */
+
+.compare-top { display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.compare-block { padding: 18px 0; }
+.compare-block + .compare-two, .compare-top + .compare-block { border-top: 0; }
+.view-compare > .compare-block { border-bottom: 1px solid var(--line); }
+.compare-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.panel-trend { margin-top: 6px; }
+.trend-header { display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 12px; }
+.trend-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 14px 18px; }
+.trend-title { font-family: var(--font-heading); font-size: var(--fs-16); font-weight: 600; margin: 0; }
+.trend-note { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+
+/* ---- 2a Selected schools, validation ---- */
+.selected-list { display: flex; flex-wrap: wrap; gap: 14px 56px; }
+.selected-item { display: flex; gap: 12px; align-items: flex-start; }
+.selected-item .num-badge { width: 34px; height: 34px; font-size: .95rem; }
+.selected-name { font-weight: 700; font-size: 1.2rem; line-height: 1.2; }
+.selected-meta { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.compare-invalid { text-align: center; padding: 48px 20px; margin-top: 16px; color: var(--muted); }
+
+/* ---- Linked highlight in 2a ---- */
+.selected-item { cursor: default; border-radius: var(--radius-sm); padding: 2px 6px 2px 2px; transition: opacity .12s; }
+.selected-item:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.selected-item.is-hl .num-badge { background: var(--teal); border-color: var(--teal); color: #fff; }
+.selected-item.is-hl .selected-name { color: var(--teal); }
+.selected-list.has-hl .selected-item:not(.is-hl) { opacity: .4; }
+
+/* ---- Chart captions ---- */
+.chart-period { color: var(--muted); font-size: .82rem; margin: 6px 0 0; }
+.chart-gap { font-weight: 700; margin: 6px 0 0; }
+.chart-note { color: var(--muted); font-size: .82rem; margin: 4px 0 0; }
+.trend-empty { min-height: 120px; display: flex; align-items: center; justify-content: center;
+  text-align: center; color: var(--muted); font-size: .9rem; padding: 12px; }
+.compare-block .plotly, .trend-card .plotly { margin-top: 6px; }
+
+/* ---- Responsive ---- */
+@media (max-width: 992px) {
+  .compare-two { grid-template-columns: 1fr; }
+}

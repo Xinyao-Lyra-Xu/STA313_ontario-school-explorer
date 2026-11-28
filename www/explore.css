@@ -1,0 +1,168 @@
+/* www/explore.css — View 1 (Explore): How to use strip, filters, map, list, details, tray.
+   Colours come from the tokens in base.css. */
+
+/* ---- How to use (A1) ---- */
+.howto { display: grid; grid-template-columns: minmax(220px, 1.3fr) repeat(3, minmax(0, 1fr));
+  gap: 18px; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 14px 20px; margin: 4px 0 14px; }
+.howto p { margin: 0; }
+.howto a { color: var(--teal); }
+.howto-intro { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.howto-intro .howto-lead { color: var(--ink); font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+.howto-about { display: inline-block; margin-top: 4px; font-weight: 600; }
+.howto-step { border-left: 1px solid var(--line); padding-left: 16px; }
+.howto-num { font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); }
+.howto-title { font-weight: 700; margin: 2px 0; line-height: 1.25; }
+.howto-text { color: var(--muted); font-size: .88rem; line-height: 1.35; }
+
+/* ---- 1a Filters ---- */
+.filter-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; }
+.filter-box { flex: 1 1 200px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 8px 12px 4px; background: var(--card); min-width: 0; }
+.filter-box:first-child { flex-basis: 260px; }
+.filter-label { font-size: .7rem; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted); }
+.filter-box .form-group, .filter-box .shiny-input-container { margin: 0; width: 100% !important; }
+.filter-box select, .filter-box .selectize-input {
+  border: none !important; box-shadow: none !important; padding: 2px 24px 4px 0 !important;
+  font-size: 1.05rem; color: var(--ink); background-color: transparent; min-height: 0; }
+.filter-box .selectize-control.single .selectize-input:after { right: 4px; }
+.filter-box .selectize-dropdown { font-size: .95rem; }
+
+.match-row { display: flex; justify-content: space-between; align-items: baseline;
+  flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+.match-count { font-weight: 700; font-size: 1.1rem; }
+
+/* ---- Map and list panels ---- */
+.main-grid { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: 22px; align-items: stretch; }
+.panel-list { display: flex; flex-direction: column; }
+.legend-line { color: var(--muted); font-size: .8rem; margin: 4px 0 10px;
+  display: flex; gap: 16px; flex-wrap: wrap; }
+.panel-map .leaflet-container { border-radius: 6px; background: #EEF1F1; }
+.map-note { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+
+/* ---- 1c List ---- */
+.list-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sort-control { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: .9rem; }
+.sort-control .form-group { margin: 0; }
+.sort-control .shiny-input-container { width: auto !important; }
+.sort-control select { border: none; color: var(--muted); font-size: .9rem; padding: 2px 26px 2px 4px;
+  background-color: transparent; box-shadow: none; width: auto; }
+.filter-box select { background-position: right 4px center; }
+
+/* The name column gets a guaranteed minimum and twice the share of the free space, so
+   long school names wrap to at most two lines; the bar column takes what is left. */
+.list-columns, .school-row { display: grid;
+  grid-template-columns: 36px minmax(180px, 3fr) minmax(60px, 1fr) 64px 104px;
+  align-items: center; column-gap: 12px; }
+.list-columns { color: var(--muted); font-size: .85rem; font-weight: 600;
+  padding: 16px 8px 8px; border-bottom: 1px solid var(--line); }
+.list-columns .col-bar-head { grid-column: 3 / span 2; }
+
+.school-list { height: 372px; overflow-y: auto; margin-top: 2px; }
+.school-row { padding: 12px 8px; border-bottom: 1px solid var(--line); cursor: pointer;
+  border-left: 2px solid transparent; border-right: 2px solid transparent; }
+.school-row:hover { background: #FAFBFB; }
+/* "Viewing details": dark outline (teal is kept for UI, never for this state). */
+.school-row.is-inspected { border: 2px solid var(--viewing); background: var(--panel); }
+.school-row.is-inspected .school-name { color: var(--viewing); }
+.school-name { font-weight: 600; font-size: 1.02rem; line-height: 1.25; }
+.school-meta { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+.col-bar { height: 18px; display: flex; align-items: center; }
+.bar-fill { height: 16px; background: var(--teal); border-radius: 1px; min-width: 2px; }
+.col-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.enrol-na { color: var(--faint); font-weight: 400; font-size: .85rem; font-style: italic; }
+.btn-compare { width: 100%; border: 1px solid var(--line); background: #fff; color: var(--ink);
+  border-radius: var(--radius-sm); padding: 7px 8px; font-weight: 600; font-size: .9rem; }
+.btn-compare:hover:not([disabled]) { border-color: var(--teal); color: var(--teal); }
+.btn-compare[disabled] { opacity: .45; cursor: not-allowed; }
+.list-footer { color: var(--muted); font-size: .85rem; padding-top: 10px; min-height: 1.6em; }
+
+.empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+
+/* ---- Interaction states ---- */
+.list-key { display: none; }
+.school-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.btn-compare.is-added { border-color: var(--ink); }
+.btn-compare.is-added:hover { border-color: var(--teal); color: var(--teal); }
+.btn-compare .lbl-hover { display: none; }
+.btn-compare.is-added:hover .lbl-on, .btn-compare.is-added:focus-visible .lbl-on { display: none; }
+.btn-compare.is-added:hover .lbl-hover, .btn-compare.is-added:focus-visible .lbl-hover { display: inline; }
+
+.map-wrap { position: relative; }
+.map-empty { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center;
+  justify-content: center; pointer-events: none; }
+.map-empty > div { background: rgba(255,255,255,.94); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 10px 18px; color: var(--muted); font-weight: 600; }
+
+/* Map labels: number inside selected markers, names beside selected/inspected markers. */
+.leaflet-tooltip.map-num, .leaflet-tooltip.map-name { background: transparent; border: 0;
+  box-shadow: none; padding: 0; }
+.leaflet-tooltip.map-num:before, .leaflet-tooltip.map-name:before { display: none; }
+.leaflet-tooltip.map-num { font: 700 12px/1 Inter, system-ui, sans-serif; color: var(--ink); }
+.leaflet-tooltip.map-name { font: 600 12px/1.2 Inter, system-ui, sans-serif; color: var(--ink);
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
+.leaflet-tooltip.map-name-inspected { color: var(--viewing); }
+
+/* ---- 1d Details ---- */
+.panel-details { margin-top: 22px; }
+.placeholder-text { color: var(--muted); margin: 8px 0 0; }
+.details-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(140px, .6fr) minmax(0, 1.2fr);
+  gap: 24px; align-items: start; }
+.detail-facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; font-size: 1.02rem; }
+.detail-chip { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px;
+  font-size: .85rem; color: var(--muted); }
+.detail-note { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+.detail-big { font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.detail-big-na { font-size: 1.05rem; color: var(--muted); font-weight: 600; }
+.detail-big-sp { font-size: 1.45rem; }
+.detail-big-label { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+.details-side p { margin: 0 0 8px; }
+.detail-key { color: var(--muted); }
+
+/* ---- 1e Tray ---- */
+.tray { display: grid; grid-template-columns: minmax(200px, auto) 1fr auto; gap: 18px;
+  align-items: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  margin-top: 22px; padding: 16px 0; }
+.tray > div { display: contents; }
+.tray-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tray-chip { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;
+  min-height: 46px; background: var(--card); }
+.tray-chip-empty { color: var(--muted); font-weight: 500; border-style: dashed; }
+.tray-chip-remove { border: none; background: none; color: var(--muted); font-size: 1.1rem;
+  line-height: 1; padding: 0 2px; }
+.tray-chip-num { font-weight: 700; }
+.tray-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tray-chip-remove:hover { color: var(--ink); }
+.btn-compare-go { background: var(--btn); color: #fff; border: none; border-radius: var(--radius-sm);
+  font-weight: 600; padding: 13px 56px; font-size: 1rem; white-space: nowrap; }
+.btn-compare-go:hover:not([disabled]) { filter: brightness(.9); }
+.btn-compare-go[disabled] { background: var(--btn-disabled); cursor: not-allowed; }
+
+/* ---- Responsive ---- */
+/* Map and list stack below 1100px: side by side, the list would be too narrow for long
+   school names (checked at 800, 1024 and 1280px; see docs/TESTING.md). */
+@media (max-width: 1099.98px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .howto-intro { grid-column: 1 / -1; }
+  .howto-step:nth-child(2) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 992px) {
+  .details-grid { grid-template-columns: 1fr; }
+  .tray { grid-template-columns: 1fr; }
+  .tray-slots { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .howto { grid-template-columns: 1fr; gap: 10px; }
+  .howto-step { border-left: 0; padding-left: 0; }
+}
+/* Phones: drop the enrolment bar column; the printed value stays. */
+@media (max-width: 560px) {
+  .list-columns, .school-row { grid-template-columns: 30px minmax(0, 1fr) 60px 96px; column-gap: 8px; }
+  .col-bar, .list-columns .col-bar-head { display: none; }
+  .list-columns .col-action { display: none; }
+}
