@@ -37,6 +37,44 @@ shot("D4_about_enrolment.png", "#about-enrol", region = "border", expand = 12); 
 close_about()
 check("A5", "no figure codes (1a, 1b, ...) in visible headings (map view)", visible_codes() == 0)
 
+cat("\n== EX0-EX1 city at a glance and the first screen (Module B) ==\n")
+A <- D$assessments
+fmt_n <- function(x) format(x, big.mark = ",", trim = TRUE)
+# Expected sentence, built from the data with the rules in R/components_explore.R.
+glance_expect <- function(muni, yr) {
+  d <- S[S$year == yr & S$municipality %in% muni, ]
+  pre <- yr < MATH_DESTREAMED_START
+  v <- round(A$value[A$year == yr & A$measure == (if (pre) "osslt" else "math") & A$school_id %in% d$school_id])
+  v <- v[!is.na(v)]
+  nums <- d$enrolment_value[!is.na(d$enrolment_value)]
+  lo <- if (any(d$enrolment_source_code %in% "SP")) "under 50" else fmt_n(min(nums))
+  s <- sprintf("%s has %d secondary schools offering Grade 9 in %s. They range from %s to %s students, and their %s results%s range from %d%% to %d%%.",
+               muni, nrow(d), year_label(yr), lo, fmt_n(max(nums)),
+               if (pre) "Grade 10 literacy (OSSLT)" else "Grade 9 math",
+               if (yr %in% CARRIED_BLOCK) " from the 2018–19 assessment" else "", min(v), max(v))
+  if (pre) s <- paste(s, "Before 2021–22, Grade 9 math was reported separately for Academic and Applied courses, so this summary uses the OSSLT.")
+  list(sentence = s, stats = c(as.character(nrow(d)), sprintf("%d of %d", length(v), nrow(d))))
+}
+hero <- function() js("$('.hero-sentence').text()")
+stat_values <- function() unlist(js("$('.stat-card .stat-value').map(function(){return $(this).text()}).get()"))
+g <- glance_expect("Toronto", "2024-2025")
+check("EX0", "city at a glance, Toronto 2024–25: sentence and stats match the data (ranges only, no school named)",
+      identical(hero(), g$sentence) && identical(stat_values()[c(1, 3)], g$stats), paste0("(\"", hero(), "\")"))
+set_muni("Ottawa"); set_sel("f_year", "2019-2020")
+g <- glance_expect("Ottawa", "2019-2020")
+check("EX0", "city at a glance, Ottawa 2019–20: uses the OSSLT (math was split), names the 2018–19 assessment, says why",
+      identical(hero(), g$sentence) && identical(stat_values()[c(1, 3)], g$stats), paste0("(\"", substr(hero(), 1, 120), "...\")"))
+js("$('#reset_filters').click(); null"); idle(2.5)
+first_screen <- function() js("(function(){function r(s){var b=document.querySelector(s).getBoundingClientRect(); return {t:b.top, b:b.bottom};}
+  return {map:r('#map'), list:r('.school-list'), go:r('.js-go-compare'), h:window.innerHeight, w:window.innerWidth, sw:document.documentElement.scrollWidth};})()")
+on_first_screen <- function(f) f$map$t < f$h - 300 && f$list$t < f$h - 250 && f$go$t >= 0 && f$go$b <= f$h && f$sw <= f$w
+b$Emulation$setDeviceMetricsOverride(width = 1366, height = 768, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1.5)
+js("window.scrollTo(0,0); null"); Sys.sleep(0.3)
+fs <- first_screen()
+check("EX1", "1366 × 768: the map, the list and the Compare button are all on the first screen; no horizontal scroll",
+      on_first_screen(fs), sprintf("(map top %d, list top %d, Compare bottom %d of %d)", round(fs$map$t), round(fs$list$t), round(fs$go$b), fs$h))
+reset_view()
+
 cat("\n== T1 filters update map, list and count together ==\n")
 check("T1", "default Toronto: count = list rows = markers + unmapped", count() == TOR && rows() == TOR && mapstat()$n + missing_loc() == TOR,
       sprintf("(count %s, rows %s, markers %s)", count(), rows(), mapstat()$n))
@@ -114,6 +152,39 @@ check("T7", "clicking a disabled button adds nothing", length(tray()) == 3)
 check("T9", "numbers follow selection order",
       identical(tray(), c("Bloor Collegiate Institute", "Madonna Catholic Secondary School", "Victoria Park Collegiate Institute")))
 shot("T7_three_added.png")
+
+cat("\n== EX4 identity colours and shapes on View 1 (Module B) ==\n")
+idc <- c(THEME$id_1, THEME$id_2, THEME$id_3)
+rgb_of <- function(hex) { v <- grDevices::col2rgb(hex); sprintf("rgb(%d, %d, %d)", v[1], v[2], v[3]) }
+badges <- js("(function(){var out=[]; document.querySelectorAll('.school-row .id-badge, .tray-chip .id-badge').forEach(function(e){var cs=getComputedStyle(e);
+  out.push({n:e.textContent, bg:cs.backgroundColor, br:cs.borderTopLeftRadius, tf:cs.transform, bw:cs.borderTopWidth, bc:cs.borderTopColor, row:!!e.closest('.school-row')});}); return out;})()")
+badge_ok <- vapply(badges, function(x) {
+  n <- as.integer(x$n)
+  shape_ok <- switch(n, x$br == "50%" && x$tf == "none", x$br != "50%" && x$tf == "none", x$tf != "none")
+  # Chrome draws the 1.5px border as 1px on a 1x screen; the SVG map marks are checked for 1.5 exactly.
+  x$bg == rgb_of(idc[n]) && x$bw %in% c("1px", "1.5px") && x$bc == rgb_of(THEME$id_outline) && isTRUE(shape_ok)
+}, TRUE)
+marks <- js("(function(){return [].map.call(document.querySelectorAll('.leaflet-marker-icon.sel-icon'), function(e){return {cls:e.className, src:decodeURIComponent(e.getAttribute('src'))};});})()")
+shape_el <- c(circle = "<circle", square = "<rect", diamond = "<polygon")
+mark_ok <- vapply(marks, function(x) {
+  n <- as.integer(sub(".*sel-num-([0-9]+).*", "\\1", x$cls)); shp <- THEME$id_shape[n]
+  grepl(paste0("sel-shape-", shp), x$cls) && grepl(shape_el[[shp]], x$src, fixed = TRUE) &&
+    grepl(sprintf('fill="%s"', idc[n]), x$src, fixed = TRUE) && grepl(sprintf('stroke="%s"', THEME$id_outline), x$src, fixed = TRUE) &&
+    grepl('stroke-width="1.5"', x$src, fixed = TRUE) && grepl(sprintf(">%d</text>", n), x$src, fixed = TRUE)
+}, TRUE)
+check("EX4", "schools 1/2/3: blue circle, orange square, purple diamond with number and 1.5px outline on the map, the list badges and the tray chips",
+      length(badges) == 6 && sum(vapply(badges, function(x) x$row, TRUE)) == 3 && all(badge_ok) && length(marks) == 3 && all(mark_ok),
+      sprintf("(%d badges, %d map marks)", length(badges), length(marks)))
+ctx <- js("(function(){var m=HTMLWidgets.find('#map').getMap(), f={}; m.eachLayer(function(l){ if (l.options && l.options.pane==='base' && l.setStyle) f[l.options.fillColor]=1; });
+  return {fills:Object.keys(f), bar:getComputedStyle(document.querySelector('.bar-fill')).backgroundColor};})()")
+check("EX4", "other schools are context grey on the map; list enrolment bars use the neutral reference colour (never teal or an identity colour)",
+      identical(unlist(ctx$fills), THEME$context) && identical(ctx$bar, rgb_of(THEME$reference)), paste0("(bar ", ctx$bar, ")"))
+b$Emulation$setDeviceMetricsOverride(width = 1366, height = 768, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1.5)
+js("window.scrollTo(0,0); null"); Sys.sleep(0.3)
+fs <- first_screen()
+check("EX1", "1366 × 768 with three schools in the tray: the Compare button is still on the first screen",
+      on_first_screen(fs), sprintf("(Compare bottom %d of %d)", round(fs$go$b), fs$h))
+reset_view()
 set_sel("sort_by", "enrolment")
 badge_map <- function() unlist(js("$('.school-row .num-badge').map(function(){return $(this).text()+':'+$(this).closest('.school-row').attr('data-id')}).get()"))
 check("T9", "sorting by enrolment keeps the numbers", identical(sort(badge_map()), c("1:895407", "2:729019", "3:949353")))
@@ -180,6 +251,109 @@ check("D4", "NA school (2024-25), 1d details and list: 'Enrolment unavailable', 
         isTRUE(js(sprintf("$('.school-row[data-id=\"%s\"] .bar-fill').length === 0", na_id))),
       paste0("(", enrol_box(), ")"))
 
+cat("\n== EX1-EX6 map and list interactions (Module B) ==\n")
+base_marker <- function(id, code) js(sprintf("(function(){var l=HTMLWidgets.find('#map').getMap().layerManager.getLayer('marker', %s); %s})()", q(id), code))
+card_text <- function() js("(function(){var t=document.querySelector('.leaflet-tooltip.hover-card'); return t ? t.textContent.replace(/\\s+/g,' ').trim() : '';})()")
+# Two-way hover: a list row enlarges its marker; a marker highlights its row.
+pos <- el_center(".school-row[data-id=\"890723\"]"); mouse_to(pos[[1]], pos[[2]])
+r_on <- base_marker("890723", "return l.getRadius();")
+mouse_to(5, 5); Sys.sleep(0.3)
+r_off <- base_marker("890723", "return l.getRadius();")
+js("document.getElementById('map').scrollIntoView({block:'center', behavior:'instant'}); null"); Sys.sleep(0.3)
+# Centre the map on the school (an earlier check zoomed in elsewhere) so the card is in view.
+base_marker("890723", "HTMLWidgets.find('#map').getMap().setView(l.getLatLng(), 12, {animate:false}); return 1;"); Sys.sleep(0.8)
+base_marker("890723", "l.fire('mouseover'); return 1;"); Sys.sleep(0.6)
+row_hl <- js("$('.school-row[data-id=\"890723\"]').hasClass('is-hover')")
+check("EX1", "linked hover: a list row enlarges its map marker; a map marker highlights its list row",
+      isTRUE(r_on == 9) && isTRUE(r_off == 7) && isTRUE(row_hl),
+      sprintf("(radius %s -> %s, row highlighted %s)", r_on, r_off, row_hl))
+# Hover card for a school with results.
+card <- card_text()
+has_spark <- js("!!document.querySelector('.leaflet-tooltip.hover-card svg.spark path.spark-line')")
+ag <- s25t[s25t$school_id == "890723", ]
+a25 <- A[A$year == "2024-2025" & A$school_id == "890723", ]
+want_card <- c(ag$school_name, paste(ag$school_type, ag$school_language, "Grades 9–12", sep = " · "),
+               paste(fmt_n(ag$enrolment_value), "students"),
+               sprintf("Grade 9 math %d%% 2024–25", round(a25$value[a25$measure == "math"])),
+               sprintf("Grade 10 literacy (OSSLT) %d%% 2024–25", round(a25$value[a25$measure == "osslt"])))
+shot("EX3_hover_card.png", ".map-wrap", region = "border")
+check("EX3", "hover card: name, type · language · grades, enrolment, Grade 9 math and OSSLT with their year, and an enrolment sparkline",
+      all(vapply(want_card, grepl, TRUE, x = card, fixed = TRUE)) && isTRUE(has_spark), paste0("(", substr(card, 1, 110), ")"))
+base_marker("890723", "l.fire('mouseout'); return 1;")
+base_marker(sp_id, "l.fire('mouseover'); return 1;"); Sys.sleep(0.6)
+card_sp <- card_text()
+base_marker(sp_id, "l.fire('mouseout'); return 1;")
+check("EX3", "hover card for an SP school: 'Enrolment not published (fewer than 50 students)', results 'N/A — <status>', never 0",
+      grepl("Enrolment not published (fewer than 50 students)", card_sp, fixed = TRUE) &&
+        grepl("N/A — Not reported in source data", card_sp, fixed = TRUE) && !grepl(" 0%", card_sp, fixed = TRUE),
+      paste0("(", substr(card_sp, 1, 110), ")"))
+# Sparklines: one line per run of published years; gaps (SP, NA, no record) never bridged.
+yrs_all <- sort(unique(S$year))
+series <- function(id) vapply(yrs_all, function(y) { e <- S$enrolment_value[S$school_id == id & S$year == y]; if (length(e)) e[1] else NA_real_ }, 0)
+runs <- function(v) sum(diff(c(FALSE, !is.na(v))) == 1)
+r_all <- vapply(s25t$school_id, function(id) runs(series(id)), 0)
+n_ok <- vapply(s25t$school_id, function(id) sum(!is.na(series(id))), 0)
+gap_id <- s25t$school_id[r_all >= 2 & n_ok >= 3][1]
+none_id <- s25t$school_id[n_ok == 0][1]
+m_count <- function(id) js(sprintf("(function(){var p=document.querySelector('.school-row[data-id=\"%s\"] svg.spark path.spark-line'); return p ? (p.getAttribute('d').match(/M/g)||[]).length : 0;})()", id))
+has_svg <- function(id) isTRUE(js(sprintf("!!document.querySelector('.school-row[data-id=\"%s\"] svg.spark')", id)))
+check("EX6", "list sparklines: one line per run of published years (gaps never bridged); no line for a school with no published enrolment",
+      !is.na(gap_id) && m_count(gap_id) == r_all[[gap_id]] && m_count("890723") == 1 && (is.na(none_id) || !has_svg(none_id)),
+      sprintf("(school %s: %d runs; no-data school %s)", gap_id, r_all[[gap_id]], none_id))
+# Home pin: a real click on empty map (Lake Ontario, bottom right of the Toronto view).
+mp <- js("(function(){var e=document.getElementById('map'); e.scrollIntoView({block:'center', behavior:'instant'}); var r=e.getBoundingClientRect(); return [r.right-70, r.bottom-50];})()")
+Sys.sleep(0.3)
+b$Input$dispatchMouseEvent(type = "mousePressed", x = mp[[1]], y = mp[[2]], button = "left", clickCount = 1)
+b$Input$dispatchMouseEvent(type = "mouseReleased", x = mp[[1]], y = mp[[2]], button = "left", clickCount = 1)
+idle(1.5)
+home_state <- function() js("(function(){return {rings: document.querySelectorAll('.leaflet-homerings-pane path').length,
+  labels: $('.leaflet-tooltip.ring-label').map(function(){return $(this).text()}).get(),
+  pin: document.querySelectorAll('.leaflet-homepin-pane img').length, sort: $('#sort_by').val(),
+  opts: $('#sort_by option').map(function(){return this.value}).get(), clear: $('#home_clear').prop('disabled'),
+  km: $('.school-row .school-meta').slice(0,6).map(function(){var m=/([0-9.]+) km/.exec($(this).text()); return m ? parseFloat(m[1]) : -1}).get(),
+  note: $('#list_note').text(), details: $('#details').text()};})()")
+hs <- home_state()
+km <- unlist(hs$km)
+check("EX2", "clicking the map sets a home pin: 2, 5 and 10 km rings, 'Distance (near → far)' sort turned on, rows near to far, straight-line note",
+      hs$rings == 3 && identical(unlist(hs$labels), c("2 km", "5 km", "10 km")) && hs$pin == 1 && identical(hs$sort, "distance") &&
+        "distance" %in% unlist(hs$opts) && identical(hs$clear, FALSE) && length(km) == 6 && all(km >= 0) && !is.unsorted(km) &&
+        grepl("straight-line", hs$note) && grepl("from home", hs$details),
+      sprintf("(rings %s, sort %s, first km %s)", hs$rings, hs$sort, paste(km, collapse = ", ")))
+shot("EX2_home_rings.png", ".panel-map", region = "border")
+js("$('#home_clear').click(); null"); idle(1.5)
+hs <- home_state()
+cleared <- hs$rings == 0 && hs$pin == 0 && identical(hs$sort, "selected") && !"distance" %in% unlist(hs$opts) && isTRUE(hs$clear)
+js("$('#home_centre').click(); null"); idle(1.5)
+centred <- home_state()$rings == 3
+js("$('#home_clear').click(); null"); idle(1.5)
+check("EX2", "Clear home removes the pin, rings and distance sort; 'Home at map centre' (keyboard alternative) sets the pin",
+      cleared && centred, sprintf("(cleared %s, centre %s)", cleared, centred))
+# Colour markers by (B5).
+set_sel("colour_by", "math"); idle(1)
+mapped <- s25t[s25t$has_location, ]
+m25 <- A[A$year == "2024-2025" & A$measure == "math", ]
+n_na <- sum(is.na(m25$value[match(mapped$school_id, m25$school_id)]))
+legend_text <- function() js("$('#colour_legend').text().replace(/\\s+/g,' ').trim()")
+leg <- legend_text()
+mk <- js("(function(){var m=HTMLWidgets.find('#map').getMap(), dashed=0, f={}; m.eachLayer(function(l){ if (l.options && l.options.pane==='base' && l.setStyle) { if (l.options.dashArray) dashed++; else f[l.options.fillColor]=1; } }); return {dashed:dashed, nfill:Object.keys(f).length};})()")
+check("EX5", sprintf("colour by Grade 9 math: legend 'N/A: %d schools' matches the hollow dashed markers; slate ramp; 'Not a rating' caption", n_na),
+      grepl(sprintf("N/A: %d schools", n_na), leg, fixed = TRUE) && mk$dashed == n_na && mk$nfill > 5 &&
+        grepl("Not a rating: it shows how one measure varies across the city.", leg, fixed = TRUE),
+      sprintf("(%d dashed, %d fill colours)", mk$dashed, mk$nfill))
+shot("EX5_colour_by.png", ".panel-map", region = "border")
+set_sel("colour_by", "low_income"); set_sel("f_year", "2023-2024"); idle(1)
+leg <- legend_text()
+ends <- as.numeric(sub("%", "", unlist(js("$('#colour_legend .legend-ends span').map(function(){return $(this).text()}).get()"))))
+check("EX5", "colour by % low-income for 2023–24 (stored as proportions in the source) is shown on the 0–100% scale",
+      grepl("2023–24", leg, fixed = TRUE) && length(ends) == 2 && ends[2] > 1 && ends[2] <= 100,
+      sprintf("(legend %s%% to %s%%)", ends[1], ends[2]))
+set_sel("colour_by", "math"); set_sel("f_year", "2019-2020"); idle(1)
+leg <- legend_text()
+grey <- js("(function(){var m=HTMLWidgets.find('#map').getMap(), f={}; m.eachLayer(function(l){ if (l.options && l.options.pane==='base' && l.setStyle) f[l.options.fillColor]=1; }); return Object.keys(f);})()")
+check("EX5", "colour by Grade 9 math before 2021–22 is not drawn (Academic/Applied are separate); the legend says why",
+      grepl("can't colour the map for 2019–20", leg, fixed = TRUE) && identical(unlist(grey), THEME$context), substr(leg, 1, 90))
+set_sel("colour_by", "none"); js("$('#reset_filters').click(); null"); idle(2.5)
+
 cat("\n== E2 municipality change drops tray ==\n")
 clear_tray()
 add("895407"); add("729019"); set_muni("Ottawa")
@@ -194,13 +368,29 @@ js("$('.school-row[data-id=\"890723\"] .school-name').click(); null"); idle(1)
 full_page("view1_explore_1440.png")
 viewport_shot("view1_explore_1440x900.png", 1440, 900)
 viewport_shot("view1_explore_1366x768.png", 1366, 768)
+h <- js("document.documentElement.scrollHeight")
+b$Emulation$setDeviceMetricsOverride(width = 1366, height = h, deviceScaleFactor = 1, mobile = FALSE)
+Sys.sleep(1.5); js("window.scrollTo(0,0); null"); shot("view1_explore_1366_full.png")
 reset_view()
 
 cat("\n== E11 responsive layout ==\n")
 set_muni("Toronto")
+vis <- "function(s){var e=document.querySelector(s); return !!(e && e.offsetParent!==null);}"
 for (w in c(800, 1024, 1280)) {
   b$Emulation$setDeviceMetricsOverride(width = w, height = 1000, deviceScaleFactor = 1, mobile = FALSE)
   Sys.sleep(1.5)
+  # Below 900px the map and the list share one column behind a Map/List toggle (EX1);
+  # the list is measured after switching to it.
+  if (w < 900) {
+    tg <- js(sprintf("(function(){var vis=%s; var o={btn:vis('.view-toggle'), map0:vis('.panel-map'), list0:vis('.panel-list')};
+      document.querySelector('.toggle-btn[data-show=\"list\"]').click();
+      o.map1=vis('.panel-map'); o.list1=vis('.panel-list'); o.pressed=document.querySelector('.toggle-btn[data-show=\"list\"]').getAttribute('aria-pressed'); return o;})()", vis))
+    Sys.sleep(0.6)
+    check("EX1", sprintf("%dpx: one column with a Map/List toggle; Map shows only the map, List shows only the list", w),
+          isTRUE(tg$btn) && isTRUE(tg$map0) && !isTRUE(tg$list0) && !isTRUE(tg$map1) && isTRUE(tg$list1) && identical(tg$pressed, "true"))
+    js("document.querySelector('.view-toggle').scrollIntoView({block:'start', behavior:'instant'}); null"); Sys.sleep(0.4)
+    writeBin(jsonlite::base64_dec(b$Page$captureScreenshot(format = "png")$data), file.path(out_dir, "EX1_toggle_800_list.png"))
+  }
   r <- js("(function(){var m=document.querySelector('.panel-map').getBoundingClientRect(), l=document.querySelector('.panel-list').getBoundingClientRect(), lines=0;
     document.querySelectorAll('.school-row .school-name').forEach(function(e){var lh=parseFloat(getComputedStyle(e).lineHeight)||16;
       lines=Math.max(lines, Math.round(e.getBoundingClientRect().height/lh));});
@@ -210,5 +400,6 @@ for (w in c(800, 1024, 1280)) {
         r$lines <= 2 && !r$overflow && identical(r$stacked, w < 1100),
         sprintf("(stacked %s, max %s lines)", r$stacked, r$lines))
   if (w == 800) shot("E11_responsive_800.png")
+  if (w < 900) { js("document.querySelector('.toggle-btn[data-show=\"map\"]').click(); null"); Sys.sleep(0.5) }
 }
 b$Emulation$setDeviceMetricsOverride(width = 1600, height = 1400, deviceScaleFactor = 1, mobile = FALSE)
