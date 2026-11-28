@@ -6,7 +6,7 @@
 
 An R Shiny app for parents and guardians of students about to start Grade 9 in Ontario. It helps them **explore and compare** the secondary schools in a municipality.
 
-- **Explore:** a one-sentence summary of the municipality and year (how many schools, their size range, the range of results); filter by municipality, school type, language and data year; see the schools on a map and in a list with enrolment and an enrolment trend since 2017–18; hover a marker for a summary card; drop a home pin to sort by straight-line distance; colour the markers by one measure; open a school's details on the map.
+- **Explore:** a one-sentence summary of the municipality and year (how many schools, their size range, the range of results); filter by municipality, school type, language and data year; see the schools on a map and in a list with enrolment and an enrolment trend since 2017–18; hover a marker for a summary card; drop a home pin to sort by straight-line distance; colour the markers by one measure or by its change since 2017–18 (enrolment) or 2021–22 (Grade 9 math), and play the map's colours through the years; open a school's details on the map.
 - **Compare:** add 2–3 schools and compare their size, Grade 9 mathematics results, Grade 10 literacy (OSSLT) results, and how those results change over time.
 
 The app explains itself, so no report is needed to use it:
@@ -76,11 +76,12 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 - The school-size chart (2b) places its name labels for a desktop-width chart. On a phone-width screen, long labels can still crowd each other.
 - **Distances are straight-line, not travel time.** The home pin is never stored or looked up: it resets when the page reloads or the municipality changes.
 - **"Colour markers by" shows one measure at a time** on one slate scale, with missing values drawn hollow. It is not a rating. Grade 9 math can't colour the map before 2021-22 (Academic and Applied were separate). The % low-income households option reads that column from the ministry file and applies the D1 scale rule (2023-24 is stored as proportions); its definition will be documented with the student-population data.
+- **Colour over time** changes only the map's colours: Play never changes the data-year filter, the list, the summary or the tray. Each scale is fixed across the years it can show. A change needs a published figure in both the base year and the shown year; otherwise the school is drawn hollow (N/A), and no other base year is used. Grade 9 math change starts in 2022-23. The source's 2020-21 enrolment figures are unusually low and it gives no reason, so the map says so.
 - **This is not a school ranking.** Results describe one assessment each and are not an overall rating of a school. Confirm admission requirements with the school board.
 
 ## Testing
 
-[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 100 of 100 checks.
+[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 107 of 107 checks.
 
 The automated tests (dev only; the browser tests need the `chromote` package and Chrome or Edge):
 

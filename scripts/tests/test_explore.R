@@ -396,6 +396,92 @@ check("EX5", "colour by Grade 9 math before 2021–22 is not drawn (Academic/App
       grepl("can't colour the map for 2019–20", leg, fixed = TRUE) && identical(unlist(grey), THEME$context), substr(leg, 1, 90))
 set_sel("colour_by", "none"); js("$('#reset_filters').click(); null"); idle(2.5)
 
+cat("\n== EX8 colour over time (Module B PR 1b) ==\n")
+enrol_in <- function(ids, y) S$enrolment_value[S$year == y][match(ids, S$school_id[S$year == y])]
+fills_of <- function(ids) unlist(js(sprintf("(function(){var m=HTMLWidgets.find('#map').getMap(); return %s.map(function(id){var l=m.layerManager.getLayer('marker', id); return l ? l.options.fillColor : null;});})()",
+                                            jsonlite::toJSON(ids))))
+dashed_n <- function() js("(function(){var m=HTMLWidgets.find('#map').getMap(), n=0; m.eachLayer(function(l){ if (l.options && l.options.pane==='base' && l.setStyle && l.options.dashArray) n++; }); return n;})()")
+badge_year <- function() { t <- js("$('#map_badge .map-badge-year').text()"); if (is.null(t) || !nzchar(t)) "" else sub("Map showing ", "", t, fixed = TRUE) }
+view_state <- function() js("JSON.stringify({y: $('#f_year').val(), rows: $('.school-row').length, tray: $('.tray-chip:not(.tray-chip-empty) .tray-chip-name').map(function(){return $(this).text()}).get(), hero: $('.hero-sentence').text(), b: HTMLWidgets.find('#map').getMap().getBounds().toBBoxString()})")
+# Enrolment change, Toronto 2024-25: diverging legend and N/A count.
+set_sel("colour_by", "enrol_change"); idle(1)
+n_na_c <- sum(is.na(enrol_in(mapped$school_id, "2017-2018")) | is.na(mapped$enrolment_value))
+leg <- legend_text()
+check("EX8", sprintf("enrolment change, Toronto 2024–25: diverging legend −40%% · ±5%% grey · +40%%, base 2017–18, 'N/A: %d schools' (no published 2017–18 or 2024–25 figure) = hollow dashed markers", n_na_c),
+      all(vapply(c("−40%", "±5% grey", "+40%", "Base year 2017–18", sprintf("N/A: %d schools", n_na_c),
+                   "Not a rating: change in size or results, not quality."), grepl, TRUE, x = leg, fixed = TRUE)) &&
+        dashed_n() == n_na_c, sprintf("(%d dashed)", dashed_n()))
+shot("EX8_enrol_change.png", ".panel-map", region = "border")
+# Hover card change line for a school with both figures.
+e0 <- enrol_in("890723", "2017-2018"); e1 <- enrol_in("890723", "2024-2025"); pc <- round((e1 - e0) / e0 * 100)
+want_chg <- sprintf("%s%d%% since 2017–18 (%s → %s)", if (pc > 0) "+" else if (pc < 0) "−" else "", abs(pc), fmt_n(e0), fmt_n(e1))
+base_marker("890723", "l.fire('mouseover'); return 1;"); Sys.sleep(0.6)
+card_c <- card_text()
+base_marker("890723", "l.fire('mouseout'); return 1;")
+check("EX8", "hover card adds the change for the shown year, with both figures", grepl(want_chg, card_c, fixed = TRUE),
+      paste0("(want \"", want_chg, "\")"))
+# Play: fixed scale across years, and nothing else moves.
+set_sel("colour_by", "enrolment"); idle(1)
+eq_ids <- character(0); y_pair <- NULL
+for (k in seq_len(length(yrs_all) - 1)) {
+  v1 <- enrol_in(mapped$school_id, yrs_all[k]); v2 <- enrol_in(mapped$school_id, yrs_all[k + 1])
+  same <- mapped$school_id[!is.na(v1) & !is.na(v2) & v1 == v2]
+  if (length(same)) { eq_ids <- same; y_pair <- yrs_all[k:(k + 1)]; break }
+}
+before_v <- view_state()
+js("$('#map_play').click(); null")
+seen <- character(0); fills <- list(); ends <- list(); t0 <- Sys.time()
+while (as.numeric(difftime(Sys.time(), t0, units = "secs")) < 25) {
+  y <- badge_year()
+  if (nzchar(y) && !y %in% seen) {
+    Sys.sleep(0.35); seen <- c(seen, y)
+    fills[[y]] <- fills_of(eq_ids)
+    ends[[y]] <- unlist(js("$('#colour_legend .legend-ends span').map(function(){return $(this).text()}).get()"))
+    if (length(seen) == 2) shot("EX8_play_badge.png", ".panel-map", region = "border")
+    if (length(seen) >= 4) break
+  }
+  Sys.sleep(0.2)
+}
+js("$('#map_play').click(); null"); idle(0.8)              # pause: stays on this frame
+paused_on <- badge_year()
+after_v <- view_state()
+l1 <- year_label(y_pair[1]); l2 <- year_label(y_pair[2])
+check("EX8", sprintf("fixed scale: schools with the same enrolment in %s and %s get the same fill in both frames; legend ends unchanged", l1, l2),
+      !is.null(fills[[l1]]) && !is.null(fills[[l2]]) && identical(fills[[l1]], fills[[l2]]) && identical(ends[[l1]], ends[[l2]]),
+      sprintf("(%d schools)", length(eq_ids)))
+check("EX8", "Play steps the badge year (2017–18 on); pausing keeps the frame; data year, list, city summary, tray and map bounds unchanged",
+      length(seen) >= 3 && identical(seen[1:3], year_label(yrs_all[1:3])) && nzchar(paused_on) && identical(before_v, after_v),
+      sprintf("(frames %s; paused on %s)", paste(seen, collapse = ", "), paused_on))
+js("$('#map_badge .js-map-back').click(); null"); idle(1)
+back_ok <- !nzchar(badge_year()) && grepl("2024–25", js("$('#colour_legend .legend-period').text()"), fixed = TRUE)
+# Math change: disabled before 2022-23 with its reason.
+set_sel("colour_by", "math_change"); set_sel("f_year", "2021-2022"); idle(1)
+leg <- legend_text()
+play_hidden <- isTRUE(js("document.querySelector('.view-explore .map-time').hidden"))
+check("EX8", "math change for 2021–22 is disabled with its reason (destreamed math starts in 2021–22; no comparison with earlier years); Play hidden; 'Back to' returned to the data year",
+      grepl("Grade 9 math change starts in 2022–23", leg, fixed = TRUE) && grepl("advises against", leg, fixed = TRUE) && play_hidden && back_ok,
+      substr(leg, 1, 80))
+set_sel("f_year", "2024-2025"); idle(1)
+shot("EX8_math_change.png", ".panel-map", region = "border")
+# 2020-21 note for enrolment measures.
+set_sel("colour_by", "enrolment"); set_sel("f_year", "2020-2021"); idle(1)
+leg <- legend_text()
+check("EX8", "when the map shows 2020–21 with an enrolment measure, the legend notes the unusually low source figures (no cause given)",
+      grepl("2020–21 figures are unusually low in the source; the reason isn't stated.", leg, fixed = TRUE))
+shot("EX8_note_2020.png", ".panel-map", region = "border")
+# 1366 x 768: change legend and compact card together, never overlapping.
+set_sel("f_year", "2024-2025"); set_sel("colour_by", "enrol_change"); idle(1)
+b$Emulation$setDeviceMetricsOverride(width = 1366, height = 768, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1.5)
+js("$('.school-row[data-id=\"890723\"] .school-name').click(); null"); idle(1.2)
+js("document.querySelector('.panel-map').scrollIntoView({block:'start', behavior:'instant'}); null"); Sys.sleep(0.4)
+g8 <- geom()
+writeBin(jsonlite::base64_dec(b$Page$captureScreenshot(format = "png")$data), file.path(out_dir, "EX8_1366_legend_card.png"))
+check("EX8", "1366 × 768: the enrolment-change legend and the compact card do not overlap",
+      !is.null(g8$legend) && !is.null(g8$card) && !hit(g8$legend, g8$card),
+      sprintf("(legend bottom %d, card top %d)", round(g8$legend$b), round(g8$card$t)))
+reset_view()
+set_sel("colour_by", "none"); js("$('#reset_filters').click(); null"); idle(2.5)
+
 cat("\n== E2 municipality change drops tray ==\n")
 clear_tray()
 add("895407"); add("729019"); set_muni("Ottawa")

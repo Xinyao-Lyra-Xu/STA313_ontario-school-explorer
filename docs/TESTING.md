@@ -1,9 +1,9 @@
 # Testing
 
-**Date tested:** 2026-11-28 (branch `mod-b-explore`, local run)
+**Date tested:** 2026-11-28 (branch `mod-b-colour-time`, local run)
 **Environment:** Windows 11, R 4.6.2, Microsoft Edge (headless, Chromium), 1600 × 1400 window (plus resizes to 800, 1024, 1280, 1366 and 1440 px wide)
 **Packages:** shiny 1.15.0, bslib 0.12.0, leaflet 2.2.3, plotly 4.12.1, dplyr 1.2.1, tidyr 1.3.2, readr 2.2.0
-**Result:** 100 of 100 automated checks passed; the app logged no warnings or errors.
+**Result:** 107 of 107 automated checks passed; the app logged no warnings or errors.
 
 Each browser check runs in a real browser with real clicks and mouse events, using the real dataset. Results are not computed in R directly. The data contract checks (DC) and the token check (S1) run in R without a browser.
 
@@ -12,6 +12,8 @@ The `final-polish` branch adds 18 checks for the self-explanatory layer and the 
 Step 0 (branch `step0-foundation`) splits the code and the tests by view. The 72 earlier checks are unchanged and now run from `scripts/tests/test_explore.R` (View 1) and `scripts/tests/test_compare.R` (View 2). Each file starts from a freshly loaded page, so the files can run alone or in any order. Step 0 adds 9 checks: S1 (design tokens) and DC1–DC8 (data contract), in the last table below.
 
 Module B PR 1 (branch `mod-b-explore`) redesigns View 1 and adds 19 checks (EX0–EX7, in the Module B table below). The earlier checks still pass. Two were adapted to the new layout: E11 at 800px now measures the list after switching to it with the Map/List toggle (below 900px the map and the list share one column), and the shared `mapstat()` helper also reads the numbers of the new identity markers.
+
+Module B PR 1b (branch `mod-b-colour-time`) adds colour over time on the Explore map (two change measures, Play years, a fixed scale per measure) and 7 checks (EX8, below).
 
 ## Deployed app (shinyapps.io)
 
@@ -148,10 +150,17 @@ Added 2026-11-28. Toronto 2024–25 has 17 schools with enrolment code `SP` and 
 | EX7 | At 1366 × 768 the docked details card is at most 40% of the map's height. With a school's marker placed exactly under the card, inspecting that school pans the map so the marker no longer intersects the card. | ✅ Pass |
 | EX7 | At 1366 × 768 the colour-by legend never overlaps the compact card (checked with the two tallest legends, low-income and enrolment). | ✅ Pass |
 | EX7 | "More details" is closed by default and opens to show the board and the address. | ✅ Pass |
+| EX8 | Enrolment change, Toronto 2024–25: the diverging legend reads −40% · ±5% grey · +40% with base year 2017–18; "N/A: k schools" equals the schools with no published 2017–18 or 2024–25 figure and the number of hollow dashed markers; the "Not a rating" caption. | ✅ Pass |
+| EX8 | The hover card adds the change for the shown year with both figures; for Agincourt Collegiate Institute (890723) it reads "+18% since 2017–18 (1,240 → 1,460)". | ✅ Pass |
+| EX8 | Fixed scale: during Play, schools with the same enrolment in two consecutive years get the same fill in both frames, and the legend's ends do not change. | ✅ Pass |
+| EX8 | Play steps the badge year from 2017–18; Pause keeps the frame and the badge; the data-year filter, the list, the city sentence, the tray and the map bounds are unchanged; "Back to" returns to the data year. | ✅ Pass |
+| EX8 | Grade 9 math change for 2021–22 is disabled with its reason (destreamed math starts in 2021–22; the ministry advises against comparing with earlier years), and Play is hidden. | ✅ Pass |
+| EX8 | With an enrolment measure, the 2020–21 map shows the neutral note "2020–21 figures are unusually low in the source; the reason isn't stated." | ✅ Pass |
+| EX8 | At 1366 × 768 the enrolment-change legend and the compact details card do not overlap. | ✅ Pass |
 
 ## Screenshots
 
-`scripts/run_tests.R` saves the screenshots to the output folder you pass it. These include `view1_explore_1440.png` and `view2_compare_1440.png` (full page at 1440px), the first screen of each view at 1440 × 900 and 1366 × 768 (`view1_explore_1440x900.png`, `view1_explore_1366x768.png`, `view2_compare_1440x900.png`, `view2_compare_1366x768.png`), `A4_about_modal.png` and `B1_long_names.png`. For the data fixes it also saves `D4_sp_details_1d.png` (1d for a school under 50 students), `D4_compare_sp_na_1440.png` (the comparison view with the 2b note and both trends) and `D4_about_enrolment.png` (the Enrolment section of About the data). They are kept outside the repository. The Explore tests also save `view1_explore_1366_full.png`, `EX2_home_rings.png`, `EX3_hover_card.png`, `EX5_colour_by.png`, `EX7_compact_card.png` and `EX1_toggle_800_list.png`.
+`scripts/run_tests.R` saves the screenshots to the output folder you pass it. These include `view1_explore_1440.png` and `view2_compare_1440.png` (full page at 1440px), the first screen of each view at 1440 × 900 and 1366 × 768 (`view1_explore_1440x900.png`, `view1_explore_1366x768.png`, `view2_compare_1440x900.png`, `view2_compare_1366x768.png`), `A4_about_modal.png` and `B1_long_names.png`. For the data fixes it also saves `D4_sp_details_1d.png` (1d for a school under 50 students), `D4_compare_sp_na_1440.png` (the comparison view with the 2b note and both trends) and `D4_about_enrolment.png` (the Enrolment section of About the data). They are kept outside the repository. The Explore tests also save `view1_explore_1366_full.png`, `EX2_home_rings.png`, `EX3_hover_card.png`, `EX5_colour_by.png`, `EX7_compact_card.png`, `EX1_toggle_800_list.png`, and for colour over time `EX8_enrol_change.png`, `EX8_play_badge.png`, `EX8_math_change.png`, `EX8_note_2020.png` and `EX8_1366_legend_card.png`.
 
 ## Checked by eye, not automated
 
