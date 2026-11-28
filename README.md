@@ -4,16 +4,16 @@
 
 An R Shiny app for parents and guardians of students about to start Grade 9 in Ontario. It helps them **explore and compare** the secondary schools in a municipality.
 
-- **Explore:** filter by municipality, school type, language and data year; see the schools on a map and in a list with enrolment; open a school's details.
+- **Explore:** a one-sentence summary of the municipality and year (how many schools, their size range, the range of results); filter by municipality, school type, language and data year; see the schools on a map and in a list with enrolment and an enrolment trend since 2017–18; hover a marker for a summary card; drop a home pin to sort by straight-line distance; colour the markers by one measure; open a school's details on the map.
 - **Compare:** add 2–3 schools and compare their size, Grade 9 mathematics results, Grade 10 literacy (OSSLT) results, and how those results change over time.
 
 The app explains itself, so no report is needed to use it:
-- A **How to use** strip at the top says who the tool is for and gives three steps.
+- A **How to use** line at the top gives the three steps and opens to the full strip, which also says who the tool is for.
 - The **Explore / Select / Compare** pill shows the current step and moves between steps.
 - **ⓘ tooltips** explain the data year, total enrolment, "meeting the provincial standard" and the OSSLT first-attempt pass rate. The wording follows the Ministry of Education's School Information Finder glossary and EQAO's Explanation of terms.
 - An **About the data** window, linked from both footers, covers the source, the licence, which schools are included, rounding, enrolment that is not published or unavailable, missing values, the 2021–22 assessment change and the 2019–21 gap.
 
-The app does **not** rank, score or recommend schools. Teal marks the school you are focused on or have selected, never a "better" school.
+The app does **not** rank, score or recommend schools. Colour only tells schools apart: on the map view, schools 1, 2 and 3 in the comparison are a blue circle, an orange square and a purple diamond, each with its number, and a dark ring marks the school whose details are open. No colour means "better".
 
 STA313 group project ("A Plus Please"). The design follows the group report in `docs/report.pdf`, and the build specification is `docs/CODER_BRIEF.md`.
 
@@ -72,11 +72,13 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 - A few cells can't be resolved (D1). 51 school-year rows (after the D6 exclusion) have no municipality in the source, so they never appear under a municipality filter.
 - Schools that share an address share one map position, so their markers overlap. Use the list to pick between them.
 - The school-size chart (2b) places its name labels for a desktop-width chart. On a phone-width screen, long labels can still crowd each other.
+- **Distances are straight-line, not travel time.** The home pin is never stored or looked up: it resets when the page reloads or the municipality changes.
+- **"Colour markers by" shows one measure at a time** on one slate scale, with missing values drawn hollow. It is not a rating. Grade 9 math can't colour the map before 2021-22 (Academic and Applied were separate). The % low-income households option reads that column from the ministry file and applies the D1 scale rule (2023-24 is stored as proportions); its definition will be documented with the student-population data.
 - **This is not a school ranking.** Results describe one assessment each and are not an overall rating of a school. Confirm admission requirements with the school board.
 
 ## Testing
 
-[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 81 of 81 checks.
+[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 97 of 97 checks.
 
 The automated tests (dev only; the browser tests need the `chromote` package and Chrome or Edge):
 
