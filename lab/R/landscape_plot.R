@@ -72,7 +72,11 @@ lab_landscape_plot <- function(fr, hr, cr = NULL, view = "3d", pins = TRUE, syst
   }
 
   # 3D ----------------------------------------------------------------------------------
-  z0 <- min(0, min(zh, na.rm = TRUE))
+  # Floor of the z axis: 0 for counts, sizes and distances; for measures that sit far
+  # above 0 (results, student shares) the floor is just below the lowest value, so the
+  # surface fills the panel. The z axis is labelled either way.
+  zr <- range(zh, na.rm = TRUE)
+  z0 <- if (zr[1] < 0) zr[1] else if (zr[1] > 0.35 * zr[2]) zr[1] - 0.08 * diff(zr) else 0
   p <- plotly::plot_ly() |>
     plotly::add_trace(type = "surface", x = fr$xs, y = fr$ys, z = zh, surfacecolor = zc, text = txt,
                       hovertemplate = "%{text}<extra></extra>", colorscale = cs,
@@ -114,12 +118,13 @@ lab_landscape_plot <- function(fr, hr, cr = NULL, view = "3d", pins = TRUE, syst
   p |>
     plotly::layout(
       uirevision = "landscape-3d", transition = list(duration = 0),
-      # Fewer z ticks and a camera from the south-south-west keep the near corner, where the
-      # z axis meets the y-axis labels, free of overlapping ticks.
-      scene = list(xaxis = axis("km east"), yaxis = axis("km north", 5), zaxis = axis(hr$unit, 4),
-                   aspectmode = "manual", aspectratio = list(x = wx / w, y = wy / w, z = 0.38),
-                   camera = list(eye = list(x = -0.38, y = -1.18, z = 0.66),
-                                 center = list(x = 0, y = 0, z = -0.12))),
+      # Orthographic camera from the south-south-west; the scene is scaled up (aspectratio x3.3)
+      # so the surface fills about 70% of the panel at 1440 x 900. Fewer z ticks keep the near
+      # corner, where the z axis meets the y-axis labels, free of overlapping ticks.
+      scene = list(xaxis = axis("km east"), yaxis = axis("km north", 5), zaxis = modifyList(axis(hr$unit, 4), list(range = c(z0, zr[2] + 0.1 * (zr[2] - z0)))),
+                   aspectmode = "manual", aspectratio = list(x = 3.3 * wx / w, y = 3.3 * wy / w, z = 3.3 * 0.38),
+                   camera = list(eye = list(x = -0.25, y = -0.85, z = 0.50), projection = list(type = "orthographic"),
+                                 center = list(x = -0.18, y = 0.02, z = -0.06))),
       paper_bgcolor = THEME$card, margin = list(l = 0, r = 0, t = 0, b = 0),
       font = list(family = "Inter, sans-serif")) |>
     plotly::config(displaylogo = FALSE)

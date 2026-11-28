@@ -12,8 +12,11 @@
 # (navigation), and look up which programs each school offers.
 
 SHSM_PATH <- file.path("data", "shsm_program_list.csv")
-SYS_COLOURS <- c("English public" = LAB_DIV[["pos1"]], "English Catholic" = LAB_DIV[["pos2"]],
-                 "French public" = LAB_DIV[["neg1"]], "French Catholic" = LAB_DIV[["neg2"]],
+# Neutral slate lightness steps (THEME$ramp), so these colours never compete with the
+# orange / purple that mean decline / growth elsewhere. The shade only tells systems
+# apart (the inner ring is labelled); it implies no order or rating.
+SYS_COLOURS <- c("English public" = THEME$ramp[2], "English Catholic" = THEME$ramp[3],
+                 "French public" = THEME$ramp[4], "French Catholic" = THEME$ramp[5],
                  "Provincial" = THEME$context)
 FIXED_WEDGE_SHARE <- 0.004    # unpublished enrolment: 0.4% of the city's published total
 
@@ -70,7 +73,8 @@ systems_tree <- function(lab, city, year) {
 systems_plot <- function(tr, type = "sunburst") {
   plotly::plot_ly(type = type, ids = tr$id, parents = tr$parent, labels = tr$label, values = tr$value,
                   branchvalues = "total", text = tr$hover, hovertemplate = "%{text}<extra></extra>",
-                  textinfo = "label", maxdepth = 4,
+                  texttemplate = ifelse(tr$level == "school", "", "%{label}"),   # school names: hover only
+                  maxdepth = 4,
                   insidetextorientation = if (identical(type, "sunburst")) "radial",   # sunburst only
                   marker = list(colors = tr$colour, line = list(color = tr$line, width = ifelse(tr$unpub, 1.5, 1))),
                   textfont = list(family = "Inter, sans-serif")) |>
@@ -102,7 +106,7 @@ systems_ui <- function(id, lab) {
       div(class = "sys-legend", lapply(names(SYS_COLOURS), function(k)
         div(class = "tm-key", span(class = "sys-swatch", style = sprintf("background:%s", SYS_COLOURS[[k]])), k)),
         div(class = "tm-key", span(class = "sys-swatch sys-swatch-hollow"), "Enrolment not published: fixed-size, hollow")),
-      p(class = "lab-help", "Purple: English-language systems; orange: French-language. Darker: Catholic. Click a system or board to zoom in; click the centre to go back.")
+      p(class = "lab-help", "Shades only tell the systems apart (the inner ring names them); they are not an order or a rating. School names are in the hover. Click a system or board to zoom in; click the centre to go back.")
     ),
     div(class = "lab-main",
         div(class = "lab-head",

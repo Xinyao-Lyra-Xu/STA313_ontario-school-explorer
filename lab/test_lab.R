@@ -141,6 +141,8 @@ check("Y3", "systems: SHSM file absent -> load_shsm() returns NULL (pending stat
 lab_cols <- toupper(c(LAB_DIV, SYS_COLOURS, LAB_INK, LAB_CONTEXT, STORY_GREYS))
 check("C1", "no teal or identity colour among the lab's data colours",
       !any(lab_cols %in% toupper(c(THEME$teal, THEME$btn, THEME$id_1, THEME$id_2, THEME$id_3))))
+check("C2", "systems colours are neutral slate / context grey, never the orange-purple pair that means change",
+      all(toupper(SYS_COLOURS) %in% toupper(c(THEME$ramp, THEME$context))) && !any(toupper(SYS_COLOURS) %in% toupper(LAB_DIV)))
 
 cat(sprintf("\n%d checks, %d failed\n", length(results), failed))
 if (failed) quit(status = 1)

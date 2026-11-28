@@ -125,7 +125,7 @@ Data: `lab/data/grade9_math_course_enrolment.csv` holds only the three courses. 
 **Question:** which school systems and programs are realistically open to us here?
 
 The sunburst (or treemap) shows the four publicly funded systems → board → school for one city, sized by enrolment.
-- English systems are purple and French orange; Catholic is darker.
+- The four systems use neutral slate shades from light to dark (English public, English Catholic, French public, French Catholic) and the inner ring names them; the shades are not an order or a rating. School names appear in the hover only.
 - Schools with unpublished enrolment get a small, fixed, hollow wedge, labelled as not their real size, so they are never hidden.
 - Click a sector to drill down.
 
