@@ -88,3 +88,19 @@ body { background: var(--page); color: var(--ink); font-variant-numeric: tabular
 .sim-gap-fill { height: 100%; background: var(--ramp-4); border-radius: 4px; }
 .sim-gap-me { font-size: 12px; color: var(--muted); font-weight: 400; }
 .sim-map-label { font-weight: 700; color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff; font-size: 12px; }
+
+/* Story */
+.story-wrap { padding: 16px 24px; }
+.story-nav { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.story-nav .btn { font-size: 13px; border: 1px solid var(--card-border); background: var(--card); color: var(--ink); }
+.story-dot { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--card-border); background: var(--card); color: var(--ink); font-size: 12px; font-weight: 600; margin: 0 2px; }
+.story-dot.is-on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.story-dot:focus-visible, .story-nav .btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.story-step { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.lab-footer { max-width: var(--max-width); margin: 8px auto 24px; padding: 0 24px; font-size: 12px; color: var(--muted); }
+.navbar .nav-link { padding-left: 10px !important; padding-right: 10px !important; }
+.story-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink); padding: 4px 6px 0; }
+.story-key-item { display: inline-flex; align-items: center; gap: 6px; }
+.story-key-faded { color: var(--faint); }
+.story-swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--ink); }
+.sw-academic { background: var(--ramp-4); } .sw-applied { background: var(--ramp-2); } .sw-destreamed { background: var(--ramp-5); }

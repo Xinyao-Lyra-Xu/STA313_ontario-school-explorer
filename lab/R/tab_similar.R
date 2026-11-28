@@ -95,9 +95,9 @@ similar_server <- function(id, lab) {
       }
       updateSelectizeInput(session, "school", choices = setNames(ch$school_id, ch$school_name), selected = def, server = FALSE)
     })
-    # The scatter renders only once its tab is shown; before that plotly warns that the
-    # click event is not registered yet, which is expected here.
-    clicked <- reactive(suppressWarnings(plotly::event_data("plotly_click", source = session$ns("sim"))))
+    # Clicks arrive on plotly's raw Shiny input for this source (registered on the plot
+    # below), read directly so nothing is evaluated before the scatter exists.
+    clicked <- reactive({ v <- input[[paste0("plotly_click-", session$ns("sim"))]]; if (is.null(v)) NULL else jsonlite::fromJSON(v) })
     observeEvent(clicked(), {
       cd <- clicked()$customdata
       if (length(cd) && !is.na(cd[[1]])) updateSelectizeInput(session, "school", selected = cd[[1]])
@@ -144,7 +144,6 @@ similar_server <- function(id, lab) {
                        plot_bgcolor = THEME$page, paper_bgcolor = THEME$card, margin = list(l = 10, r = 10, t = 10, b = 10),
                        font = list(family = "Inter, sans-serif"), transition = list(duration = 0)) |>
         plotly::config(displaylogo = FALSE, modeBarButtonsToRemove = c("lasso2d", "select2d"))
-      p <- plotly::event_register(p, "plotly_click")
       p$x$shinyEvents <- list("plotly_click", "plotly_afterplot")
       p
     })
