@@ -9,7 +9,9 @@ compare_view <- function() {
     div(class = "app-header",
         div(h1(class = "app-title", "Compare schools"),
             p(class = "app-subtitle", textOutput("compare_subtitle", inline = TRUE))),
-        actionButton("back_to_map", "‹ Back to map", class = "btn-primary-teal")),
+        div(class = "header-actions",
+            step_nav(),
+            actionButton("back_to_map", "‹ Back to map", class = "btn-primary-teal"))),
 
     # Validation: fewer than 2 schools selected (e.g. direct navigation).
     conditionalPanel(
@@ -23,25 +25,29 @@ compare_view <- function() {
       "output.compare_ok",
       div(class = "compare-top",
           div(class = "compare-selected",
-              div(class = "section-mini", span(class = "section-id", "2a"), "Selected schools"),
+              div(class = "section-mini", `data-section` = "2a", "Selected schools"),
               uiOutput("compare_selected")),
           div(class = "hint", "Hover a school to highlight it across all charts")),
 
       div(class = "compare-block",
           section_title("2b", "School size", textOutput("size_subtitle", inline = TRUE),
-                        level = "h3"),
+                        level = "h3", tip = info_tip("enrolment", "total school enrolment")),
           plotlyOutput("size_plot", height = "200px"),
           uiOutput("size_note")),
 
       div(class = "compare-two",
           div(class = "compare-block",
-              section_title("2c", "Grade 9 mathematics", "Meeting the provincial standard",
+              section_title("2c", "Grade 9 mathematics",
+                            tagList("Meeting the provincial standard",
+                                    info_tip("math", "meeting the provincial standard")),
                             level = "h3"),
               uiOutput("math_period"),
               uiOutput("math_plot_ui"),
               uiOutput("math_gap")),
           div(class = "compare-block",
-              section_title("2d", "Grade 10 literacy", "OSSLT first-attempt pass rate",
+              section_title("2d", "Grade 10 literacy",
+                            tagList("OSSLT first-attempt pass rate",
+                                    info_tip("osslt", "the OSSLT first-attempt pass rate")),
                             level = "h3"),
               uiOutput("osslt_period"),
               uiOutput("osslt_plot_ui"),
@@ -62,6 +68,7 @@ compare_view <- function() {
                   p(class = "trend-note", textOutput("trend_osslt_note", inline = TRUE)))))),
 
     div(class = "app-footer",
-        "Results are not an overall school rating. Missing years remain unconnected.")
+        span("Results are not an overall school rating. Missing years remain unconnected."),
+        tags$a(href = "#", class = "js-about-data", "About the data"))
   )
 }
