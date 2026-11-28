@@ -34,7 +34,7 @@ base_layout <- function(p, ..., showlegend = FALSE) {
                              font = list(family = CH_FONT, color = CH_INK, size = 12)),
            showlegend = showlegend, ...) |>
     config(displayModeBar = FALSE, responsive = TRUE) |>
-    # Linked hover (Stage 5): www/app.js binds plotly_hover/unhover on every chart.
+    # Linked hover (Stage 5): www/compare.js binds plotly_hover/unhover on every chart.
     # Traces are tagged with meta ("sel" numbered markers, "line" trend lines, "ctx"
     # context dots) and school-specific annotations carry name = school_id.
     onRender("function(el) { if (window.oseBindPlot) window.oseBindPlot(el); }")
