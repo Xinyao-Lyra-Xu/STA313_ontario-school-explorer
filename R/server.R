@@ -407,8 +407,9 @@ make_server <- function(data) {
           data.frame(
             school_id = s$school_id[i], num = s$num[i], school_name = s$school_name[i],
             label_suffix = if (multi) labels[m] else "",
-            label = if (multi) paste(s$num[i], "·", labels[m]) else
-              paste(s$num[i], "·", short_name(s$school_name[i], 22)),
+            # Full name (B1): drawn above the row's track in R/charts.R, so it is never cut.
+            label = paste0(s$num[i], " · ", s$school_name[i],
+                           if (multi) paste0(" — ", labels[m]) else ""),
             value = if (nrow(hit)) hit$value[1] else NA_real_,
             status = if (nrow(hit)) hit$status[1] else STATUS_NOT_REPORTED,
             stringsAsFactors = FALSE)
@@ -441,22 +442,26 @@ make_server <- function(data) {
     output$osslt_period <- renderUI(period_caption())
 
     # Neutral difference sentence (no ranking words); none for schools without a value.
+    # Ties (B2): every school that shares the highest or the lowest value is named, in
+    # selection order.
     gap_sentence <- function(rows) {
       out <- list()
       for (g in unique(rows$label_suffix)) {
         r <- rows[rows$label_suffix == g & !is.na(rows$value), ]
         if (nrow(r) < 2) next
         nm <- function(i) paste0(r$num[i], " ", r$school_name[i])
-        hi <- which.max(r$value); lo <- which.min(r$value)
-        d <- r$value[hi] - r$value[lo]
+        and <- function(x) if (length(x) < 2) x else
+          paste(paste(head(x, -1), collapse = ", "), "and", tail(x, 1))
+        hi_v <- max(r$value); lo_v <- min(r$value); d <- hi_v - lo_v
+        hi <- and(nm(which(r$value == hi_v))); lo <- and(nm(which(r$value == lo_v)))
         pts <- function(x) paste(x, if (x == 1) "percentage point" else "percentage points")
         txt <- if (d == 0) {
-          paste0(if (nrow(r) == 2) "Both schools: " else "All three schools: ", r$value[hi], "%.")
+          paste0(if (nrow(r) == 2) "Both schools: " else "All three schools: ", hi_v, "%.")
         } else if (nrow(r) == 2) {
-          paste0(nm(hi), " is ", pts(d), " higher than ", nm(lo), ".")
+          paste0(hi, " is ", pts(d), " higher than ", lo, ".")
         } else {
-          paste0("Results range from ", r$value[lo], "% (", nm(lo), ") to ", r$value[hi], "% (",
-                 nm(hi), "), a difference of ", pts(d), ".")
+          paste0("Results range from ", lo_v, "% (", lo, ") to ", hi_v, "% (",
+                 hi, "), a difference of ", pts(d), ".")
         }
         out[[length(out) + 1]] <- p(class = "chart-gap", paste0(if (nzchar(g)) paste0(g, ": ") else "", txt))
       }
@@ -464,7 +469,9 @@ make_server <- function(data) {
         out[[length(out) + 1]] <- p(class = "chart-note", "Schools without a result are not included in the comparison.")
       tagList(out)
     }
-    dot_height <- function(rows) paste0(nrow(rows) * 44 + 40, "px")
+    # Each row = a name line above a track with the numbered marker (B1). Names that wrap
+    # to two lines get extra room.
+    dot_height <- function(rows) paste0(sum(dot_row_px(rows$label)) + 36, "px")
     output$math_plot_ui  <- renderUI(plotlyOutput("math_plot", height = dot_height(math_rows())))
     output$osslt_plot_ui <- renderUI(plotlyOutput("osslt_plot", height = dot_height(osslt_rows())))
     output$math_plot  <- renderPlotly(dot_plot(math_rows(), "math"))

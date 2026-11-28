@@ -32,7 +32,7 @@ compare_view <- function() {
       div(class = "compare-block",
           section_title("2b", "School size", textOutput("size_subtitle", inline = TRUE),
                         level = "h3", tip = info_tip("enrolment", "total school enrolment")),
-          plotlyOutput("size_plot", height = "200px"),
+          plotlyOutput("size_plot", height = "240px"),
           uiOutput("size_note")),
 
       div(class = "compare-two",
