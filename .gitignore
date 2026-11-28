@@ -56,3 +56,8 @@ data/ont-sa-characteristic-*.csv
 data/ont-school-enrlmnt-*.csv
 # Duplicate of docs/report.pdf
 /report.pdf
+
+# Course reference material: never commit (course copyright, class licence key, member names)
+courses/
+rubrics/
+submitted files/
