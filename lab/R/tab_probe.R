@@ -149,7 +149,8 @@ probe_server <- function(id, lab) {
                                                   label = lbl, options = leaflet::pathOptions(bubblingMouseEvents = FALSE))
       if (!identical(last_city, input$city) && nrow(d)) {
         last_city <<- input$city
-        leaflet::leafletProxy("map") |> leaflet::fitBounds(min(d$longitude), min(d$latitude), max(d$longitude), max(d$latitude))
+        leaflet::leafletProxy("map") |> leaflet::fitBounds(min(d$longitude), min(d$latitude), max(d$longitude), max(d$latitude),
+                                                           options = list(padding = c(24, 24)))
       }
     })
     # Home pin and the dashed ring for the chosen radius.

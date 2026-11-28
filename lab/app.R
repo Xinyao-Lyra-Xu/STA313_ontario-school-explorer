@@ -16,7 +16,7 @@ LAB_ROOT <- normalizePath("..", winslash = "/")
 source(file.path(LAB_ROOT, "R", "data_processing.R"))
 source(file.path(LAB_ROOT, "R", "theme.R"))
 for (f in c("lab_data.R", "lab_palette.R", "landscape_engine.R", "landscape_plot.R", "tab_landscape.R",
-            "tab_probe.R"))
+            "tab_probe.R", "tab_timemachine.R"))
   source(file.path("R", f))
 
 lab <- load_lab_data(LAB_ROOT)
@@ -29,6 +29,7 @@ ui <- page_navbar(
                      tags$script(src = "lab.js")),
   nav_panel("Landscape", landscape_ui("land", lab)),
   nav_panel("Neighbourhood probe", probe_ui("probe", lab)),
+  nav_panel("Time machine", timemachine_ui("tm", lab)),
   nav_spacer(),
   nav_item(span(class = "lab-note", "Earlier design concepts · real 2017–18 to 2024–25 data · not a ranking"))
 )
@@ -36,6 +37,7 @@ ui <- page_navbar(
 server <- function(input, output, session) {
   landscape_server("land", lab)
   probe_server("probe", lab)
+  timemachine_server("tm", lab)
 }
 
 shinyApp(ui, server)
