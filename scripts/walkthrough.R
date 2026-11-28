@@ -117,8 +117,8 @@ map_fits <- function(id, label) {
         sprintf("(zoom %s, %s/%s in view)", r$zoom, r$inside, r$n))
 }
 mouse_to <- function(x, y) { b$Input$dispatchMouseEvent(type = "mouseMoved", x = x, y = y); Sys.sleep(0.6) }
-el_center <- function(sel) js(sprintf("(function(){var e=document.querySelector(%s); e.scrollIntoView({block:'center'}); var r=e.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2];})()", q(sel)))
-plot_point <- function(plot_id, meta, school, k = NULL) js(sprintf("(function(){var gd=document.getElementById(%s); gd.scrollIntoView({block:'center'});
+el_center <- function(sel) js(sprintf("(function(){var e=document.querySelector(%s); e.scrollIntoView({block:'center', behavior:'instant'}); var r=e.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2];})()", q(sel)))
+plot_point <- function(plot_id, meta, school, k = NULL) js(sprintf("(function(){var gd=document.getElementById(%s); gd.scrollIntoView({block:'center', behavior:'instant'});
   var i=gd.data.findIndex(function(t){var m=[].concat(t.meta)[0]; return m===%s && (%s===null || [].concat(t.customdata).indexOf(%s)>=0)});
   var t=gd.data[i], xs=[].concat(t.x), ys=[].concat(t.y), cd=[].concat(t.customdata);
   var k=%s; if (k===null) { k = cd.length>1 && %s!==null ? cd.indexOf(%s) : ys.length-1; while (k>0 && (ys[k]===null||ys[k]===undefined)) k--; }
@@ -126,12 +126,76 @@ plot_point <- function(plot_id, meta, school, k = NULL) js(sprintf("(function(){
   return [r.left + fl._size.l + fl.xaxis.l2p(xs[k]), r.top + fl._size.t + fl.yaxis.l2p(ys[k])];})()",
   q(plot_id), q(meta), q(school), q(school), if (is.null(k)) "null" else k, q(school), q(school)))
 sel_colors <- function(plot_id) unlist(js(sprintf("(function(){var gd=document.getElementById(%s); var t=gd.data.filter(function(t){return [].concat(t.meta)[0]==='sel'})[0]; return [].concat(t.marker.color);})()", q(plot_id))))
+# Final-polish helpers (A1-A5, B1-B3).
+cur_step <- function(view) js(sprintf("$('.view-%s .step-btn.is-current').map(function(){return this.getAttribute('data-step')}).get().join('|')", view))
+step_click <- function(view, step) { js(sprintf("$('.view-%s .step-btn[data-step=\"%s\"]').click(); null", view, step)); idle(1.5) }
+# Show the tooltip of an info button (keyboard focus) and return its text.
+tip_text <- function(key) {
+  t <- js(sprintf("(function(){var b=$('.info-tip[data-tip=\"%s\"]:visible')[0]; if (!b) return ''; b.scrollIntoView({block:'center', behavior:'instant'}); b.focus(); return 1;})()", key))
+  if (identical(t, "")) return("")
+  wait_js("!!document.querySelector('.tooltip.show .tooltip-inner')", 5)
+  txt <- js("(function(){var e=document.querySelector('.tooltip.show .tooltip-inner'); return e ? e.textContent : '';})()")
+  js("document.activeElement.blur(); null"); Sys.sleep(0.4)
+  txt
+}
+open_about <- function(view) {
+  js(sprintf("$('.view-%s .app-footer .js-about-data').click(); null", view))
+  wait_js("$('.modal.show .modal-body').length === 1", 8); Sys.sleep(0.5)
+  js("$('.modal.show').text().replace(/\\s+/g,' ')")
+}
+close_about <- function() { js("$('.modal.show .modal-footer button').click(); null"); wait_js("$('.modal.show').length === 0", 5); Sys.sleep(0.4) }
+visible_codes <- function() js("$('.section-title:visible, .section-mini:visible, h2:visible, h3:visible').filter(function(){return /^\\s*[12][a-f]\\b/.test($(this).text())}).length + $('.section-id').length")
+# 2b label geometry: label/label overlaps, leader lines crossing other labels, labels
+# covering dots, and leader lines that do not start at their own marker.
+size_label_problems <- function() unlist(js("(function(){var gd=document.getElementById('size_plot'); var bad=[], labs=[], arrows=[];
+  function hit(a,b){return a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom;}
+  var fl=gd._fullLayout, r0=gd.getBoundingClientRect(), sel=gd.data.filter(function(t){return [].concat(t.meta)[0]==='sel'})[0];
+  gd.layout.annotations.forEach(function(a,j){ if (!a.name) return; var g=gd.querySelector('.annotation[data-index=\"'+j+'\"]');
+    var t=g.querySelector('.annotation-text-g rect.bg')||g.querySelector('.annotation-text-g'), ar=g.querySelector('.annotation-arrow-g path');
+    labs.push({id:String(a.name), r:t.getBoundingClientRect()}); arrows.push({id:String(a.name), r: ar ? ar.getBoundingClientRect() : null});
+    var k=[].concat(sel.customdata).map(String).indexOf(String(a.name)), mx=r0.left+fl._size.l+fl.xaxis.l2p([].concat(sel.x)[k]);
+    var ab=ar ? ar.getBoundingClientRect() : null;
+    if (!ab || Math.min(Math.abs(ab.left-mx), Math.abs(ab.right-mx)) > 8) bad.push('leader not at marker '+a.name); });
+  for (var i=0;i<labs.length;i++) for (var k=0;k<labs.length;k++) { if (i===k) continue;
+    if (i<k && hit(labs[i].r, labs[k].r)) bad.push('labels overlap '+labs[i].id+'/'+labs[k].id);
+    if (arrows[k].r && hit(labs[i].r, arrows[k].r)) bad.push('leader '+arrows[k].id+' crosses label '+labs[i].id); }
+  var pts=[].slice.call(gd.querySelectorAll('.scatterlayer .point')).map(function(p){return p.getBoundingClientRect()});
+  labs.forEach(function(l){ var n=pts.filter(function(p){return hit(l.r,p)}).length; if (n) bad.push('label '+l.id+' covers '+n+' dots'); });
+  return bad;})()"))
+# 2c/2d row labels as displayed (line breaks as spaces) and whether any is cut off.
+dot_labels <- function(plot_id) unlist(js(sprintf("(function(){var gd=document.getElementById(%s);
+  return gd.layout.annotations.filter(function(a){return a.yanchor==='top'}).map(function(a){return a.text.replace(/<br>/g,' ');});})()", q(plot_id))))
+dot_labels_fit <- function(plot_id) isTRUE(js(sprintf("(function(){var gd=document.getElementById(%s), r=gd.getBoundingClientRect(), ok=true;
+  gd.layout.annotations.forEach(function(a,j){ if (a.yanchor!=='top') return; var e=gd.querySelector('.annotation[data-index=\"'+j+'\"] .annotation-text-g');
+    var b=e.getBoundingClientRect(); if (b.left < r.left-1 || b.right > r.right+1) ok=false; }); return ok;})()", q(plot_id))))
 
 # ---- Run ------------------------------------------------------------------------------
 b$Page$navigate(url); b$Page$loadEventFired(timeout = 30)
 for (i in 1:60) { if (isTRUE(js("$('.school-row').length > 0"))) break; Sys.sleep(0.5) }
 idle(2.5)
 TOR <- n_in("Toronto")
+
+cat("\n== A1-A5 self-explanatory layer (map view) ==\n")
+howto <- js("$('.howto').text().replace(/\\s+/g,' ')")
+check("A1", "How to use strip: audience, no ranking, 3 steps (filters, inspect, + Compare)",
+      js("$('.howto .howto-step').length") == 3 && grepl("Grade 9", howto) && grepl("does not rank", howto) &&
+        grepl("municipality", howto) && grepl("map or list", howto) && grepl("+ Compare", howto, fixed = TRUE))
+check("A2", "step pill: Explore is current with an empty tray", identical(cur_step("explore"), "explore"))
+tips <- c(year = tip_text("year"), enrolment = tip_text("enrolment"))
+check("A3", "Data year tooltip explains record year vs assessment period",
+      grepl("school year of the ministry record", tips[["year"]]) && grepl("2018–19", tips[["year"]]), substr(tips[["year"]], 1, 60))
+check("A3", "Total enrolment tooltip: all grades, rounded to the nearest 5",
+      grepl("every grade", tips[["enrolment"]]) && grepl("nearest 5", tips[["enrolment"]]), substr(tips[["enrolment"]], 1, 60))
+about <- open_about("explore")
+check("A4", "About the data (map view footer): source, licence, D2/D3/D4/D6, rounding, not a rating, glossary cited",
+      all(vapply(c("Open Government Licence", "2017–18 to 2024–25", "continuing-education", "nearest 5",
+                   "Not reported in source data", "never shown as 0", "Math changed in 2021–22",
+                   "No new assessment in 2019–20", "not an overall rating", "School Information Finder glossary"),
+                 grepl, TRUE, x = about, fixed = TRUE)) &&
+        isTRUE(js("$('.modal.show a[href*=\"glossary.asp\"]').length === 1")))
+shot("A4_about_modal.png")
+close_about()
+check("A5", "no figure codes (1a, 1b, ...) in visible headings (map view)", visible_codes() == 0)
 
 cat("\n== T1 filters update map, list and count together ==\n")
 check("T1", "default Toronto: count = list rows = markers + unmapped", count() == TOR && rows() == TOR && mapstat()$n + missing_loc() == TOR,
@@ -195,6 +259,7 @@ cat("\n== T6/T7/T8/T9 tray ==\n")
 js("document.getElementById('school_list_scroll').scrollTop = 0; null")
 add("895407")
 check("T8", "Compare button disabled with 1 school", isTRUE(js("$('.js-go-compare').prop('disabled')")))
+check("A2", "step pill: Select is current once a school is in the tray", identical(cur_step("explore"), "select"))
 add("729019")
 check("T8", "Compare button enabled with 2 schools", identical(js("$('.js-go-compare').prop('disabled')"), FALSE) &&
         identical(js("$('.js-go-compare').text()"), "Compare 2 schools"))
@@ -242,8 +307,9 @@ before <- snap()
 js("$('.js-go-compare').click(); null"); idle(3)
 check("T10", "Compare button opens the comparison view", isTRUE(js("$('.view-compare').is(':visible')")))
 js("$('#back_to_map').click(); null"); idle(1.5)
-js("$('#nav_compare').click(); null"); idle(1.5); js("$('#nav_explore').click(); null"); idle(1.5)
-check("T10", "two round trips keep filters, tray, inspected school, sort, list scroll, map view", identical(before, snap()))
+step_click("explore", "compare"); step_click("compare", "explore")
+check("T10", "two round trips (Compare button + Back; step pill both ways) keep filters, tray, inspected school, sort, list scroll, map view",
+      identical(before, snap()))
 set_sel("sort_by", "selected")
 
 cat("\n== Comparison view ==\n")
@@ -299,14 +365,15 @@ shot("T12_missing_values.png")
 cat("\n== E5 pre-2021-22 year ==\n")
 set_sel("f_year", "2019-2020"); idle(1)
 check("E5", "2019-20: Academic/Applied rows and the 2018-19 reference period",
-      grepl("Academic", js("$('#math_plot .ytick text').text()")) && grepl("2018\u201319 assessment", js("$('#math_period').text()")))
+      any(grepl("Academic", dot_labels("math_plot"))) && any(grepl("Applied", dot_labels("math_plot"))) &&
+        grepl("2018\u201319 assessment", js("$('#math_period').text()")))
 shot("E5_2019_academic_applied.png")
 set_sel("f_year", "2024-2025")
 
 cat("\n== E4 validation ==\n")
 js("$('#back_to_map').click(); null"); idle(1); clear_tray()
-js("$('#nav_compare').click(); null"); idle(1.5)
-check("E4", "comparison view with fewer than 2 schools shows a message and Back button",
+step_click("explore", "compare")
+check("E4", "Compare step with fewer than 2 schools shows a message and Back button",
       isTRUE(js("$('.compare-invalid').is(':visible') && $('#back_to_map_invalid').is(':visible')")))
 js("$('#back_to_map_invalid').click(); null"); idle(1)
 
@@ -315,6 +382,79 @@ add("895407"); add("729019"); set_muni("Ottawa")
 check("E2", "municipality change empties the tray and names the dropped schools",
       wait_js(paste0(n_tray, " === 0 && /Removed from comparison/.test($('.shiny-notification').text())")))
 map_fits("E1", "Ottawa after tray drop")
+
+cat("\n== A2-A5, B1-B3 comparison view ==\n")
+set_muni("Toronto")
+trio <- c("890227", "890723", "890880")       # A Y Jackson, Agincourt, Albert Campbell
+for (id in trio) add(id)
+trio_names <- S$school_name[S$year == "2024-2025"][match(trio, S$school_id[S$year == "2024-2025"])]
+step_click("explore", "compare")
+check("A2", "step pill: Compare is current in the comparison view",
+      isTRUE(js("$('.view-compare').is(':visible')")) && identical(cur_step("compare"), "compare"))
+check("A5", "no figure codes in visible headings (comparison view)", visible_codes() == 0)
+tips <- c(math = tip_text("math"), osslt = tip_text("osslt"))
+check("A3", "2c tooltip: provincial standard = “B” / EQAO Level 3",
+      grepl("met or exceeded the provincial", tips[["math"]]) && grepl("Level 3", tips[["math"]]), substr(tips[["math"]], 1, 60))
+check("A3", "2d tooltip: OSSLT passed on the first attempt in Grade 10",
+      grepl("first attempt", tips[["osslt"]]) && grepl("Grade 10", tips[["osslt"]]), substr(tips[["osslt"]], 1, 60))
+want <- paste0(1:3, " · ", trio_names)
+check("B1", "2c/2d rows show full school names (no ellipsis) inside the chart",
+      identical(dot_labels("math_plot"), want) && identical(dot_labels("osslt_plot"), want) &&
+        dot_labels_fit("math_plot") && dot_labels_fit("osslt_plot"),
+      paste0("(", paste(dot_labels("osslt_plot"), collapse = " | "), ")"))
+A <- D$assessments
+ov <- A$value[A$year == "2024-2025" & A$measure == "osslt"][match(trio, A$school_id[A$year == "2024-2025" & A$measure == "osslt"])]
+tied <- paste0(which(ov == max(ov)), " ", trio_names[ov == max(ov)])
+gap <- js("$('#osslt_gap').text()")
+check("B2", "gap sentence names every school tied on the highest value",
+      length(tied) == 2 && all(vapply(tied, grepl, TRUE, x = gap, fixed = TRUE)),
+      sprintf("(OSSLT %s; \"%s\")", paste(ov, collapse = "/"), gap))
+probs <- size_label_problems()
+check("B3", "2b labels: no overlaps, leaders attached to own marker and not crossing other labels, no dots covered (close trio)",
+      length(probs) == 0, paste(probs, collapse = "; "))
+about <- open_about("compare")
+check("A4", "About the data opens from the comparison view footer",
+      grepl("Math changed in 2021–22", about, fixed = TRUE) && grepl("not an overall rating", about, fixed = TRUE))
+close_about()
+step_click("compare", "select")
+check("A2", "Select step opens the map view scrolled to the school list",
+      isTRUE(js("$('.view-explore').is(':visible')")) && identical(cur_step("explore"), "select") &&
+        isTRUE(js("(function(){var r=document.getElementById('explore-list').getBoundingClientRect(); return r.top >= -1 && r.top < window.innerHeight/2;})()")))
+# Long names: the longest school name in 2024-25 plus the longest other name in the same
+# municipality.
+s25 <- S[S$year == "2024-2025" & !is.na(S$municipality), ]
+s25 <- s25[s25$municipality %in% names(which(table(s25$municipality) >= 2)), ]
+long_muni <- s25$municipality[which.max(nchar(s25$school_name))]
+ot <- s25[s25$municipality == long_muni, ]
+ot <- ot[order(-nchar(ot$school_name)), ][1:2, ]
+clear_tray(); set_muni(long_muni); for (id in ot$school_id) add(id)
+js("$('.js-go-compare').click(); null"); idle(3)
+lab <- dot_labels("math_plot")
+check("B1", "long names (up to 67 characters) wrap inside 2c instead of being cut",
+      identical(lab, paste0(1:2, " · ", ot$school_name)) && dot_labels_fit("math_plot") &&
+        isTRUE(js("document.getElementById('math_plot').layout.annotations.some(function(a){return /<br>/.test(a.text)})")),
+      paste0("(", paste(nchar(ot$school_name), collapse = ", "), " characters)"))
+probs <- size_label_problems()
+check("B3", "2b labels readable for the two long-named schools", length(probs) == 0, paste(probs, collapse = "; "))
+shot("B1_long_names.png")
+js("$('#back_to_map').click(); null"); idle(1)
+
+cat("\n== Screenshots at 1440px (View 1 and View 2) ==\n")
+clear_tray(); js("$('#reset_filters').click(); null"); idle(2.5)
+for (id in trio) add(id)
+js("$('.school-row[data-id=\"890723\"] .school-name').click(); null"); idle(1)
+full_page <- function(name) {
+  h <- js("document.documentElement.scrollHeight")
+  b$Emulation$setDeviceMetricsOverride(width = 1440, height = h, deviceScaleFactor = 1, mobile = FALSE)
+  Sys.sleep(1.5); js("window.scrollTo(0,0); null"); shot(name)
+}
+b$Emulation$setDeviceMetricsOverride(width = 1440, height = 1000, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1)
+full_page("view1_explore_1440.png")
+b$Emulation$setDeviceMetricsOverride(width = 1440, height = 1000, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1)
+js("$('.js-go-compare').click(); null"); idle(3)
+full_page("view2_compare_1440.png")
+b$Emulation$setDeviceMetricsOverride(width = 1600, height = 1400, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1)
+js("$('#back_to_map').click(); null"); idle(1)
 
 cat("\n== E11 responsive layout ==\n")
 set_muni("Toronto")
