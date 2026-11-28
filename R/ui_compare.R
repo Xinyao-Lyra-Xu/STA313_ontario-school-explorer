@@ -1,7 +1,7 @@
 # R/ui_compare.R
 # View 2: Compare schools (docs/figure2_compare.png).
 # Header, validation state, 2a selected schools, 2b-2d dot plots and 2f trends.
-# Chart builders live in R/charts.R; data shaping in R/server.R.
+# Chart builders live in R/charts.R; data shaping in R/server_compare.R.
 
 compare_view <- function() {
   div(

@@ -20,7 +20,7 @@ STA313 group project ("A Plus Please"). The design follows the group report in `
 ## Requirements
 
 - R ≥ 4.3 (developed and tested on R 4.6.2)
-- An internet connection in the browser, for the basemap tiles (Esri Light Gray Canvas) and the Inter web font
+- An internet connection in the browser, for the basemap tiles (Esri Light Gray Canvas) and the Inter and Source Serif 4 web fonts (the app falls back to system fonts and Georgia without it)
 
 ## Install
 
@@ -76,14 +76,17 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 
 ## Testing
 
-[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 72 of 72 checks.
+[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 81 of 81 checks.
 
-The automated walkthrough (dev only, needs the `chromote` package and Chrome or Edge):
+The automated tests (dev only; the browser tests need the `chromote` package and Chrome or Edge):
 
 ```sh
-Rscript scripts/walkthrough.R [output_dir]                      # starts the app locally
-Rscript scripts/walkthrough.R --url=https://xinyao-xu.shinyapps.io/ontario-school-explorer/   # live app
+Rscript scripts/run_tests.R [output_dir]                      # all tests; starts the app locally
+Rscript scripts/run_tests.R --only=data,explore [output_dir]  # some test files only
+Rscript scripts/run_tests.R --url=https://xinyao-xu.shinyapps.io/ontario-school-explorer/   # live app
 ```
+
+`scripts/run_tests.R` checks the design tokens, then runs `scripts/tests/test_data.R` (data contract, no browser), `test_explore.R` (View 1) and `test_compare.R` (View 2).
 
 ## Deployment
 
@@ -95,32 +98,45 @@ rsconnect::deployApp(appName = "ontario-school-explorer")
 
 **shinyapps.io does not update itself from GitHub.** The live app only changes when someone runs `deployApp()` again. After a pull request is merged into `main`, check out the updated `main` and redeploy with the command above. It updates the existing app at the same URL.
 
-`.rscignore` and `data/.rscignore` keep `scripts/`, `docs/`, `report.pdf`, the unused data files, the local course folders (`courses/`, `rubrics/`, `submitted files/`) and any local `.claude/` settings out of the upload, which is 14 files. rsconnect applies each `.rscignore` only to its own folder. Deployment credentials live in your local rsconnect configuration and are never committed (`rsconnect/` is in `.gitignore`).
+`.rscignore` and `data/.rscignore` keep `scripts/`, `docs/`, `report.pdf`, the unused data files and the local course folders (`courses/`, `rubrics/`, `submitted files/`) out of the upload, which is 24 files. rsconnect applies each `.rscignore` only to its own folder. Deployment credentials live in your local rsconnect configuration and are never committed (`rsconnect/` is in `.gitignore`).
 
 ## Project structure
 
+Each view has its own server module, components, styles, script and test file, so View 1 and View 2 can change independently. Colours, fonts and spacing come only from the tokens in `R/theme.R`, mirrored as CSS variables in `www/base.css`.
+
 ```
-app.R                          entry point: loads packages, sources R/, builds UI, shinyApp()
+app.R                          entry point: loads packages, sources R/ in a fixed order, builds UI, shinyApp()
 R/
+  theme.R                      design tokens (colours, shapes, fonts, type scale, spacing) and the bslib theme
   data_processing.R            load, clean and standardise the data; decision constants (D1–D7)
-  components.R                 reusable UI pieces (list row, badges, tray chips, details panel)
+  data_external.R              slots for extra data sources (empty until they are added)
+  components_shared.R          UI helpers used by both views (enrolment wording, headings, badges)
+  components_explore.R         View 1 pieces (filter boxes, list rows, details panel, tray chips)
+  components_compare.R         View 2 pieces (selected-school items)
   content.R                    user-facing text: How to use strip, step pill, tooltips, About the data
   charts.R                     plotly builders for 2b (incl. label placement), 2c/2d and 2f
-  ui_explore.R                 View 1: Explore / Select / Compare
-  ui_compare.R                 View 2: Compare schools
-  server.R                     shared state and all server logic
+  ui_explore.R                 View 1 layout: Explore / Select / Compare
+  ui_compare.R                 View 2 layout: Compare schools
+  server.R                     shared state, view switching, comparison scope; calls the two modules
+  server_explore.R             View 1 logic: filters, map, list, details, tray
+  server_compare.R             View 2 logic: selected schools, charts, trends
   _disable_autoload.R          stops runApp() auto-sourcing R/ (app.R sources files in order)
 www/
-  styles.css                   visual design
-  app.js                       list footer, inspect/selection events, map fit, linked hover,
-                               step pill, page scroll between views, About link
+  base.css                     tokens as CSS variables and the shared base theme
+  explore.css, compare.css     styles for View 1 and View 2
+  shared.js                    step pill, page scroll between views, About link
+  explore.js                   list footer, inspect/selection events, map fit
+  compare.js                   linked hover across the comparison charts
 data/
   ont-school-demo-info.csv     ministry dataset (the only data source)
   municipality_crosswalk.csv   municipality name crosswalk (D5)
 scripts/                       dev-only, not used by the app
   inspect_data.R               Stage 1 data inspection
   build_municipality_crosswalk.R
-  walkthrough.R                automated end-to-end test
+  run_tests.R                  test runner (token check, then the test files below)
+  tests/test_data.R            data contract checks
+  tests/test_explore.R         View 1 browser checks
+  tests/test_compare.R         View 2 browser checks
 docs/
   CODER_BRIEF.md  report.pdf  figure1_explore.png  figure2_compare.png
   DATA_NOTES.md   TESTING.md

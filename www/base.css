@@ -1,0 +1,137 @@
+/* www/base.css — tokens and the base theme shared by both views.
+   The :root variables mirror R/theme.R exactly (scripts/run_tests.R checks this).
+   View styles are in explore.css (View 1) and compare.css (View 2). */
+
+:root {
+  /* Identity: schools 1 / 2 / 3 (always with shape + number + outline). */
+  --id-1: #0072B2;
+  --id-2: #E69F00;
+  --id-3: #CC79A7;
+  --id-outline: #1D2A30;
+  --id-outline-width: 1.5px;
+
+  /* Data context. */
+  --context: #C3CBD0;
+  --ramp-1: #E6EBEE;
+  --ramp-2: #B3BABE;
+  --ramp-3: #818A8F;
+  --ramp-4: #4F5A5F;
+  --ramp-5: #1D2A30;
+  --reference: #66757D;
+  --viewing: #1D2A30;
+
+  /* UI accent (never on data marks). */
+  --teal: #0F8A7E;
+  --teal-tint: #E6F2F0;
+  --btn: #0B7268;
+  --btn-disabled: #B8D6D2;
+
+  /* Surfaces and text. */
+  --page: #FAFAF8;
+  --card: #FFFFFF;
+  --card-border: #E6E8EA;
+  --panel: #F3F6F6;
+  --ink: #23313A;
+  --muted: #66757D;
+  --faint: #8E9A9F;
+
+  /* Shape, type scale, spacing, motion. */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-28: 28px;
+  --fs-40: 40px;
+  --space: 8px;
+  --max-width: 1440px;
+  --fade-opacity: 0.2;
+  --motion-fast: 150ms;
+  --motion-panel: 220ms;
+
+  /* Derived aliases used by the view styles. */
+  --line: var(--card-border);
+  --font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+
+body { background: var(--page); color: var(--ink); }
+.app-shell { max-width: var(--max-width); margin: 0 auto; padding: 28px 32px 24px; }
+
+/* ---- Header and step pill (both views) ---- */
+.app-header { display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.app-title { font-family: var(--font-heading); font-size: var(--fs-40); font-weight: 600;
+  letter-spacing: -0.01em; line-height: 1.1; margin: 0; }
+.app-subtitle { color: var(--muted); font-size: 1.1rem; margin: 4px 0 0; }
+.pill-nav { background: var(--teal-tint); border-radius: 999px; padding: 5px 8px;
+  display: flex; gap: 2px; align-items: center; font-weight: 600; }
+.pill-sep { color: var(--teal); opacity: .7; margin: 0 3px; }
+/* Step indicator (A2): the current step is filled; the others stay clickable links. */
+.step-btn { border: 0; background: transparent; color: var(--teal); font-weight: 600;
+  border-radius: 999px; padding: 6px 14px; line-height: 1.2; }
+.step-btn:hover { text-decoration: underline; }
+.step-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.step-btn.is-current { background: var(--btn); color: #fff; text-decoration: none; }
+.header-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+
+/* ---- Cards ---- */
+.panel { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 18px 22px; }
+
+/* ---- Headings ---- */
+.section-title { font-family: var(--font-heading); font-size: var(--fs-20); font-weight: 600;
+  margin: 0; color: var(--ink); }
+h2.section-title { color: var(--teal); font-size: var(--fs-16); margin: 6px 0 10px; }
+.section-subtitle { color: var(--muted); margin: 4px 0 0; font-size: .95rem; }
+.section-mini { color: var(--muted); font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+.hint { color: var(--muted); font-size: .9rem; }
+
+/* ---- Buttons ---- */
+.btn-primary-teal { background: var(--btn); border: none; color: #fff; font-weight: 600;
+  border-radius: var(--radius-sm); padding: 11px 32px; }
+.btn-primary-teal:hover, .btn-primary-teal:focus { background: var(--btn); color: #fff; filter: brightness(.9); }
+.btn-reset { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font-weight: 600; border-radius: var(--radius-sm); padding: 0 22px; align-self: center;
+  height: 48px; }
+.btn-reset:hover { border-color: var(--faint); background: var(--panel); }
+
+/* ---- Numbered badge (selection order; list, tray and 2a) ---- */
+.num-badge { display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink);
+  font-weight: 600; font-size: .85rem; background: #fff; }
+.num-badge-filled { background: var(--teal); border-color: var(--teal); color: #fff; }
+.empty-title { color: var(--ink); font-weight: 600; font-size: 1.05rem; }
+
+/* ---- Info tooltips (A3) ---- */
+.info-tip { display: inline-flex; align-items: center; justify-content: center; width: 16px;
+  height: 16px; border-radius: 50%; border: 1px solid var(--faint); background: #fff;
+  color: var(--muted); font: 700 10px/1 Georgia, "Times New Roman", serif; font-style: italic;
+  padding: 0; margin-left: 6px; vertical-align: 2px; cursor: help; text-transform: none;
+  letter-spacing: 0; }
+.info-tip:hover, .info-tip:focus-visible { border-color: var(--teal); color: var(--teal); outline: none; }
+.tooltip { --bs-tooltip-max-width: 300px; --bs-tooltip-bg: var(--ink); font-size: .82rem;
+  text-align: left; }
+.tooltip-inner { text-align: left; padding: 8px 10px; line-height: 1.4; }
+
+/* ---- Footer and About the data modal (A4) ---- */
+.app-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  color: var(--muted); font-size: .82rem; padding-top: 14px; }
+.app-footer a { color: var(--teal); }
+.about-modal .modal-title { font-family: var(--font-heading); font-weight: 600; }
+.about-sec + .about-sec { margin-top: 14px; }
+.about-h { font-family: var(--font-heading); font-size: var(--fs-16); font-weight: 600; margin: 0 0 4px; }
+.about-sec p, .about-sec li { color: var(--ink); font-size: .93rem; line-height: 1.45; }
+.about-sec p { margin: 0; }
+.about-sec ul { padding-left: 1.1rem; margin: 0; }
+.about-sec li + li { margin-top: 4px; }
+.about-cite { color: var(--muted); font-size: .82rem; margin: 16px 0 0; }
+
+/* ---- Responsive and motion ---- */
+@media (max-width: 992px) {
+  .app-shell { padding: 20px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
