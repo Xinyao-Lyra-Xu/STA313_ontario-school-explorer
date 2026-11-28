@@ -4,7 +4,7 @@ Sections 1–12 are the Stage 1 inspection. Every number in them is reproduced b
 `scripts/inspect_data.R`, which is base R only (`Rscript scripts/inspect_data.R` from the repo root).
 They describe the raw file, before the D6 exclusion.
 Section 0 records the decisions. Section 13 records what `R/data_processing.R` actually
-does; its counts are after the D6 exclusion.
+does; its counts are after the D6 exclusion. Section 14 is the data contract: the columns, types and status values the views may use.
 "G9 secondary" means `school_level == "Secondary"` and `grade_range` includes Grade 9 (see §5).
 
 ---
@@ -430,7 +430,7 @@ School-year rows after the D6 exclusion (7,021 rows):
 
 Before D6 the G9 secondary counts are 544 `SP` and 72 `NA` (§6).
 
-What the UI shows (one helper, `enrolment_text()` in `R/components.R`):
+What the UI shows (one helper, `enrolment_text()` in `R/components_shared.R`):
 
 | Where | Number | `SP` | `NA` (or any other code) |
 |---|---|---|---|
@@ -443,3 +443,79 @@ What the UI shows (one helper, `enrolment_text()` in `R/components.R`):
 - No bar is drawn in 1c and no dot in 2b for either code. Map markers are all the same size, so enrolment is never encoded there.
 - Sorting the list by enrolment puts published numbers first (high to low), then `SP` schools, then `NA` schools.
 - The UI says "not published", never "suppressed".
+
+## 14. Data contract for modules
+
+This section lists everything the views may use today. The UI modules (`R/server_explore.R`, `R/server_compare.R` and the chart builders) read only these columns and constants. A new column or source must be added here first, with its type, status values and coverage, before a view uses it. `scripts/tests/test_data.R` (checks DC1–DC8) fails if a column below disappears, changes type, or gets a status value that is not listed.
+
+The app gets one list from `load_school_data()` (`R/data_processing.R`) and adds `external` from `load_external_data()` (`R/data_external.R`):
+
+| Element | What it is |
+|---|---|
+| `data$schools` | One row per school × record year (7,021 rows; 925 schools; 868–886 per year). |
+| `data$assessments` | One row per school × record year × measure (28,084 rows = 7,021 × 4 measures). |
+| `data$years` | Record years, newest first: `"2024-2025"` … `"2017-2018"`. |
+| `data$audit` | Audit tables reproduced in §13: `exclusions`, `scale`, `ambiguous`, `ambiguous_ones`, `hamilton_relabel`. Not for display. |
+| `data$external` | Named slots for extra sources, all `NULL` until they land (14.3). |
+
+### 14.1 `data$schools`
+
+| Column | Type | Values and status |
+|---|---|---|
+| `school_id` | character | School number, e.g. `"890723"`. Keep as text: leading zeros and `SC…` IDs exist. |
+| `year` | character | Record year, `"2017-2018"` … `"2024-2025"`. |
+| `year_label` | character | Display form, `"2024–25"` (`year_label()`). |
+| `school_name` | character | As in the source for that year. |
+| `school_type` | character | `"Public"`, `"Catholic"` or `"Provincial"`. |
+| `school_language` | character | `"English"` or `"French"`. |
+| `special_condition` | character | `"Not applicable"`, `"Alternative"`, `"Vocational/Occupational"`, `"Deaf"`, `"Blind"`, `"Deaf/Blind"`, `"Demonstration"`, `"Junior High School"`. D6 exclusions never appear. |
+| `grade_range` | character | `"9-12"` (2 rows are `"9"`). Display with `grades_label()`. |
+| `board_number`, `board_name` | character | e.g. `"B66052"`, `"Toronto DSB"`. |
+| `street`, `city`, `postal_code` | character | `NA` when missing; the details panel says "Not reported in source data". |
+| `municipality` | character | Clean name after the D5 crosswalk (filter value). `NA` for 51 rows. |
+| `municipality_original` | character | The source text, for audit only. |
+| `enrolment_value` | numeric | Total enrolment, all grades, rounded to 5 by the ministry; at least 50. `NA` when the source has a code. |
+| `enrolment_status` | character | `"Reported"` or `"Not reported in source data"`. |
+| `enrolment_source_code` | character | `NA` when there is a number; otherwise `"SP"` (fewer than 50 students, not published) or `"NA"` (not provided by the board). Show it with `enrolment_text()` / `enrolment_kind()` (§13.5), never as 0. |
+| `latitude`, `longitude` | numeric | `NA` for 49 rows. |
+| `has_location` | logical | `FALSE` when either coordinate is missing (listed but not mapped). |
+
+### 14.2 `data$assessments`
+
+| Column | Type | Values and status |
+|---|---|---|
+| `school_id`, `year` | character | Join keys to `data$schools`. |
+| `measure` | character | `"math"` (2021-22 on), `"math_academic"` and `"math_applied"` (before 2021-22), `"osslt"`. Keys of `MEASURES`. |
+| `value` | numeric | Percentage 0–100 after the D1 scale correction; `NA` when missing. |
+| `status` | character | `"Reported"` (value present), `"Not applicable"` (structural: math before 2021-22, Academic/Applied after), `"Not reported in source data"`, or `"Ambiguous in source data"` (3 cells, D1). Show missing values as "N/A — <status>". |
+| `scale_corrected`, `scale_ambiguous` | logical | D1 flags (§13.1). |
+| `raw_value` | numeric | The source value before correction, for audit only. |
+| `assessment_period` | character | The assessment the value comes from: `"2018-2019"` for record years 2018-19 to 2020-21 (D3), otherwise the record year. |
+| `assessment_label` | character | Display form of `assessment_period`. |
+| `carried_forward` | logical | `TRUE` for 2019-20 and 2020-21 (repeats of 2018-19). Never plot these as new values in a trend. |
+
+### 14.3 `data$external` (empty today)
+
+`load_external_data()` returns these slots, all `NULL`. A view must show an empty or limited state when its slot is `NULL`, and never a made-up value. The target shapes are documented in `R/data_external.R`; each source is recorded here (URL, access date, licence, row counts, join diagnostics) when it lands.
+
+| Slot | Planned source |
+|---|---|
+| `eqao_provincial` | EQAO's official provincial results, Grade 9 math and OSSLT, one source URL per row. |
+| `board_enrolment` | Course-provided `ont-school-enrlmnt-secondary.csv`: board-wide Grade 9–12 totals. |
+| `course_enrolment` | Course-provided `ont-school-enrlmnt-secondary-courses.csv`: province-wide MPM1D / MFM1P / MTH1W. |
+| `shsm` | Specialist High Skills Major program list (Ontario Data Catalogue). |
+| `contacts` | School and board contact information (Ontario Data Catalogue). |
+| `board_boundaries` | School board boundaries (Ontario GeoHub), simplified. |
+
+### 14.4 Constants and helpers the views may use
+
+| Name | File | Meaning |
+|---|---|---|
+| `STATUS_REPORTED`, `STATUS_NA_STRUCT`, `STATUS_NOT_REPORTED`, `STATUS_AMBIGUOUS` | `R/data_processing.R` | The four status strings above. |
+| `MEASURES` | `R/data_processing.R` | Measure key → source column. |
+| `MATH_DESTREAMED_START`, `EQAO_COMPARABLE_START` | `R/data_processing.R` | `"2021-2022"`: the destreamed math course (D2) and the first year of comparable EQAO results (trends start here). |
+| `CARRIED_BLOCK`, `CARRIED_BLOCK_PERIOD` | `R/data_processing.R` | The D3 block and its label year. |
+| `EXCLUDED_SPECIAL_CONDITIONS`, `DEFAULT_MUNICIPALITY` | `R/data_processing.R` | D6 and D7. |
+| `year_label()`, `municipality_choices()` | `R/data_processing.R` | Display year; municipalities in a record year. |
+| `enrolment_kind()`, `enrolment_text()`, `ENROL_TEXT` | `R/components_shared.R` | Enrolment wording for numbers, `SP` and `NA` (§13.5). |
+| `EXTERNAL_SLOTS`, `load_external_data()` | `R/data_external.R` | The external slots above. |
