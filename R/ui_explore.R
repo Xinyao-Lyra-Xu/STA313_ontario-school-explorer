@@ -83,6 +83,12 @@ explore_view <- function(data) {
                     div(class = "map-wrap",
                         leaflet::leafletOutput("map", height = "100%"),
                         uiOutput("map_empty"),
+                        # Play years (change over time): shown once a colour measure can
+                        # cover more than one year; the badge says which year the map shows.
+                        div(class = "map-time", hidden = NA, role = "group", `aria-label` = "Map years",
+                            actionButton("map_play", "▶ Play years", class = "btn-small btn-play",
+                                         `aria-pressed` = "false"),
+                            uiOutput("map_badge", class = "map-badge", `aria-live` = "polite")),
                         uiOutput("colour_legend", class = "legend-dock"),
                         uiOutput("details", class = "panel-details details-dock",
                                  role = "region", `aria-label` = "School details")),

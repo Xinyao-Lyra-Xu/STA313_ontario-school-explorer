@@ -5,8 +5,22 @@
 
 # "Colour markers by" (B5). The group can switch the whole control off here.
 COLOUR_BY_ENABLED <- TRUE
-COLOUR_BY_CHOICES <- c("None" = "none", "Grade 9 math" = "math", "Grade 10 literacy (OSSLT)" = "osslt",
-                       "Enrolment" = "enrolment", "% low-income households" = "low_income")
+COLOUR_BY_CHOICES <- list(
+  "None" = "none",
+  "Level in the shown year" = c("Grade 9 math" = "math", "Grade 10 literacy (OSSLT)" = "osslt",
+                                "Enrolment" = "enrolment", "% low-income households" = "low_income"),
+  "Change over time" = c("Enrolment change since 2017–18" = "enrol_change",
+                         "Grade 9 math change since 2021–22" = "math_change"))
+COLOUR_LABELS <- c(
+  math = "Grade 9 math (% meeting the provincial standard)",
+  osslt = "Grade 10 literacy (% passing the OSSLT on the first attempt)",
+  enrolment = "Total enrolment (students)",
+  low_income = "School-aged children who live in low-income households (%)",
+  enrol_change = "Enrolment change since 2017–18 (%)",
+  math_change = "Grade 9 math change since 2021–22 (percentage points)")
+# Change measures: grey within ±grey, full colour at ±full, clamped beyond.
+CHANGE_SCALE <- list(enrol_change = list(grey = 5, full = 40, unit = "%"),
+                     math_change  = list(grey = 2, full = 20, unit = " pp"))
 
 # Filter dropdown wrapped in a bordered box with a small uppercase label (1a).
 filter_box <- function(label, input) {
@@ -112,7 +126,7 @@ school_facts <- function(s) {
 }
 
 # ---- Hover card on map markers (B3): HTML string for a Leaflet tooltip ----------------
-hover_card_html <- function(s, lines, spark, years, dist_km = NA) {
+hover_card_html <- function(s, lines, spark, years, dist_km = NA, change = "") {
   esc <- htmltools::htmlEscape
   res <- vapply(lines, function(l) sprintf(
     '<div class="hc-res%s"><span class="hc-k">%s</span> <span class="hc-v">%s</span> <span class="hc-per">%s</span></div>',
@@ -123,6 +137,7 @@ hover_card_html <- function(s, lines, spark, years, dist_km = NA) {
     '<div class="hc-meta">', esc(school_facts(s)), '</div>',
     '<div class="hc-size">', esc(enrolment_text(s$enrolment_value, s$enrolment_source_code, "long")), '</div>',
     paste(res, collapse = ""),
+    if (nzchar(change)) paste0('<div class="hc-change">', esc(change), '</div>') else "",
     if (!is.na(dist_km)) paste0('<div class="hc-dist">', fmt_km(dist_km), ' from home (straight-line, not travel time)</div>') else "",
     if (nzchar(spark)) paste0('<div class="hc-spark">', spark, '<span>Enrolment, ', year_label(years[1]), ' to ',
                               year_label(years[length(years)]), '</span></div>') else "",

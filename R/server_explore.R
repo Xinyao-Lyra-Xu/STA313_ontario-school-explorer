@@ -233,60 +233,211 @@ explore_server <- function(input, output, session, state, data, scope) {
     tagList(key, rows)
   })
 
-  # ---- Colour markers by (B5) ------------------------------------------------------
-  # Task: see how one measure varies across the city (change mapping). One sequential
-  # slate ramp; missing values are hollow, dashed markers; marker size never changes.
-  colour_data <- reactive({
+  # ---- Colour markers by (B5) and colour over time ------------------------------------
+  # Task: see how one measure varies across the city (change mapping), and how it changed
+  # over the years (change mapping + navigation in time). Level measures use the slate
+  # ramp; change measures use the diverging orange-grey-purple scale. Missing values are
+  # hollow, dashed markers; marker size never changes. Every scale is fixed across all
+  # the years the map can show, so a colour change always means a data change.
+  ENROL_BASE <- years_asc[1]                                   # 2017-18
+  MATH_BASE  <- MATH_DESTREAMED_START                          # 2021-22
+  MATH_CHANGE_FROM <- years_asc[match(MATH_BASE, years_asc) + 1]  # first year with a change
+
+  # Published enrolment of schools `ids` in record year `yr` (NA: SP, NA or no record).
+  enrol_at <- function(ids, yr) {
+    v <- rep(NA_real_, length(ids))
+    ok <- ids %in% rownames(st$enrol)
+    if (yr %in% colnames(st$enrol)) v[ok] <- st$enrol[ids[ok], yr]
+    v
+  }
+  # Value of a colour measure for schools `ids` in record year `yr`. A change needs both
+  # the base figure and the current figure; another base year is never substituted.
+  measure_at <- function(opt, ids, yr) {
+    switch(opt,
+      math = , osslt = {
+        a <- assessments[assessments$year == yr & assessments$measure == opt, ]
+        a$value[match(ids, a$school_id)]
+      },
+      enrolment = enrol_at(ids, yr),
+      low_income = {
+        li <- st$low_income[st$low_income$year == yr, ]
+        li$value[match(ids, li$school_id)]
+      },
+      enrol_change = {
+        e0 <- enrol_at(ids, ENROL_BASE); e1 <- enrol_at(ids, yr)
+        ifelse(is.na(e0) | is.na(e1) | e0 <= 0, NA_real_, (e1 - e0) / e0 * 100)
+      },
+      math_change = measure_at("math", ids, yr) - measure_at("math", ids, MATH_BASE))
+  }
+  # The record years the map can show for a measure, ending at the data year.
+  measure_years <- function(opt, data_yr) {
+    from <- switch(opt, math = MATH_DESTREAMED_START, math_change = MATH_CHANGE_FROM, ENROL_BASE)
+    years_asc[years_asc >= from & years_asc <= data_yr]
+  }
+
+  # ---- Play years: the map's own colouring year ----------------------------------------
+  # Task: see change over time on the map (navigation in time). Play steps only the
+  # map's colouring year; it never changes the data-year filter, the list, the city
+  # summary, the tray or the map view (the refit key below ignores it).
+  PLAY_STEP_MS <- 1200
+  map_year <- reactiveVal(NULL)             # NULL = show the data year
+  playing <- reactiveVal(FALSE)
+  shown_year <- reactive(if (is.null(map_year())) input$f_year else map_year())
+  stop_time <- function() { playing(FALSE); map_year(NULL) }
+  # A new data year, area, filter or measure starts again from the data year.
+  observeEvent(list(input$f_year, input$f_muni, input$f_type, input$f_lang, input$colour_by),
+               stop_time(), ignoreInit = TRUE)
+
+  # Measure settings that do not depend on the shown year: label, the years it can show,
+  # and the fixed colour domain (level measures: the range over all those years).
+  colour_meta <- reactive({
     opt <- if (COLOUR_BY_ENABLED) input$colour_by else "none"
     if (is.null(opt) || identical(opt, "none")) return(NULL)
     d <- filtered(); yr <- input$f_year
-    if (opt == "math" && yr < MATH_DESTREAMED_START) {
-      return(list(opt = opt, unavailable = paste0(
-        "Before ", year_label(MATH_DESTREAMED_START), ", Grade 9 math was reported separately for ",
-        "Academic and Applied courses, so it can't colour the map for ", year_label(yr),
-        ". Choose the OSSLT or a later data year.")))
+    unavailable <- if (opt == "math" && yr < MATH_DESTREAMED_START) {
+      paste0("Before ", year_label(MATH_DESTREAMED_START), ", Grade 9 math was reported separately for ",
+             "Academic and Applied courses, so it can't colour the map for ", year_label(yr),
+             ". Choose the OSSLT or a later data year.")
+    } else if (opt == "math_change" && yr < MATH_CHANGE_FROM) {
+      paste0("Grade 9 math change starts in ", year_label(MATH_CHANGE_FROM), ": the destreamed course and ",
+             "its assessment began in ", year_label(MATH_BASE), ", and the ministry advises against ",
+             "comparing results with earlier years. Choose a data year from ", year_label(MATH_CHANGE_FROM), " on.")
+    } else if (opt == "enrol_change" && yr <= ENROL_BASE) {
+      paste0("Enrolment change is measured from ", year_label(ENROL_BASE), "; choose a later data year.")
     }
-    v <- switch(opt,
-      math = , osslt = {
-        a <- assessments[assessments$year == yr & assessments$measure == opt, ]
-        a$value[match(d$school_id, a$school_id)]
-      },
-      enrolment = d$enrolment_value,
-      low_income = {
-        li <- st$low_income[st$low_income$year == yr, ]
-        li$value[match(d$school_id, li$school_id)]
-      })
-    list(opt = opt, value = setNames(v, d$school_id),
-         label = c(math = "Grade 9 math (% meeting the provincial standard)",
-                   osslt = "Grade 10 literacy (% passing the OSSLT on the first attempt)",
-                   enrolment = "Total enrolment (students)",
-                   low_income = "School-aged children who live in low-income households (%)")[[opt]],
-         period = if (opt %in% c("math", "osslt") && yr %in% CARRIED_BLOCK)
-           paste0(year_label(CARRIED_BLOCK_PERIOD), " assessment") else year_label(yr),
-         n_sp = if (opt == "enrolment") sum(d$enrolment_source_code[d$has_location] %in% "SP") else 0)
+    if (!is.null(unavailable)) return(list(opt = opt, unavailable = unavailable))
+    frames <- measure_years(opt, yr)
+    change <- opt %in% names(CHANGE_SCALE)
+    domain <- NULL
+    if (!change) {
+      ids <- d$school_id[d$has_location]
+      all <- unlist(lapply(frames, function(y) measure_at(opt, ids, y)))
+      all <- all[!is.na(all)]
+      if (length(all)) domain <- range(all)
+    }
+    list(opt = opt, change = change, frames = frames, domain = domain, label = COLOUR_LABELS[[opt]],
+         base = if (opt == "enrol_change") ENROL_BASE else if (opt == "math_change") MATH_BASE)
   })
-  colour_fn <- function(vals) {
-    rng <- range(vals)
-    if (diff(rng) == 0) return(function(x) rep(THEME$ramp[3], length(x)))
-    leaflet::colorNumeric(THEME$ramp, domain = rng)
+  frames <- reactive({
+    cm <- colour_meta()
+    if (is.null(cm) || !is.null(cm$unavailable)) character(0) else cm$frames
+  })
+
+  # Values for the year the map shows.
+  colour_data <- reactive({
+    cm <- colour_meta()
+    if (is.null(cm) || !is.null(cm$unavailable)) return(cm)
+    d <- filtered(); yr <- shown_year()
+    mapped <- d$school_id[d$has_location]
+    c(cm, list(
+      value = setNames(measure_at(cm$opt, d$school_id, yr), d$school_id),
+      year = yr,
+      period = if (cm$opt %in% c("math", "osslt") && yr %in% CARRIED_BLOCK)
+        paste0(year_label(CARRIED_BLOCK_PERIOD), " assessment") else year_label(yr),
+      n_sp = if (cm$opt == "enrolment")
+        sum(schools$enrolment_source_code[schools$year == yr & schools$school_id %in% mapped] %in% "SP") else 0,
+      # The source's 2020-21 enrolment figures are unusually low; it gives no reason.
+      note_2021 = identical(yr, "2020-2021") && cm$opt %in% c("enrolment", "enrol_change")))
+  })
+
+  # Fill colours for the non-missing values `v` of a measure (fixed scales).
+  colour_fill <- function(cd, v) {
+    if (isTRUE(cd$change)) {
+      sc <- CHANGE_SCALE[[cd$opt]]
+      t <- pmin(1, pmax(0, (abs(v) - sc$grey) / (sc$full - sc$grey)))
+      pos <- grDevices::rgb(grDevices::colorRamp(c(THEME$div_mid, THEME$div_pos_light, THEME$div_pos))(t),
+                            maxColorValue = 255)
+      neg <- grDevices::rgb(grDevices::colorRamp(c(THEME$div_mid, THEME$div_neg_light, THEME$div_neg))(t),
+                            maxColorValue = 255)
+      out <- ifelse(v >= 0, pos, neg)
+      out[abs(v) <= sc$grey] <- THEME$div_mid
+      return(out)
+    }
+    rng <- cd$domain
+    if (is.null(rng) || diff(rng) == 0) return(rep(THEME$ramp[3], length(v)))
+    leaflet::colorNumeric(THEME$ramp, domain = rng)(v)
   }
+
+  observeEvent(input$map_play, {
+    if (playing()) { playing(FALSE); return() }                 # Pause: stay on this frame
+    fr <- frames()
+    if (length(fr) < 2) return()
+    cur <- map_year()
+    map_year(if (!is.null(cur) && cur %in% fr && cur != fr[length(fr)]) cur else fr[1])
+    skip_tick <<- TRUE
+    playing(TRUE)
+  })
+  skip_tick <- FALSE
+  observe({
+    req(playing())
+    invalidateLater(PLAY_STEP_MS)
+    if (skip_tick) { skip_tick <<- FALSE; return() }          # show the first frame for a full step
+    isolate({
+      fr <- frames(); i <- match(map_year(), fr)
+      if (is.na(i) || i >= length(fr)) playing(FALSE) else map_year(fr[i + 1])
+    })
+  })
+  # Task: return the map to the data year (the last frame stays until the user asks).
+  observeEvent(input$map_back, stop_time())
+  observe({
+    fr <- frames()
+    session$sendCustomMessage("map-time", list(
+      enabled = length(fr) >= 2, playing = playing(),
+      from = if (length(fr)) year_label(fr[1]) else "", to = year_label(input$f_year)))
+  })
+  output$map_badge <- renderUI({
+    y <- map_year()
+    if (is.null(y)) return(NULL)
+    tagList(div(class = "map-badge-year", paste("Map showing", year_label(y))),
+            div(class = "map-badge-sub", paste0("data year ", year_label(input$f_year), " · "),
+                tags$button(type = "button", class = "map-back js-map-back",
+                            paste("Back to", year_label(input$f_year)))))
+  })
+  outputOptions(output, "map_badge", suspendWhenHidden = FALSE)
+
   output$colour_legend <- renderUI({
     cd <- colour_data()
     if (is.null(cd)) return(NULL)
     if (!is.null(cd$unavailable)) return(div(class = "colour-legend is-unavailable", p(cd$unavailable)))
     d <- filtered()
     v <- cd$value[d$school_id[d$has_location]]
-    ok <- v[!is.na(v)]; n_na <- sum(is.na(v))
+    n_na <- sum(is.na(v))
+    title <- div(class = "legend-title", cd$label, span(class = "legend-period", paste0(" · ", cd$period)))
+    note <- if (isTRUE(cd$note_2021))
+      p(class = "legend-note", "2020–21 figures are unusually low in the source; the reason isn't stated.")
+    na_line <- function(extra = NULL) div(class = "legend-na", span(class = "legend-hollow", `aria-hidden` = "true"),
+                                          sprintf("N/A: %d %s", n_na, if (n_na == 1) "school" else "schools"), extra)
+    if (isTRUE(cd$change)) {
+      sc <- CHANGE_SCALE[[cd$opt]]; u <- sc$unit
+      g <- 50 * sc$grey / sc$full; lt <- 25 * (1 + sc$grey / sc$full)
+      bar_style <- sprintf("--grey-lo:%.2f%%;--grey-hi:%.2f%%;--light-lo:%.2f%%;--light-hi:%.2f%%",
+                           50 - g, 50 + g, 50 - lt, 50 + lt)
+      what <- if (cd$opt == "enrol_change") "no figure" else "no result"
+      return(div(class = "colour-legend is-change", role = "group", `aria-label` = paste("Map colours:", cd$label),
+        title,
+        div(class = "legend-div", style = bar_style, `aria-hidden` = "true"),
+        div(class = "legend-ends is-div", span(paste0("−", sc$full, u)),
+            span(class = "legend-mid", paste0("±", sc$grey, u, " grey")), span(paste0("+", sc$full, u))),
+        p(class = "legend-words", if (cd$opt == "enrol_change") "Orange: fewer · purple: more students"
+                                  else "Orange: lower · purple: higher"),
+        p(class = "legend-base", sprintf("Base year %s · fixed scale for every year",
+                                         year_label(cd$base))),
+        na_line(span(class = "legend-na-note", sprintf(" (%s in %s or %s)", what, year_label(cd$base), year_label(cd$year)))),
+        note,
+        p(class = "legend-caption", "Not a rating: change in size or results, not quality.")))
+    }
     fmt <- if (cd$opt == "enrolment") fmt_int else fmt_pct
     div(class = "colour-legend", role = "group", `aria-label` = paste("Map colours:", cd$label),
-        div(class = "legend-title", cd$label, span(class = "legend-period", paste0(" · ", cd$period))),
-        if (length(ok)) tagList(div(class = "legend-ramp", `aria-hidden` = "true"),
-                                div(class = "legend-ends", span(fmt(min(ok))), span(fmt(max(ok)))))
+        title,
+        if (!is.null(cd$domain)) tagList(div(class = "legend-ramp", `aria-hidden` = "true"),
+                                         div(class = "legend-ends", span(fmt(cd$domain[1])), span(fmt(cd$domain[2]))))
         else p(class = "legend-none", "No school on the map has a value for this measure."),
-        div(class = "legend-na", span(class = "legend-hollow", `aria-hidden` = "true"),
-            sprintf("N/A: %d %s", n_na, if (n_na == 1) "school" else "schools"),
-            if (cd$n_sp) span(class = "legend-na-note",
-                              sprintf(" (including %d with fewer than 50 students, not published)", cd$n_sp))),
+        if (length(cd$frames) > 1)
+          p(class = "legend-base", sprintf("Fixed scale for %s to %s.",
+                                           year_label(cd$frames[1]), year_label(cd$frames[length(cd$frames)]))),
+        na_line(if (cd$n_sp) span(class = "legend-na-note",
+                                  sprintf(" (including %d with fewer than 50 students, not published)", cd$n_sp))),
+        note,
         p(class = "legend-caption", "Not a rating: it shows how one measure varies across the city."))
   })
   # The legend sits on the map and is hidden while empty, so it renders even when hidden.
@@ -294,12 +445,35 @@ explore_server <- function(input, output, session, state, data, scope) {
 
   # ---- Hover cards (B3) ------------------------------------------------------------
   # Task: details on demand without leaving the map. Hover only previews; click inspects.
+  # With a change measure, the card adds the change for the year the map shows.
+  change_lines <- function(cd, ids) {
+    y <- cd$year; b <- cd$base
+    enrol <- cd$opt == "enrol_change"
+    v0 <- if (enrol) enrol_at(ids, b) else measure_at("math", ids, b)
+    v1 <- if (enrol) enrol_at(ids, y) else measure_at("math", ids, y)
+    f <- if (enrol) function(x) fmt_int(x) else function(x) fmt_pct(x)
+    val <- round(cd$value[ids])
+    when <- if (identical(y, input$f_year)) paste("since", year_label(b)) else
+      paste("from", year_label(b), "to", year_label(y))
+    what <- if (enrol) "no published figure" else "no result"
+    vapply(seq_along(ids), function(i) {
+      if (is.na(val[i])) {
+        miss <- c(if (is.na(v0[i])) year_label(b), if (is.na(v1[i])) year_label(y))
+        return(sprintf("Change %s: N/A (%s in %s)", when, what, paste(miss, collapse = " or ")))
+      }
+      sign <- if (val[i] > 0) "+" else if (val[i] < 0) "−" else ""
+      sprintf("%s%d%s %s (%s → %s)", sign, abs(val[i]), CHANGE_SCALE[[cd$opt]]$unit, when, f(v0[i]), f(v1[i]))
+    }, "")
+  }
   hover_cards <- reactive({
     d <- filtered(); a <- year_assess(); dk <- dist_km(); yrs <- spark_years(); yr <- input$f_year
+    cd <- colour_data()
+    chg <- if (!is.null(cd) && is.null(cd$unavailable) && isTRUE(cd$change)) change_lines(cd, d$school_id)
+           else rep("", nrow(d))
     vapply(seq_len(nrow(d)), function(i) {
       id <- d$school_id[i]
       hover_card_html(d[i, ], result_lines(a[a$school_id == id, ], yr),
-                      spark(id, 200, 34, "spark spark-hc"), yrs, dk[[id]])
+                      spark(id, 200, 34, "spark spark-hc"), yrs, dk[[id]], change = chg[i])
     }, "")
   })
   hover_label <- function(cards) lapply(cards, HTML)
@@ -349,7 +523,7 @@ explore_server <- function(input, output, session, state, data, scope) {
     fill <- rep(THEME$context, n); fop <- rep(1, n); stroke <- rep(THEME$faint, n); dash <- rep("", n)
     if (!is.null(cd) && is.null(cd$unavailable)) {
       v <- cd$value[loc$school_id]; ok <- !is.na(v)
-      if (any(ok)) fill[ok] <- colour_fn(v[ok])(v[ok])
+      if (any(ok)) fill[ok] <- colour_fill(cd, v[ok])
       fop[!ok] <- 0; stroke[!ok] <- THEME$muted; dash[!ok] <- "3 3"
     }
     p |> leaflet::addCircleMarkers(

@@ -168,7 +168,23 @@
     if (!this.disabled) send("compare_click", this.getAttribute("data-id"));
   });
 
+  // ---- Play years (task: change over time = change mapping + navigation in time).
+  // The server steps the map's colouring year; this keeps the Play/Pause button's label,
+  // aria-pressed and visibility in step, and wires the badge's "Back to" button.
+  function setMapTime(m) {
+    var box = document.querySelector(".view-explore .map-time"), btn = document.getElementById("map_play");
+    if (!box || !btn) return;
+    box.hidden = !m.enabled;
+    btn.disabled = !m.enabled;
+    btn.setAttribute("aria-pressed", m.playing ? "true" : "false");
+    btn.textContent = m.playing ? "❚❚ Pause" : "▶ Play years";
+    btn.setAttribute("aria-label", m.playing ? "Pause the map's years"
+      : "Play the map's colours through the years " + m.from + " to " + m.to);
+  }
+  $(document).on("click", ".js-map-back", function () { send("map_back", Date.now()); });
+
   $(document).on("shiny:connected", function () {
+    Shiny.addCustomMessageHandler("map-time", setMapTime);
     // Bind the hover link as soon as the Leaflet map exists (markers arrive later).
     var tries = 0, t = setInterval(function () {
       var m = getMap();
