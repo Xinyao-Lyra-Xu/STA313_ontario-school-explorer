@@ -67,6 +67,31 @@
   }
   window.oseApplyPendingFit = function () { if (pendingFit) applyFit(pendingFit); };
 
+  // ---- Keep the inspected school visible (task: never lose the school being read).
+  // If its marker sits under the docked details card, pan the map just enough to move
+  // the marker clear of the card (to the right of it, or above it, whichever is the
+  // smaller move). Runs when a school is inspected and when the card re-renders; the
+  // filter refit rules are unchanged.
+  function keepInspectedClear() {
+    var m = getMap(), card = document.getElementById("details"), el = document.getElementById("map");
+    if (!m || !card || !el || inspectedId === null || !card.firstElementChild || card.offsetParent === null) return;
+    var l = m.layerManager && m.layerManager.getLayer("marker", inspectedId);
+    if (!l || !l.getLatLng) return;
+    var mr = el.getBoundingClientRect(), cr = card.getBoundingClientRect(), pad = 24;
+    var p = m.latLngToContainerPoint(l.getLatLng());
+    var box = { l: cr.left - mr.left - pad, r: cr.right - mr.left + pad,
+                t: cr.top - mr.top - pad, b: cr.bottom - mr.top + pad };
+    if (p.x < box.l || p.x > box.r || p.y < box.t || p.y > box.b) return;   // already clear
+    var right = box.r - p.x, up = p.y - box.t;
+    var fitsRight = box.r < el.clientWidth - pad;
+    if (fitsRight && right <= up) m.panBy([-right, 0], { animate: false });
+    else m.panBy([0, up], { animate: false });
+  }
+  window.oseKeepInspectedClear = keepInspectedClear;
+  $(document).on("shiny:value", function (e) {
+    if (e.name === "details") setTimeout(keepInspectedClear, 80);
+  });
+
   // ---- Linked hover between map and list (task: see where a listed school is, and
   // which row a marker belongs to). Hover only highlights; clicking still inspects.
   function rowOf(id) { return document.querySelector('.school-row[data-id="' + id + '"]'); }
@@ -153,6 +178,8 @@
     Shiny.addCustomMessageHandler("inspect-row", function (m) {
       inspectedId = (m && m.id !== null && m.id !== undefined) ? String(m.id) : null;
       applyInspect(!!(m && m.scroll));
+      // The same school clicked again does not re-render the card, so check here too.
+      if (inspectedId !== null) setTimeout(keepInspectedClear, 150);
     });
   });
 

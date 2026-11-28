@@ -174,6 +174,9 @@ school_row <- function(s, bar_pct, badge = NULL, inspected = FALSE, added = FALS
 }
 
 # ---- 1d details card, docked on the map --------------------------------------------------
+# Compact by default (about 280px wide, at most 40% of the map's height): name, facts,
+# size with the sparkline on one row, one line per result, distance if a home is set, and
+# the add/remove button. Board and address sit behind a native "More details" disclosure.
 school_details <- function(s, lines, spark = "", years = NULL, dist_km = NA,
                            added = FALSE, tray_full = FALSE) {
   special <- if (!is.na(s$special_condition) && s$special_condition != "Not applicable")
@@ -181,18 +184,19 @@ school_details <- function(s, lines, spark = "", years = NULL, dist_km = NA,
   addr <- paste(na.omit(c(s$street, s$city, s$postal_code)), collapse = ", ")
   tagList(
     tags$button(type = "button", class = "details-close", `aria-label` = "Close school details", "×"),
-    h3(class = "section-title", `data-section` = "1d", paste0("School details: ", s$school_name)),
+    h3(class = "section-title", `data-section` = "1d",
+       span(class = "visually-hidden", "School details: "), s$school_name),
     div(class = "detail-facts", span(school_facts(s)), special),
     div(class = "details-body",
         div(class = "details-enrol",
             switch(enrolment_kind(s$enrolment_value, s$enrolment_source_code),
-              number = tagList(div(class = "detail-big", fmt_int(s$enrolment_value)),
-                               div(class = "detail-big-label", "Total enrolment",
-                                   info_tip("enrolment", "total school enrolment"))),
-              sp = tagList(div(class = "detail-big detail-big-sp", ENROL_TEXT$sp[["big"]]),
-                           div(class = "detail-big-label", "students (enrolment not published)",
-                               info_tip("enrolment", "total school enrolment"))),
-              na = div(class = "detail-big detail-big-na", ENROL_TEXT$na[["big"]]))),
+              number = tagList(span(class = "detail-big", fmt_int(s$enrolment_value)),
+                               span(class = "detail-big-label", "students",
+                                    info_tip("enrolment", "total school enrolment"))),
+              sp = tagList(span(class = "detail-big detail-big-sp", ENROL_TEXT$sp[["big"]]),
+                           span(class = "detail-big-label", "students (enrolment not published)",
+                                info_tip("enrolment", "total school enrolment"))),
+              na = span(class = "detail-big detail-big-na", ENROL_TEXT$na[["big"]]))),
         if (nzchar(spark)) div(class = "details-spark", HTML(spark),
                                div(class = "detail-note", paste0(year_label(years[1]), " to ",
                                                                  year_label(years[length(years)]))))),
@@ -201,15 +205,21 @@ school_details <- function(s, lines, spark = "", years = NULL, dist_km = NA,
         span(class = "detail-key", paste0(l$label, ": ")), l$value,
         span(class = "detail-per", paste0(" (", l$period, ")"))))),
     if (!is.na(dist_km)) p(class = "detail-dist", paste0(fmt_km(dist_km), " from home"),
-                           span(class = "detail-per", " (straight-line, not travel time)")),
+                           span(class = "detail-per", " (straight-line)")),
     if (!s$has_location) p(class = "detail-note", "Location unavailable — this school has no map marker."),
-    div(class = "details-side",
-        p(span(class = "detail-key", "Board: "), s$board_name),
-        p(span(class = "detail-key", "Address: "), if (nzchar(addr)) addr else "Not reported in source data")),
-    tags$button(type = "button", class = paste("btn-dock-compare", if (added) "is-added"),
-                `data-id` = s$school_id, `aria-pressed` = if (added) "true" else "false",
-                disabled = if (tray_full && !added) NA,
-                if (added) "✓ In comparison (remove)" else if (tray_full) "Comparison tray is full" else "+ Add to comparison"))
+    div(class = "details-foot",
+        tags$details(class = "details-more",
+                     tags$summary("More details"),
+                     div(class = "details-side",
+                         p(span(class = "detail-key", "Board: "), s$board_name),
+                         p(span(class = "detail-key", "Address: "),
+                           if (nzchar(addr)) addr else "Not reported in source data"))),
+        tags$button(type = "button", class = paste("btn-dock-compare", if (added) "is-added"),
+                    `data-id` = s$school_id, `aria-pressed` = if (added) "true" else "false",
+                    `aria-label` = if (added) paste("Remove", s$school_name, "from comparison")
+                                   else paste("Add", s$school_name, "to comparison"),
+                    disabled = if (tray_full && !added) NA,
+                    if (added) "✓ In comparison" else if (tray_full) "Tray is full" else "+ Add to comparison")))
 }
 
 # ---- Comparison tray (1e) ------------------------------------------------------------------

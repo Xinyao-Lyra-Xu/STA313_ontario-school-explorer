@@ -148,34 +148,47 @@
 .spark-dot { fill: var(--ink); }
 .spark-base { stroke: var(--card-border); stroke-width: 1; }
 
-/* ---- 1d Details card, docked on the map ---- */
-#details.details-dock { display: block; position: absolute; left: 10px; bottom: 10px; z-index: 640; width: min(320px, calc(100% - 20px));
-  max-height: calc(100% - 20px); overflow-y: auto; padding: 12px 14px; border-radius: var(--radius);
-  background: var(--card); border: 1px solid var(--card-border);
+/* ---- 1d Details card, docked on the map ----
+   Compact by default: 280px wide and at most 40% of the map's height, so most of the map
+   stays visible (www/explore.js also pans the map so the inspected marker is never under
+   the card). Opening "More details" lets the card grow. */
+#details.details-dock { display: block; position: absolute; left: 10px; bottom: 10px; z-index: 640;
+  width: min(280px, calc(100% - 20px)); max-height: 40%; overflow-y: auto; padding: 8px 10px 8px;
+  border-radius: var(--radius); background: var(--card); border: 1px solid var(--card-border);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--viewing) 18%, transparent); }
+#details.details-dock:has(details[open]) { max-height: calc(100% - 20px); }
 #details.details-dock:empty { display: none; }
-.details-dock .section-title { font-size: var(--fs-16); padding-right: 24px; line-height: 1.25; }
-.details-close { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: var(--muted);
-  font-size: 1.3rem; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+.details-dock .section-title { font-size: 15px; padding-right: 22px; line-height: 1.2; }
+.details-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; color: var(--muted);
+  font-size: 1.2rem; line-height: 1; padding: 2px 6px; border-radius: 6px; }
 .details-close:hover { color: var(--ink); }
 .details-close:focus-visible, .btn-dock-compare:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-.detail-facts { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: var(--fs-14); color: var(--muted); }
-.detail-chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px;
-  font-size: .8rem; color: var(--muted); }
-.details-body { display: flex; gap: 14px; align-items: flex-end; justify-content: space-between; margin-top: 8px; }
-.detail-big { font-size: var(--fs-28); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.detail-big-na { font-size: 1rem; color: var(--muted); font-weight: 600; }
-.detail-big-sp { font-size: var(--fs-20); }
-.detail-big-label { color: var(--muted); font-size: var(--fs-12); margin-top: 2px; }
-.details-results { margin-top: 8px; }
-.detail-res, .detail-dist, .details-side p { margin: 0 0 2px; font-size: var(--fs-14); }
+.detail-facts { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 1px; font-size: var(--fs-12); color: var(--muted); }
+.detail-chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px;
+  font-size: 11px; color: var(--muted); }
+.details-body { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 4px; }
+.details-enrol { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; min-width: 0; }
+.detail-big { font-size: var(--fs-20); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.detail-big-na { font-size: var(--fs-14); color: var(--muted); font-weight: 600; }
+.detail-big-sp { font-size: var(--fs-16); }
+.detail-big-label { color: var(--muted); font-size: var(--fs-12); }
+.details-spark { flex: none; text-align: right; }
+.details-spark .detail-note { font-size: 10px; margin: 0; }
+.details-results { margin-top: 3px; }
+.detail-res, .detail-dist { margin: 0; font-size: 13px; line-height: 1.35; }
 .detail-res.is-na { color: var(--muted); }
 .detail-key { color: var(--muted); }
-.detail-per { color: var(--muted); font-size: var(--fs-12); }
+.detail-per { color: var(--muted); font-size: 11px; }
 .detail-note { color: var(--muted); font-size: var(--fs-12); margin: 2px 0 0; }
-.details-side { margin-top: 6px; }
-.btn-dock-compare { margin-top: 8px; width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  border-radius: var(--radius-sm); padding: 7px 8px; font-weight: 600; font-size: var(--fs-14); }
+.details-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px 8px; margin-top: 5px; }
+.details-more { font-size: var(--fs-12); color: var(--muted); }
+.details-more > summary { cursor: pointer; padding: 2px 0; }
+.details-more > summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+.details-more[open] { order: 2; flex-basis: 100%; }
+.details-side p { margin: 2px 0 0; font-size: 13px; color: var(--ink); }
+.btn-dock-compare { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: var(--radius-sm); padding: 3px 10px; font-weight: 600; font-size: 13px; white-space: nowrap; }
 .btn-dock-compare:hover:not([disabled]) { border-color: var(--ink); }
 .btn-dock-compare.is-added { border-color: var(--ink); }
 .btn-dock-compare[disabled] { opacity: .45; cursor: not-allowed; }

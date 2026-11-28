@@ -144,9 +144,10 @@ explore_server <- function(input, output, session, state, data, scope) {
           else ifelse(d$has_location, haversine_km(h$lat, h$lng, d$latitude, d$longitude), NA_real_)
     setNames(km, d$school_id)
   })
+  # The home hint lives in the legend line above the map, so no card can cover it.
   output$home_hint <- renderUI({
     if (is.null(home())) "Click the map to set your home"
-    else "Home set (straight-line distances)"
+    else "Home set · click the map to move it · straight-line distances"
   })
   output$list_note <- renderUI({
     if (!is.null(home()))
@@ -429,8 +430,7 @@ explore_server <- function(input, output, session, state, data, scope) {
         lng = h$lng, lat = h$lat, layerId = "home", group = "home",
         icon = leaflet::makeIcon(home_icon_url(), iconWidth = 30, iconHeight = 30,
                                  iconAnchorX = 15, iconAnchorY = 15),
-        label = "Your home pin (not stored). Click the map to move it.",
-        options = leaflet::markerOptions(pane = "homepin"))
+        options = leaflet::markerOptions(pane = "homepin", title = "Your home pin (not stored)"))
   })
 
   output$map_empty <- renderUI({
@@ -453,7 +453,7 @@ explore_server <- function(input, output, session, state, data, scope) {
     s <- s[1, ]
     sel <- state$selected_ids
     school_details(s, result_lines(year_assess()[year_assess()$school_id == s$school_id, ], input$f_year),
-                   spark = spark(s$school_id, 120, 32, "spark spark-detail"), years = spark_years(),
+                   spark = spark(s$school_id, 96, 26, "spark spark-detail"), years = spark_years(),
                    dist_km = dist_km()[[s$school_id]],
                    added = s$school_id %in% sel, tray_full = length(sel) >= MAX_SELECTED)
   })
