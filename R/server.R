@@ -36,14 +36,34 @@ make_server <- function(data) {
 
     # ---- View switching ------------------------------------------------------
     go <- function(view) nav_select("views", view)
-    observeEvent(input$nav_explore, go("explore"))
-    observeEvent(input$nav_select,  go("explore"))
-    observeEvent(input$nav_compare, go("compare"))
     observeEvent(input$back_to_map, go("explore"))
     observeEvent(input$back_to_map_invalid, go("explore"))
     observeEvent(input$go_compare, {
       if (length(state$selected_ids) >= 2) go("compare")
     })
+
+    # Step indicator pill (A2), shown in both headers. Clicking a step navigates:
+    #   Explore -> View 1, scrolled to the top (How to use + filters);
+    #   Select  -> View 1, scrolled to the school list;
+    #   Compare -> View 2 (with fewer than 2 schools it shows the validation message).
+    # www/app.js scrolls once the view is visible.
+    observeEvent(input$step_click, {
+      step <- input$step_click$step
+      if (identical(step, "compare")) return(go("compare"))
+      go("explore")
+      session$sendCustomMessage("scroll-to", list(
+        id = if (identical(step, "select")) "explore-list" else "explore-top"))
+    })
+    # The highlighted step follows the view and the tray: Compare = View 2,
+    # Select = 1+ schools in the tray, Explore = otherwise.
+    current_step <- reactive({
+      if (identical(input$views, "compare")) "compare"
+      else if (length(state$selected_ids) >= 1) "select" else "explore"
+    })
+    observe(session$sendCustomMessage("set-step", list(step = current_step())))
+
+    # "About the data" (A4): footer links in both views and the How-to strip.
+    observeEvent(input$about_data, showModal(about_data_modal()))
 
     # ---- Filters -------------------------------------------------------------
     # Municipality choices depend on the record year; keep the current choice if it
@@ -308,7 +328,7 @@ make_server <- function(data) {
       })
       tagList(
         div(class = "tray-title",
-            h3(class = "section-title", span(class = "section-id", "1e"),
+            h3(class = "section-title", `data-section` = "1e",
                sprintf("Comparison tray (%d/%d)", n, MAX_SELECTED)),
             p(class = "section-subtitle", "Choose 2–3 schools")),
         div(class = "tray-slots", slots),

@@ -21,15 +21,56 @@ body { background: #FFFFFF; color: var(--ink); }
   gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .app-title { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
 .app-subtitle { color: var(--muted); font-size: 1.1rem; margin: 4px 0 0; }
-.pill-nav { background: var(--teal-tint); border-radius: 999px; padding: 10px 22px;
-  display: flex; gap: 8px; align-items: center; font-weight: 600; }
-.pill-link, .pill-link:hover, .pill-link:focus { color: var(--teal); text-decoration: none; }
-.pill-link:hover { text-decoration: underline; }
-.pill-sep { color: var(--teal); opacity: .7; }
+.pill-nav { background: var(--teal-tint); border-radius: 999px; padding: 5px 8px;
+  display: flex; gap: 2px; align-items: center; font-weight: 600; }
+.pill-sep { color: var(--teal); opacity: .7; margin: 0 3px; }
+/* Step indicator (A2): the current step is filled teal; the others stay clickable links. */
+.step-btn { border: 0; background: transparent; color: var(--teal); font-weight: 600;
+  border-radius: 999px; padding: 6px 14px; line-height: 1.2; }
+.step-btn:hover { text-decoration: underline; }
+.step-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.step-btn.is-current { background: var(--teal); color: #fff; text-decoration: none; }
+.header-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+
+/* ---- How to use (A1) ---- */
+.howto { display: grid; grid-template-columns: minmax(220px, 1.3fr) repeat(3, minmax(0, 1fr));
+  gap: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 20px; margin: 4px 0 14px; }
+.howto p { margin: 0; }
+.howto-intro { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.howto-intro .howto-lead { color: var(--ink); font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+.howto-about { display: inline-block; margin-top: 4px; font-weight: 600; }
+.howto-step { border-left: 1px solid var(--line); padding-left: 16px; }
+.howto-num { font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); }
+.howto-title { font-weight: 700; margin: 2px 0; line-height: 1.25; }
+.howto-text { color: var(--muted); font-size: .88rem; line-height: 1.35; }
+
+/* ---- Info tooltips (A3) ---- */
+.info-tip { display: inline-flex; align-items: center; justify-content: center; width: 16px;
+  height: 16px; border-radius: 50%; border: 1px solid var(--faint); background: #fff;
+  color: var(--muted); font: 700 10px/1 Georgia, "Times New Roman", serif; font-style: italic;
+  padding: 0; margin-left: 6px; vertical-align: 2px; cursor: help; text-transform: none;
+  letter-spacing: 0; }
+.info-tip:hover, .info-tip:focus-visible { border-color: var(--teal); color: var(--teal); outline: none; }
+.tooltip { --bs-tooltip-max-width: 300px; --bs-tooltip-bg: var(--ink); font-size: .82rem;
+  text-align: left; }
+.tooltip-inner { text-align: left; padding: 8px 10px; line-height: 1.4; }
+
+/* ---- About the data modal (A4) ---- */
+.app-footer a, .howto a { color: var(--teal); }
+.app-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.about-modal .modal-title { font-weight: 700; }
+.about-sec + .about-sec { margin-top: 14px; }
+.about-h { font-size: 1rem; font-weight: 700; margin: 0 0 4px; }
+.about-sec p, .about-sec li { color: var(--ink); font-size: .93rem; line-height: 1.45; }
+.about-sec p { margin: 0; }
+.about-sec ul { padding-left: 1.1rem; margin: 0; }
+.about-sec li + li { margin-top: 4px; }
+.about-cite { color: var(--muted); font-size: .82rem; margin: 16px 0 0; }
 
 /* ---- Section titles ---- */
 .section-title { font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--ink); }
-.section-id { margin-right: .45em; }
 h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
 .section-subtitle { color: var(--muted); margin: 4px 0 0; font-size: .95rem; }
 .section-mini { color: var(--muted); font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
@@ -225,6 +266,11 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
 @media (max-width: 1099.98px) {
   .main-grid { grid-template-columns: 1fr; }
 }
+@media (max-width: 1099.98px) {
+  .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .howto-intro { grid-column: 1 / -1; }
+  .howto-step:nth-child(2) { border-left: 0; padding-left: 0; }
+}
 @media (max-width: 992px) {
   .compare-two, .details-grid { grid-template-columns: 1fr; }
   .tray { grid-template-columns: 1fr; }
@@ -232,6 +278,10 @@ h2.section-title { color: var(--teal); font-size: 1.05rem; margin: 6px 0 10px; }
   .app-shell { padding: 20px 16px; }
 }
 /* Phones: drop the enrolment bar column; the printed value stays. */
+@media (max-width: 640px) {
+  .howto { grid-template-columns: 1fr; gap: 10px; }
+  .howto-step { border-left: 0; padding-left: 0; }
+}
 @media (max-width: 560px) {
   .list-columns, .school-row { grid-template-columns: 30px minmax(0, 1fr) 60px 96px; column-gap: 8px; }
   .col-bar, .list-columns .col-bar-head { display: none; }

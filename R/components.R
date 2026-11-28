@@ -5,10 +5,13 @@ library(htmltools)
 
 fmt_int <- function(x) formatC(x, format = "d", big.mark = ",")
 
-# Section heading such as "1b  School locations" with optional subtitle.
-section_title <- function(id, title, subtitle = NULL, level = "h2") {
+# Section heading with optional subtitle. `id` is the report's figure code ("1b", "2c");
+# it is kept as a data attribute for orientation in the code and tests, but not shown
+# (the codes are report annotations, not part of the product). `tip` adds an info
+# tooltip after the heading.
+section_title <- function(id, title, subtitle = NULL, level = "h2", tip = NULL) {
   tagList(
-    tag(level, list(class = "section-title", span(class = "section-id", id), title)),
+    tag(level, list(class = "section-title", `data-section` = id, title, tip)),
     if (!is.null(subtitle)) p(class = "section-subtitle", subtitle)
   )
 }
@@ -73,7 +76,7 @@ school_details <- function(s) {
   addr <- paste(na.omit(c(s$street, s$city, s$postal_code)), collapse = ", ")
   div(class = "details-grid",
       div(class = "details-main",
-          h3(class = "section-title", span(class = "section-id", "1d"),
+          h3(class = "section-title", `data-section` = "1d",
              paste0("School details: ", s$school_name)),
           div(class = "detail-facts", lapply(facts, span), special),
           if (!s$has_location) p(class = "detail-note", "Location unavailable — this school has no map marker.")),
@@ -82,7 +85,8 @@ school_details <- function(s) {
             div(class = "detail-big detail-big-na", "Enrolment unavailable")
           } else {
             tagList(div(class = "detail-big", fmt_int(s$enrolment_value)),
-                    div(class = "detail-big-label", "Total enrolment"))
+                    div(class = "detail-big-label", "Total enrolment",
+                        info_tip("enrolment", "total school enrolment")))
           }),
       div(class = "details-side",
           p(span(class = "detail-key", "Board: "), s$board_name),

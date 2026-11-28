@@ -6,8 +6,8 @@ library(bslib)
 library(leaflet)
 library(plotly)
 
-for (f in c("R/data_processing.R", "R/components.R", "R/charts.R", "R/ui_explore.R",
-            "R/ui_compare.R", "R/server.R")) source(f, local = TRUE)
+for (f in c("R/data_processing.R", "R/components.R", "R/content.R", "R/charts.R",
+            "R/ui_explore.R", "R/ui_compare.R", "R/server.R")) source(f, local = TRUE)
 
 school_data <- load_school_data()
 
@@ -24,8 +24,10 @@ ui <- page_fluid(
   theme = theme,
   title = "Ontario School Explorer",
   tags$head(
-    tags$link(rel = "stylesheet", href = "styles.css"),
-    tags$script(src = "app.js")
+    # ?v=<file time> makes browsers fetch the new CSS/JS after a redeploy.
+    tags$link(rel = "stylesheet",
+              href = paste0("styles.css?v=", as.integer(file.mtime("www/styles.css")))),
+    tags$script(src = paste0("app.js?v=", as.integer(file.mtime("www/app.js"))))
   ),
   div(class = "app-shell",
       navset_hidden(
