@@ -16,7 +16,7 @@ LAB_ROOT <- normalizePath("..", winslash = "/")
 source(file.path(LAB_ROOT, "R", "data_processing.R"))
 source(file.path(LAB_ROOT, "R", "theme.R"))
 for (f in c("lab_data.R", "lab_palette.R", "landscape_engine.R", "landscape_plot.R", "tab_landscape.R",
-            "tab_probe.R", "tab_timemachine.R", "tab_similar.R", "tab_story.R"))
+            "tab_probe.R", "tab_timemachine.R", "tab_similar.R", "tab_story.R", "tab_systems.R"))
   source(file.path("R", f))
 
 lab <- load_lab_data(LAB_ROOT)
@@ -32,6 +32,7 @@ ui <- page_navbar(
   nav_panel("Time machine", timemachine_ui("tm", lab)),
   nav_panel("Similar schools", similar_ui("sim", lab)),
   nav_panel("Math in 2021–22", story_ui("story", lab)),
+  nav_panel("Systems & pathways", systems_ui("sys", lab)),
   footer = div(class = "lab-footer",
                "Concept lab: earlier design concepts rebuilt for discussion, using the 2017–18 to 2024–25 course data (Ontario Ministry of Education, OGL-Ontario). Not a ranking or a rating of schools.")
 )
@@ -42,6 +43,7 @@ server <- function(input, output, session) {
   timemachine_server("tm", lab)
   similar_server("sim", lab)
   story_server("story", lab)
+  systems_server("sys", lab)
 }
 
 shinyApp(ui, server)
