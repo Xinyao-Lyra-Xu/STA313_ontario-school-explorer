@@ -2,6 +2,8 @@
 
 **Live app:** <https://xinyao-xu.shinyapps.io/ontario-school-explorer/> (shinyapps.io, R 4.6.2)
 
+**Working on the final version?** Start with [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md) (modules, file ownership, timeline, task briefs) and [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) (visual and interaction standard).
+
 An R Shiny app for parents and guardians of students about to start Grade 9 in Ontario. It helps them **explore and compare** the secondary schools in a municipality.
 
 - **Explore:** filter by municipality, school type, language and data year; see the schools on a map and in a list with enrolment; open a school's details.
