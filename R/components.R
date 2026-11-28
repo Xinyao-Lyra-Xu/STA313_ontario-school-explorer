@@ -5,10 +5,47 @@ library(htmltools)
 
 fmt_int <- function(x) formatC(x, format = "d", big.mark = ",")
 
-# Section heading such as "1b  School locations" with optional subtitle.
-section_title <- function(id, title, subtitle = NULL, level = "h2") {
+# "A", "A and B", "A, B and C"
+and_list <- function(x) if (length(x) < 2) x else paste(paste(head(x, -1), collapse = ", "), "and", tail(x, 1))
+
+# ---- Enrolment display (D4) ---------------------------------------------------------
+# The source gives a code instead of a number in two cases (ministry School Information
+# Finder glossary, SRC_GLOSSARY in R/content.R):
+#   "SP"  the ministry suppresses the total because the school has fewer than 50 students;
+#   "NA"  not available: the school board did not provide the figure.
+# The UI says "not published" for SP (never "suppressed") and "unavailable" for NA. Neither
+# is ever shown as 0, given an estimate, or drawn at a made-up size.
+ENROL_TEXT <- list(
+  sp = c(long  = "Enrolment not published (fewer than 50 students)",
+         short = "Under 50 students (not published)",
+         cell  = "under 50",
+         big   = "Fewer than 50"),
+  na = c(long  = "Enrolment unavailable",
+         short = "Enrolment unavailable",
+         cell  = "unavailable",
+         big   = "Enrolment unavailable"))
+
+# "number", "sp" or "na" (any code other than SP counts as unavailable). Vectorised.
+enrolment_kind <- function(value, code) {
+  ifelse(!is.na(value), "number", ifelse(code %in% "SP", "sp", "na"))
+}
+
+# Display text for enrolment. long/short: "1,234 students" for a number; cell/big: "1,234"
+# (the column or label already says "students"). Vectorised.
+enrolment_text <- function(value, code, form = c("long", "short", "cell", "big")) {
+  form <- match.arg(form)
+  kind <- enrolment_kind(value, code)
+  num <- if (form %in% c("cell", "big")) fmt_int(value) else paste(fmt_int(value), "students")
+  ifelse(kind == "number", num, ifelse(kind == "sp", ENROL_TEXT$sp[[form]], ENROL_TEXT$na[[form]]))
+}
+
+# Section heading with optional subtitle. `id` is the report's figure code ("1b", "2c");
+# it is kept as a data attribute for orientation in the code and tests, but not shown
+# (the codes are report annotations, not part of the product). `tip` adds an info
+# tooltip after the heading.
+section_title <- function(id, title, subtitle = NULL, level = "h2", tip = NULL) {
   tagList(
-    tag(level, list(class = "section-title", span(class = "section-id", id), title)),
+    tag(level, list(class = "section-title", `data-section` = id, title, tip)),
     if (!is.null(subtitle)) p(class = "section-subtitle", subtitle)
   )
 }
@@ -24,13 +61,15 @@ number_badge <- function(n, filled = FALSE) {
 }
 
 # One row of the 1c school list. `bar_pct` is enrolment as % of the shared maximum
-# across all matching schools (NA when enrolment is unavailable).
+# across all matching schools (NA when there is no published number: no bar is drawn).
 school_row <- function(s, bar_pct, badge = NULL, inspected = FALSE, added = FALSE,
                        tray_full = FALSE) {
   meta <- paste(c(s$school_type, s$school_language)[!is.na(c(s$school_type, s$school_language))],
                 collapse = " · ")
   enrol <- if (is.na(s$enrolment_value)) {
-    span(class = "enrol-value enrol-na", "unavailable")
+    span(class = "enrol-value enrol-na",
+         title = enrolment_text(s$enrolment_value, s$enrolment_source_code, "long"),
+         enrolment_text(s$enrolment_value, s$enrolment_source_code, "cell"))
   } else {
     span(class = "enrol-value", fmt_int(s$enrolment_value))
   }
@@ -73,17 +112,19 @@ school_details <- function(s) {
   addr <- paste(na.omit(c(s$street, s$city, s$postal_code)), collapse = ", ")
   div(class = "details-grid",
       div(class = "details-main",
-          h3(class = "section-title", span(class = "section-id", "1d"),
+          h3(class = "section-title", `data-section` = "1d",
              paste0("School details: ", s$school_name)),
           div(class = "detail-facts", lapply(facts, span), special),
           if (!s$has_location) p(class = "detail-note", "Location unavailable — this school has no map marker.")),
       div(class = "details-enrol",
-          if (is.na(s$enrolment_value)) {
-            div(class = "detail-big detail-big-na", "Enrolment unavailable")
-          } else {
-            tagList(div(class = "detail-big", fmt_int(s$enrolment_value)),
-                    div(class = "detail-big-label", "Total enrolment"))
-          }),
+          switch(enrolment_kind(s$enrolment_value, s$enrolment_source_code),
+            number = tagList(div(class = "detail-big", fmt_int(s$enrolment_value)),
+                             div(class = "detail-big-label", "Total enrolment",
+                                 info_tip("enrolment", "total school enrolment"))),
+            sp = tagList(div(class = "detail-big detail-big-sp", ENROL_TEXT$sp[["big"]]),
+                         div(class = "detail-big-label", "students (enrolment not published)",
+                             info_tip("enrolment", "total school enrolment"))),
+            na = div(class = "detail-big detail-big-na", ENROL_TEXT$na[["big"]]))),
       div(class = "details-side",
           p(span(class = "detail-key", "Board: "), s$board_name),
           p(span(class = "detail-key", "Address: "), if (nzchar(addr)) addr else "Not reported in source data")))

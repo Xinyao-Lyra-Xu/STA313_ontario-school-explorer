@@ -18,6 +18,13 @@ CH_SHADE  <- "#F1ECE3"
 CH_FONT   <- "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
 
 short_name <- function(x, n = 30) ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "…"), x)
+# Shorten in the middle, keeping the distinctive end of a name ("École secondaire
+# catholique … Samuel-Genest"): many long names share the same first words.
+short_middle <- function(x, n = 44) {
+  k <- (n - 1) %/% 2
+  ifelse(nchar(x) > n,
+         paste0(trimws(substr(x, 1, k)), " … ", trimws(substr(x, nchar(x) - k + 1, nchar(x)))), x)
+}
 
 base_layout <- function(p, ..., showlegend = FALSE) {
   p |>
@@ -35,6 +42,59 @@ base_layout <- function(p, ..., showlegend = FALSE) {
 
 numbered_marker <- function(size = 22) {
   list(size = size, color = "#FFFFFF", line = list(color = CH_INK, width = 2))
+}
+
+# ---- 2b label placement --------------------------------------------------------------
+# Labels sit in a band above the dot strip, on levels SL_BASE + k * SL_STEP pixels above
+# the selected markers. Each label is centred on its marker or extends to the left or
+# right of it. With at most three selected schools, every combination of direction and
+# level is tried and the cheapest valid one is used. A placement is valid when:
+#   * labels on the same level do not overlap (with a small gap);
+#   * no leader line passes through a label on a lower level (a line from marker j rises
+#     through every level below its own label);
+#   * labels stay inside the plot.
+# Widths are estimated from the text length against a conservative plot width, so the
+# real chart (wider at desktop sizes) has extra room.
+SL_BASE <- 40; SL_STEP <- 22; SL_OFF <- 6
+place_size_labels <- function(x, chars, xmax, plot_px = 1000) {
+  n <- length(x)
+  u <- xmax / plot_px                          # data units per pixel
+  w <- (chars * 7 + 16) * u                    # label widths
+  off <- SL_OFF * u; gap <- 10 * u; pad <- 3 * u
+  # Horizontal span of a leader line: from the marker to the label's anchor point.
+  line_span <- function(j, d) switch(d, center = c(x[j], x[j]), left = c(x[j] - off, x[j]),
+                                     right = c(x[j], x[j] + off))
+  extent <- function(i, d) switch(d,
+    center = c(x[i] - w[i] / 2, x[i] + w[i] / 2),
+    left   = c(x[i] - off - w[i], x[i] - off),
+    right  = c(x[i] + off, x[i] + off + w[i]))
+  dirs <- c("center", "left", "right")
+  grid <- as.matrix(expand.grid(c(rep(list(seq_along(dirs)), n), rep(list(0:(n - 1)), n))))
+  best <- NULL; best_cost <- Inf
+  for (g in seq_len(nrow(grid))) {
+    d <- dirs[grid[g, seq_len(n)]]; lv <- grid[g, n + seq_len(n)]
+    e <- lapply(seq_len(n), function(i) extent(i, d[i]))
+    ok <- all(vapply(e, function(r) r[1] >= -12 * u && r[2] <= xmax + 4 * u, TRUE))
+    for (i in seq_len(n)) for (j in seq_len(n)) {
+      if (!ok || i == j) next
+      if (lv[i] == lv[j] && i < j && e[[i]][1] < e[[j]][2] + gap && e[[j]][1] < e[[i]][2] + gap) ok <- FALSE
+      if (lv[j] > lv[i]) {
+        s <- line_span(j, d[j])
+        if (s[2] > e[[i]][1] - pad && s[1] < e[[i]][2] + pad) ok <- FALSE
+      }
+    }
+    if (!ok) next
+    cost <- 10 * sum(lv) + sum(d != "center")
+    if (cost < best_cost) { best_cost <- cost; best <- list(dir = d, level = lv) }
+  }
+  # Fallback (only if nothing fits, e.g. very long names on a crowded axis): a staircase
+  # that extends towards the side with more room.
+  if (is.null(best)) {
+    right <- mean(x) < xmax / 2
+    best <- list(dir = rep(if (right) "right" else "left", n),
+                 level = if (right) n - rank(x, ties.method = "first") else rank(x, ties.method = "first") - 1)
+  }
+  best
 }
 
 # ---- 2b School size ---------------------------------------------------------------
@@ -65,21 +125,21 @@ size_plot <- function(others, sel) {
       hovertext = ~paste0(num, " · ", school_name, "<br>",
                           formatC(enrolment_value, format = "d", big.mark = ","), " students"),
       hoverinfo = "text")
-    # Direct labels with short leader lines; stagger heights when labels are close.
-    o <- order(sel$enrolment_value)
-    level <- integer(nrow(sel)); last_x <- -Inf
-    for (k in seq_along(o)) {
-      i <- o[k]
-      level[i] <- if (sel$enrolment_value[i] - last_x < 0.22 * xmax) level[o[k - 1]] + 1L else 0L
-      last_x <- sel$enrolment_value[i]
-    }
+    # Direct labels with leader lines (B3): placed so that no two labels overlap and no
+    # leader line runs through another school's label (see place_size_labels()).
+    nm <- short_middle(sel$school_name, 44)
+    txt <- paste0(nm, " · ", formatC(sel$enrolment_value, format = "d", big.mark = ","))
+    pl <- place_size_labels(sel$enrolment_value, nchar(txt), xmax)
     ann <- lapply(seq_len(nrow(sel)), function(i) list(
       name = sel$school_id[i], x = sel$enrolment_value[i], y = 0, xref = "x", yref = "y",
-      text = paste0("<b>", short_name(sel$school_name[i], 36), "</b> · ",
+      text = paste0("<b>", htmltools::htmlEscape(nm[i]), "</b> · ",
                     formatC(sel$enrolment_value[i], format = "d", big.mark = ",")),
       showarrow = TRUE, arrowhead = 0, arrowwidth = 1, arrowcolor = CH_INK,
-      ax = 0, ay = -(34 + 20 * level[i]), standoff = 13,
-      font = list(size = 12, color = CH_INK), bgcolor = "rgba(255,255,255,0.85)"))
+      ax = c(left = -SL_OFF, right = SL_OFF, center = 0)[[pl$dir[i]]],
+      ay = -(SL_BASE + SL_STEP * pl$level[i]), standoff = 13,
+      xanchor = switch(pl$dir[i], left = "right", right = "left", center = "center"),
+      yanchor = "bottom",
+      font = list(size = 12, color = CH_INK), bgcolor = "rgba(255,255,255,0.9)"))
   }
   p |>
     base_layout(
@@ -91,17 +151,31 @@ size_plot <- function(others, sel) {
                    range = c(0, xmax), rangemode = "tozero", tickformat = ",d",
                    gridcolor = CH_GRID, zeroline = FALSE, showline = TRUE,
                    linecolor = "#C9D1D1", tickfont = list(color = CH_MUTED), fixedrange = TRUE),
-      yaxis = list(title = list(text = ""), visible = FALSE, range = c(-0.6, 1.5), fixedrange = TRUE),
+      yaxis = list(title = list(text = ""), visible = FALSE, range = c(-0.6, 1.9), fixedrange = TRUE),
       annotations = ann,
       margin = list(l = 10, r = 20, t = 34, b = 46))
 }
 
 # ---- 2c / 2d dot plots ------------------------------------------------------------
+# Each row is the full school name (wrapped to two lines if long) above a 0-100% track
+# with the numbered marker, so names are never cut off (B1). The y axis is in pixels
+# from the top of the plot area: the server sizes the output to sum(dot_row_px) + 36px
+# (top + bottom margins below), so one y unit = one pixel.
+DOT_WRAP <- 52                     # characters per name line
+dot_wrap <- function(labels) {
+  vapply(htmltools::htmlEscape(labels), function(s) paste(strwrap(s, DOT_WRAP), collapse = "<br>"),
+         "", USE.NAMES = FALSE)
+}
+dot_row_px <- function(labels) 17 * lengths(strsplit(dot_wrap(labels), "<br>", fixed = TRUE)) + 36
+
 # rows: one row per plotted line, top to bottom (school_id, num, school_name, label,
 #       value, status). Missing values get no dot and an "N/A - status" note.
 dot_plot <- function(rows, source) {
   n <- nrow(rows)
-  rows$y <- seq_len(n)            # row 1 at the top (reversed axis below)
+  h <- dot_row_px(rows$label)
+  top <- cumsum(c(0, head(h, -1)))     # top of each row
+  rows$y <- top + h - 18               # track 18px above the row's bottom edge
+  total <- sum(h)
   has <- !is.na(rows$value)
   shapes <- c(
     lapply(seq_len(n), function(i) list(type = "line", xref = "x", yref = "y", x0 = 0, x1 = 100,
@@ -109,11 +183,16 @@ dot_plot <- function(rows, source) {
                                         line = list(color = CH_TRACK, width = 2))),
     lapply(c(0, 50, 100), function(v) list(type = "line", xref = "x", yref = "paper", x0 = v, x1 = v,
                                            y0 = 0, y1 = 1, line = list(color = CH_GRID, width = 1))))
-  ann <- lapply(which(!has), function(i) list(
+  # Row labels: "1 · Full school name" (plus "— Academic"/"— Applied" before 2021-22).
+  ann <- lapply(seq_len(n), function(i) list(
+    name = rows$school_id[i], x = 0, y = top[i] + 3, xref = "x", yref = "y",
+    xanchor = "left", yanchor = "top", align = "left", showarrow = FALSE,
+    text = dot_wrap(rows$label[i]), font = list(size = 13, color = CH_INK)))
+  ann <- c(ann, lapply(which(!has), function(i) list(
     name = rows$school_id[i],
     x = 1, y = rows$y[i], xref = "x", yref = "y", xanchor = "left", showarrow = FALSE,
     text = paste0("N/A — ", rows$status[i]), bgcolor = "#FFFFFF",
-    font = list(size = 12, color = CH_MUTED)))
+    font = list(size = 12, color = CH_MUTED))))
   # Printed values sit to the right of the numbered marker (annotation + pixel shift,
   # so they never overlap the marker).
   ann <- c(ann, lapply(which(has), function(i) list(
@@ -140,12 +219,10 @@ dot_plot <- function(rows, source) {
                    ticktext = c("0%", "50%", "100%"),
                    showgrid = FALSE, zeroline = FALSE, tickfont = list(color = CH_MUTED),
                    fixedrange = TRUE),
-      yaxis = list(title = list(text = ""), range = c(n + 0.6, 0.4), tickvals = rows$y,
-                   ticktext = rows$label,
-                   showgrid = FALSE, zeroline = FALSE, tickfont = list(color = CH_INK, size = 12),
-                   fixedrange = TRUE, automargin = TRUE),
+      yaxis = list(title = list(text = ""), range = c(total, 0), showticklabels = FALSE,
+                   showgrid = FALSE, zeroline = FALSE, fixedrange = TRUE),
       shapes = shapes, annotations = ann,
-      margin = list(l = 10, r = 10, t = 6, b = 30))
+      margin = list(l = 10, r = 10, t = 2, b = 34))
 }
 
 # Vertical label dodging: spread labels symmetrically around their true positions until
@@ -223,8 +300,9 @@ trend_plot <- function(tr, labels, bands, y_range, source, height_px = 250) {
       paste0("<b>", e$num[i], "</b> · ", e$value[i], "%"), "right", CH_INK)))
   }
   # Number at the first point of every line segment, so segments separated by a gap
-  # (e.g. OSSLT before and after 2019-21) can still be identified. Labels that share an
-  # x position are pushed apart vertically, like the endpoint labels.
+  # (a school with no result in a middle year; 18 schools have such a gap in the OSSLT
+  # trend) can still be identified. Labels that share an x position are pushed apart
+  # vertically, like the endpoint labels.
   st <- list()
   for (id in unique(tr$school_id)) {
     d <- tr[tr$school_id == id, ]; d <- d[order(d$x), ]
