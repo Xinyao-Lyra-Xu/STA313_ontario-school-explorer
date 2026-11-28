@@ -26,6 +26,7 @@ THEME <- list(
   id_2 = "#E69F00",
   id_3 = "#CC79A7",
   id_shape = c("circle", "square", "diamond"),
+  id_ink = c("#FFFFFF", "#1D2A30", "#1D2A30"),   # number on each identity mark (>= 4.5:1)
   id_outline = "#1D2A30",
   id_outline_width = 1.5,
 
@@ -66,6 +67,7 @@ THEME <- list(
 # Identity helpers for school number n (1-3).
 id_colour <- function(n) unname(unlist(THEME[paste0("id_", n)]))
 id_shape  <- function(n) THEME$id_shape[n]
+id_ink    <- function(n) THEME$id_ink[n]
 # n colours from the sequential slate ramp (light -> dark).
 ramp_colours <- function(n) grDevices::colorRampPalette(THEME$ramp)(n)
 
@@ -74,6 +76,7 @@ theme_css_vars <- function() {
   px <- function(x) paste0(x, "px")
   c(
     "--id-1" = THEME$id_1, "--id-2" = THEME$id_2, "--id-3" = THEME$id_3,
+    setNames(THEME$id_ink, paste0("--id-ink-", seq_along(THEME$id_ink))),
     "--id-outline" = THEME$id_outline, "--id-outline-width" = px(THEME$id_outline_width),
     "--context" = THEME$context,
     setNames(THEME$ramp, paste0("--ramp-", seq_along(THEME$ramp))),
