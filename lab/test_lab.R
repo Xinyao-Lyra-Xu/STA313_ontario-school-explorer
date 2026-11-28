@@ -72,6 +72,13 @@ fr <- city_frame(lab, "Toronto", "2024-2025")
 p3 <- lab_landscape_plot(fr, run_scheme("count", fr, base_o), run_scheme("results", fr, base_o), view = "3d")
 p2 <- lab_landscape_plot(fr, run_scheme("growth", fr, base_o), NULL, view = "2d")
 check("L8", "3D (bivariate) and top-view plots build", inherits(p3, "plotly") && inherits(p2, "plotly"))
+r_res <- run_scheme("results", fr, modifyList(base_o, list(measure = "osslt"))); r_cnt <- run_scheme("count", fr, base_o)
+zn <- z_axis_note(r_res); z0_res <- z_floor(drawn_height(r_res))
+p_res <- lab_landscape_plot(fr, r_res, NULL, view = "3d")
+check("L9", "zoomed height axis: Results (OSSLT, all above 50%) gets the 'starts at X%, not 0' caption line with the real axis start; Choice count gets none",
+      !is.null(zn) && grepl(sprintf("starts at %s%%, not 0", z0_res), zn, fixed = TRUE) &&
+        isTRUE(all.equal(p_res$x$layoutAttrs[[1]]$scene$zaxis$range[1], z0_res)) && is.null(z_axis_note(r_cnt)),
+      sprintf("(results axis starts at %s%%)", z0_res))
 
 # ---- 2. Neighbourhood probe -----------------------------------------------------------
 sm <- probe_summary(lab, "Toronto", "2024-2025", 43.705, -79.40, 2)

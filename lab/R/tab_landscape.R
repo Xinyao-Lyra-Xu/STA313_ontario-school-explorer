@@ -157,6 +157,8 @@ landscape_server <- function(id, lab) {
       div(class = "lab-foot",
           p(class = "lab-caption", paste(caps, collapse = " ")),
           if (!is.null(c0)) p(class = "lab-caption", "A cell is drawn only where both the height and the colour are defined."),
+          # Zoomed height axis (3D only; the top view has no height axis).
+          if (identical(input$view, "3d") && !is.null(zn <- z_axis_note(h, c0))) p(class = "lab-caption lab-zoom-note", zn),
           p(class = "lab-meta", sprintf("%d schools mapped in %s, %s (%d without a location) · grid cells %.1f km · computed in %d ms%s",
                                         nrow(f$loc), f$city, year_label(f$year), f$n_noloc, f$cell, h$ms,
                                         if (!is.null(c0)) sprintf(" + %d ms", c0$ms) else "")))

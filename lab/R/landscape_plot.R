@@ -18,6 +18,34 @@ colour_range <- function(z, diverging) {
 
 colorbar_title <- function(r) paste0(r$label, "<br>(", r$unit, ")")
 
+# The height values the 3D view draws: the height scheme, blank wherever the colour scheme
+# is blank (a cell is drawn only if both are defined).
+drawn_height <- function(hr, cr = NULL) {
+  z <- hr$z
+  if (!is.null(cr)) z[is.na(cr$z)] <- NA
+  z
+}
+
+# Floor of the 3D z axis. 0 for counts, sizes and distances; the minimum for change
+# (which runs below 0); for measures that sit far above 0 (results, student shares) a
+# round number just below the lowest value, so the surface fills the panel. Whenever the
+# floor is above 0, z_axis_note() puts that in the caption.
+z_floor <- function(z) {
+  zr <- range(z, na.rm = TRUE)
+  if (!all(is.finite(zr))) return(0)
+  if (zr[1] < 0) return(zr[1])
+  if (zr[1] > 0.35 * zr[2]) return(floor(zr[1] - 0.08 * diff(zr)))
+  0
+}
+
+# Caption line for a zoomed height axis (same rule as zoomed axes elsewhere), or NULL.
+z_axis_note <- function(hr, cr = NULL) {
+  z0 <- z_floor(drawn_height(hr, cr))
+  if (z0 <= 0) return(NULL)
+  start <- if (identical(hr$unit, "%")) paste0(z0, "%") else paste(lab_fmt_int(z0), hr$unit)
+  sprintf("The height axis starts at %s, not 0, so the relief looks larger than the differences are.", start)
+}
+
 # The lab reads no plotly events back into Shiny, so only one (after-plot) is registered.
 # plotly's binding adds its listeners again on every Plotly.react re-render (camera kept);
 # lab/www/lab.js removes the old ones first, so they never pile up.
@@ -72,11 +100,8 @@ lab_landscape_plot <- function(fr, hr, cr = NULL, view = "3d", pins = TRUE, syst
   }
 
   # 3D ----------------------------------------------------------------------------------
-  # Floor of the z axis: 0 for counts, sizes and distances; for measures that sit far
-  # above 0 (results, student shares) the floor is just below the lowest value, so the
-  # surface fills the panel. The z axis is labelled either way.
   zr <- range(zh, na.rm = TRUE)
-  z0 <- if (zr[1] < 0) zr[1] else if (zr[1] > 0.35 * zr[2]) zr[1] - 0.08 * diff(zr) else 0
+  z0 <- z_floor(zh)          # the caption says so whenever this is above 0 (z_axis_note)
   p <- plotly::plot_ly() |>
     plotly::add_trace(type = "surface", x = fr$xs, y = fr$ys, z = zh, surfacecolor = zc, text = txt,
                       hovertemplate = "%{text}<extra></extra>", colorscale = cs,

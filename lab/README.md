@@ -55,7 +55,7 @@ Rscript lab/scripts/screenshots.R <output-folder> --readme
 
 **Colour = a second scheme** makes the view bivariate: height shows one scheme and colour another. A cell is drawn only where both are defined. **Top view (2D)** shows the colour scheme as a heatmap with contour lines of the height scheme. A small orientation map shows the grid extent, the drawn area and the 0, 0 km centre, and a dot follows the pointer.
 
-Every scheme shows a one-line definition and a caption saying what the height is, what it is not, and the blank-area rules. Result-based schemes add "Not a school rating; schools are not assigned by distance."
+Every scheme shows a one-line definition and a caption saying what the height is, what it is not, and the blank-area rules. Result-based schemes add "Not a school rating; schools are not assigned by distance." When every value sits well above 0 (for example OSSLT results), the 3D height axis starts just below the lowest value, and the caption says so: "The height axis starts at X%, not 0, so the relief looks larger than the differences are."
 
 ![Choice count landscape, Toronto 2024–25](screenshots/landscape_count_3d.png)
 ![Top view: neighbourhood results with choice-count contours](screenshots/landscape_bivariate_topview.png)
