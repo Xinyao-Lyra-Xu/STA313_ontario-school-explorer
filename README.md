@@ -80,7 +80,7 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 
 ## Testing
 
-[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 97 of 97 checks.
+[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 100 of 100 checks.
 
 The automated tests (dev only; the browser tests need the `chromote` package and Chrome or Edge):
 

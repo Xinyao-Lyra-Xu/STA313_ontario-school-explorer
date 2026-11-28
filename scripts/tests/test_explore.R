@@ -300,8 +300,50 @@ has_svg <- function(id) isTRUE(js(sprintf("!!document.querySelector('.school-row
 check("EX6", "list sparklines: one line per run of published years (gaps never bridged); no line for a school with no published enrolment",
       !is.na(gap_id) && m_count(gap_id) == r_all[[gap_id]] && m_count("890723") == 1 && (is.na(none_id) || !has_svg(none_id)),
       sprintf("(school %s: %d runs; no-data school %s)", gap_id, r_all[[gap_id]], none_id))
-# Home pin: a real click on empty map (Lake Ontario, bottom right of the Toronto view).
-mp <- js("(function(){var e=document.getElementById('map'); e.scrollIntoView({block:'center', behavior:'instant'}); var r=e.getBoundingClientRect(); return [r.right-70, r.bottom-50];})()")
+
+# EX7 compact details card (F1), at 1366 x 768.
+geom <- function() js("(function(){function R(e){if(!e) return null; var b=e.getBoundingClientRect(); return {l:b.left,t:b.top,r:b.right,b:b.bottom,h:b.height};}
+  var l=HTMLWidgets.find('#map').getMap().layerManager.getLayer('marker','890723');
+  return {card:R(document.getElementById('details')), mk:R(l && l._path), map:R(document.getElementById('map')),
+          legend:R(document.querySelector('#colour_legend .colour-legend') && document.getElementById('colour_legend'))};})()")
+hit <- function(a, b) !is.null(a) && !is.null(b) && a$l < b$r && b$l < a$r && a$t < b$b && b$t < a$b
+b$Emulation$setDeviceMetricsOverride(width = 1366, height = 768, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1.5)
+js("document.getElementById('map').scrollIntoView({block:'center', behavior:'instant'}); null"); Sys.sleep(0.3)
+# Put the school's marker exactly under the open card, then inspect it: the map must pan.
+base_marker("890723", "var m=HTMLWidgets.find('#map').getMap(), c=document.getElementById('details').getBoundingClientRect(),
+  r=document.getElementById('map').getBoundingClientRect(), p=m.latLngToContainerPoint(l.getLatLng());
+  m.panBy([p.x-(c.left-r.left+c.width/2), p.y-(c.top-r.top+c.height/2)], {animate:false}); return 1;")
+Sys.sleep(0.5)
+before <- geom(); under_before <- hit(before$mk, before$card)
+js("$('.school-row[data-id=\"890723\"] .school-name').click(); null")
+wait_js(sprintf("$('#details .section-title').text().indexOf(%s) >= 0", q(name_of("890723"))), 8); idle(1)
+g7 <- geom()
+check("EX7", "1366 × 768: the details card is at most 40% of the map's height, and the inspected school's marker is never under it (the map pans)",
+      isTRUE(under_before) && g7$card$h <= 0.4 * g7$map$h + 1 && !hit(g7$mk, g7$card),
+      sprintf("(card %d of %d px; marker under the card before %s, after %s)", round(g7$card$h), round(g7$map$h),
+              under_before, hit(g7$mk, g7$card)))
+leg_ok <- TRUE
+for (opt in c("low_income", "enrolment")) {
+  set_sel("colour_by", opt); idle(0.8)
+  g <- geom(); leg_ok <- leg_ok && !is.null(g$legend) && !hit(g$legend, g$card)
+}
+# Whole 1366 x 768 screen with the map panel at the top (an element shot is offset once
+# the page has scrolled).
+js("document.querySelector('.panel-map').scrollIntoView({block:'start', behavior:'instant'}); null"); Sys.sleep(0.4)
+writeBin(jsonlite::base64_dec(b$Page$captureScreenshot(format = "png")$data), file.path(out_dir, "EX7_compact_card.png"))
+set_sel("colour_by", "none")
+check("EX7", "1366 × 768: the colour-by legend never overlaps the compact card (longest legends: low-income, enrolment)", leg_ok)
+js("$('#details .details-more > summary').click(); null"); Sys.sleep(0.5)
+more <- js("(function(){var d=document.querySelector('#details .details-more'); return {open: d.open, text: d.textContent.replace(/\\s+/g,' ')};})()")
+js("$('#details .details-more > summary').click(); null"); Sys.sleep(0.3)
+check("EX7", "'More details' opens to show the board and the address (hidden by default)",
+      isTRUE(more$open) && grepl("Board:", more$text, fixed = TRUE) && grepl("Address:", more$text, fixed = TRUE))
+reset_view()
+
+# Home pin: a real click on empty map. The view is first moved over Lake Ontario so the
+# click lands on water, not on a school marker or a card.
+js("HTMLWidgets.find('#map').getMap().setView([43.60, -79.37], 11, {animate:false}); null"); Sys.sleep(0.6)
+mp <- js("(function(){var e=document.getElementById('map'); e.scrollIntoView({block:'center', behavior:'instant'}); var r=e.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height*0.45];})()")
 Sys.sleep(0.3)
 b$Input$dispatchMouseEvent(type = "mousePressed", x = mp[[1]], y = mp[[2]], button = "left", clickCount = 1)
 b$Input$dispatchMouseEvent(type = "mouseReleased", x = mp[[1]], y = mp[[2]], button = "left", clickCount = 1)
@@ -365,6 +407,8 @@ cat("\n== Screenshots (View 1) ==\n")
 set_muni("Toronto"); clear_tray(); js("$('#reset_filters').click(); null"); idle(2.5)
 for (id in trio) add(id)
 js("$('.school-row[data-id=\"890723\"] .school-name').click(); null"); idle(1)
+# Park the pointer in the page corner so no hover card is open in the screenshots.
+mouse_to(1, 1)
 full_page("view1_explore_1440.png")
 viewport_shot("view1_explore_1440x900.png", 1440, 900)
 viewport_shot("view1_explore_1366x768.png", 1366, 768)
