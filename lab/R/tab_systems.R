@@ -87,7 +87,7 @@ systems_plot <- function(tr, type = "sunburst") {
 load_shsm <- function(lab_dir = ".") {
   f <- file.path(lab_dir, SHSM_PATH)
   if (!file.exists(f)) return(NULL)
-  s <- utils::read.csv(f, colClasses = "character", check.names = FALSE, encoding = "UTF-8")
+  s <- utils::read.csv(f, colClasses = "character", check.names = FALSE, fileEncoding = "UTF-8")
   s$school_id <- formatC(as.integer(s$MIDENT), width = 6, flag = "0")
   s
 }
@@ -113,7 +113,7 @@ systems_ui <- function(id, lab) {
             div(class = "lab-eyebrow", "Systems & pathways · concept for discussion"),
             uiOutput(ns("title")),
             p(class = "lab-def", "Ontario has four publicly funded school systems: English public, English Catholic, French public and French Catholic. Each is run by its own boards, which set their own admission rules.")),
-        div(class = "sim-grid",
+        div(class = "sim-grid sys-grid",
             div(class = "lab-plot-card", plotly::plotlyOutput(ns("tree"), height = "560px"), uiOutput(ns("tree_note"))),
             div(class = "lab-card", uiOutput(ns("shsm")))))
   )
@@ -146,13 +146,21 @@ systems_server <- function(id, lab, lab_dir = ".") {
       if (!nrow(s)) return(tagList(head, div(class = "lab-pending", sprintf("No %s school in this year matches the SHSM list.", input$city))))
       sectors <- sort(unique(s$Sector))
       rows <- d[d$school_id %in% s$school_id, ]
-      cell <- function(id, sec) if (any(s$school_id == id & s$Sector == sec)) span(class = "shsm-dot", title = sec) else span(class = "shsm-empty")
+      cell <- function(id, sec) {
+        r <- s[s$school_id == id & s$Sector == sec, ]
+        if (!nrow(r)) return(span(class = "shsm-empty"))
+        yrs <- suppressWarnings(as.integer(r$program_years[1]))
+        span(class = "shsm-dot", role = "img",
+             title = sprintf("%s · offered in %s%s", sec, r$Language[1],
+                             if (!is.na(yrs)) sprintf(" · running %d %s in 2025–26", yrs, plural(yrs, "year")) else ""),
+             `aria-label` = sec)
+      }
       tagList(head,
-        div(class = "probe-key", sprintf("%d of %d %s schools offer at least one SHSM sector (2025–26 list; programs listed by the ministry, not checked against this data year).",
-                                         nrow(rows), nrow(d), input$city)),
+        div(class = "probe-key", sprintf("%d of %d %s schools offer at least one SHSM sector. Source: Ontario Data Catalogue, SHSM Program List 2025–26 (OGL-Ontario), joined on the school number; the programs are the 2025–26 list, not checked against the %s data year. Hover a dot for the program's language and age.",
+                                         nrow(rows), nrow(d), input$city, year_label(input$year))),
         div(class = "shsm-wrap", tags$table(class = "shsm-table",
-          tags$thead(tags$tr(tags$th(""), lapply(sectors, function(sec) tags$th(div(class = "shsm-col", sec))))),
-          tags$tbody(lapply(seq_len(nrow(rows)), function(k) tags$tr(tags$td(class = "shsm-name", rows$school_name[k]),
+          tags$thead(tags$tr(tags$th(""), lapply(sectors, function(sec) tags$th(title = sec, div(class = "shsm-col", sec))))),
+          tags$tbody(lapply(seq_len(nrow(rows)), function(k) tags$tr(tags$td(class = "shsm-name", title = rows$school_name[k], rows$school_name[k]),
                                                                        lapply(sectors, function(sec) tags$td(cell(rows$school_id[k], sec)))))))))
     })
   })

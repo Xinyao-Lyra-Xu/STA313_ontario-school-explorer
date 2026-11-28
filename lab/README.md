@@ -129,7 +129,7 @@ The sunburst (or treemap) shows the four publicly funded systems → board → s
 - Schools with unpublished enrolment get a small, fixed, hollow wedge, labelled as not their real size, so they are never hidden.
 - Click a sector to drill down.
 
-Beside it is the SHSM matrix: schools (A–Z) × Specialist High Skills Major sectors, with a dot where a sector is offered. It reads `lab/data/shsm_program_list.csv`, the Ontario Data Catalogue's SHSM Program List, 2025–26 (OGL-Ontario), joined on the school number (MIDENT), only if that file exists. Until then it shows a labelled "SHSM data pending (Module A)" state and never invents a sector.
+Beside it is the SHSM matrix: schools (A–Z) × Specialist High Skills Major sectors, with a dot where a sector is offered; hovering a dot shows the program's language and how many years it has run. The data is the Ontario Data Catalogue's "Specialist High Skills Major (SHSM) Program List", 2025–26 English CSV (<https://data.ontario.ca/dataset/specialist-high-skills-major-shsm-program-list>, Open Government Licence – Ontario, last updated 2026-02-24, downloaded 2026-11-28). `lab/scripts/build_shsm.R` turns it into `lab/data/shsm_program_list.csv` (2,660 school × sector rows, 736 schools, 19 sectors), joined on the school number (MIDENT). 732 of the 736 schools match the 2024–25 school list. The other four are three adult or continuing-education schools, which D6 excludes, and one school that is not in the 2024–25 file. The programs are the 2025–26 list and are not checked against earlier data years. Some French school names are mis-encoded in the source itself, so the matrix shows names from the ministry school data. If the file is removed, the tab falls back to a labelled "SHSM data pending" state and never invents a sector.
 
 Caveat: having a system nearby is not the same as being eligible; boards set admission rules.
 
@@ -145,6 +145,6 @@ Caveat: having a system nearby is not the same as being eligible; boards set adm
 | `lab/R/landscape_engine.R`, `landscape_plot.R`, `tab_landscape.R` | Tab 1 |
 | `lab/R/tab_probe.R`, `tab_timemachine.R`, `tab_similar.R`, `tab_story.R`, `tab_systems.R` | Tabs 2–6 |
 | `lab/www/lab.css`, `lab.js` | Styles (app tokens as CSS variables); a fix that stops plotly event listeners piling up on re-render |
-| `lab/data/` | Small derived data the lab commits |
-| `lab/scripts/` | Build script for the course data; screenshot script |
+| `lab/data/` | Small derived data the lab commits: Grade 9 math course enrolment, SHSM program list |
+| `lab/scripts/` | Build scripts for the course data and the SHSM list; screenshot script |
 | `lab/test_lab.R` | Smoke test for every tab's core computations |

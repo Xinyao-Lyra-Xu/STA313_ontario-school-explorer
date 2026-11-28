@@ -141,8 +141,18 @@ check("Y1", "systems: every parent's value equals the sum of its children (branc
 check("Y2", "systems: unpublished schools get the fixed wedge (never 0) and are drawn hollow",
       all(tr$value[tr$unpub] == attr(tr, "fixed")) && attr(tr, "fixed") > 0 && all(tr$colour[tr$unpub] == THEME$card),
       sprintf("(%d unpublished, wedge = %s)", attr(tr, "n_unpub"), attr(tr, "fixed")))
-check("Y3", "systems: SHSM file absent -> load_shsm() returns NULL (pending state, no invented sectors)",
-      file.exists(file.path("lab", SHSM_PATH)) || is.null(load_shsm("lab")))
+sh <- load_shsm("lab")
+if (is.null(sh)) {
+  check("Y3", "systems: SHSM file absent -> load_shsm() returns NULL (pending state, no invented sectors)", TRUE)
+} else {
+  sc25 <- lab$schools[lab$schools$year == "2024-2025", ]
+  u <- unique(sh$school_id)
+  check("Y3", "systems: SHSM list has 6-digit school numbers, one row per school x sector, 19 published sectors",
+        all(grepl("^[0-9]{6}$", sh$school_id)) && !any(duplicated(sh[, c("school_id", "Sector")])) && length(unique(sh$Sector)) == 19,
+        sprintf("(%d rows, %d schools)", nrow(sh), length(u)))
+  check("Y4", "systems: at least 99% of SHSM schools join to the 2024-25 school list on the school number",
+        mean(u %in% sc25$school_id) >= 0.99, sprintf("(%d of %d match)", sum(u %in% sc25$school_id), length(u)))
+}
 
 # ---- Colour rule ----------------------------------------------------------------------
 lab_cols <- toupper(c(LAB_DIV, SYS_COLOURS, LAB_INK, LAB_CONTEXT, STORY_GREYS))
