@@ -300,8 +300,9 @@ trend_plot <- function(tr, labels, bands, y_range, source, height_px = 250) {
       paste0("<b>", e$num[i], "</b> · ", e$value[i], "%"), "right", CH_INK)))
   }
   # Number at the first point of every line segment, so segments separated by a gap
-  # (e.g. OSSLT before and after 2019-21) can still be identified. Labels that share an
-  # x position are pushed apart vertically, like the endpoint labels.
+  # (a school with no result in a middle year; 18 schools have such a gap in the OSSLT
+  # trend) can still be identified. Labels that share an x position are pushed apart
+  # vertically, like the endpoint labels.
   st <- list()
   for (id in unique(tr$school_id)) {
     d <- tr[tr$school_id == id, ]; d <- d[order(d$x), ]
