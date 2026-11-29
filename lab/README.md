@@ -1,6 +1,8 @@
 # Ontario School Explorer: concept lab
 
-Six concepts for the group to try and discuss, built as one Shiny app. Some are rebuilt from the earlier design concepts; others are new. The lab uses the same data and data rules as the main app (`R/data_processing.R`, decisions D1–D7 in `docs/DATA_NOTES.md`) and the same design tokens (`R/theme.R`). It is **not** part of the deployed app: `lab` is listed in the root `.rscignore`.
+Six concepts for the group to try and discuss, built as one Shiny app. Some are rebuilt from the earlier design concepts; others are new. The lab uses the same data and data rules as the main app (`R/data_processing.R`, decisions D1–D7 in `docs/DATA_NOTES.md`) and the same design tokens (`R/theme.R`). It is **not** part of the main app's deploy bundle (`lab` is listed in the root `.rscignore`); it is deployed on its own as a temporary showcase.
+
+**Live demo (temporary showcase):** <https://xinyao-xu.shinyapps.io/ontario-school-lab/>. It is a separate app from the main explorer, so it may take 10–30 seconds to wake up.
 
 ## Run it
 
@@ -23,6 +25,18 @@ Retake the screenshots (dev only; needs chromote, processx and Chrome or Edge). 
 ```
 Rscript lab/scripts/screenshots.R <output-folder> --readme
 ```
+
+### How to redeploy or delete the live demo
+
+The lab reads shared files from one level up, and shinyapps.io uploads only the app folder. `lab/scripts/deploy_lab.R` therefore copies the lab, `R/data_processing.R`, `R/theme.R` and the data it reads into a bundle folder outside the repository. It runs that bundle locally in a headless browser (all six tabs, no console errors, no R warnings), and only then deploys it as the app `ontario-school-lab`. The main app `ontario-school-explorer` is never named or touched. Screenshots, tests, scripts and this README are not uploaded.
+
+```
+Rscript lab/scripts/deploy_lab.R            # stage the bundle and check it locally
+Rscript lab/scripts/deploy_lab.R --deploy   # ... then deploy and check the live app
+Rscript lab/scripts/deploy_lab.R --check-url=https://xinyao-xu.shinyapps.io/ontario-school-lab/
+```
+
+To delete the live demo, run `rsconnect::terminateApp("ontario-school-lab", account = "xinyao-xu", server = "shinyapps.io")` or archive it in the shinyapps.io dashboard. The free plan allows 5 apps and 25 active hours a month across all of them.
 
 ## Rules every tab follows
 

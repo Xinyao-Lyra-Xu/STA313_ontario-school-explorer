@@ -2,7 +2,8 @@
 # Ontario School Explorer: concept lab.
 # Earlier design concepts rebuilt as one Shiny app for the group to try and discuss. It
 # uses the same data and data rules as the main app (R/data_processing.R) and the same
-# design tokens (R/theme.R). It is not part of the deployed app (`lab` is in .rscignore).
+# design tokens (R/theme.R). It is not part of the main app's deploy bundle (`lab` is in
+# .rscignore); lab/scripts/deploy_lab.R deploys it as a separate app.
 #
 # Run from the repository root:  shiny::runApp("lab")
 
@@ -11,8 +12,15 @@ library(bslib)
 library(plotly, warn.conflicts = FALSE)
 library(leaflet)
 
-# shiny::runApp("lab") makes lab/ the working directory; the shared files are one level up.
-LAB_ROOT <- normalizePath("..", winslash = "/")
+# Where the shared files (R/data_processing.R, R/theme.R, data/) live. In the repository,
+# shiny::runApp("lab") makes lab/ the working directory and they are one level up. In the
+# deploy bundle (lab/scripts/deploy_lab.R) they sit inside the app folder itself.
+lab_root_dir <- function() {
+  if (file.exists(file.path("..", "R", "data_processing.R"))) return(normalizePath("..", winslash = "/"))
+  if (file.exists(file.path("R", "data_processing.R"))) return(normalizePath(".", winslash = "/"))
+  stop("Shared files not found: run shiny::runApp('lab') from the repository root, or deploy with lab/scripts/deploy_lab.R")
+}
+LAB_ROOT <- lab_root_dir()
 source(file.path(LAB_ROOT, "R", "data_processing.R"))
 source(file.path(LAB_ROOT, "R", "theme.R"))
 for (f in c("lab_data.R", "lab_palette.R", "landscape_engine.R", "landscape_plot.R", "tab_landscape.R",

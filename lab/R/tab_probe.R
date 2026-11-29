@@ -52,7 +52,7 @@ svg_strip <- function(st, fmt) {
   ticks <- paste(sprintf('<line x1="%.1f" x2="%.1f" y1="9" y2="21" stroke="%s" stroke-width="1.2"/>',
                          X(rest), X(rest), LAB_CONTEXT), collapse = "")
   dots <- paste(sprintf('<circle cx="%.1f" cy="15" r="4" fill="%s" stroke="%s" stroke-width="1"/>',
-                        X(st$near), X(st$near), LAB_INK, THEME$card), collapse = "")
+                        X(st$near), LAB_INK, THEME$card), collapse = "")
   cm <- X(st$city_median)
   HTML(sprintf(paste0('<svg viewBox="0 0 300 30" width="100%%" role="img" aria-label="Strip plot" class="probe-strip">',
                       '<line x1="8" x2="292" y1="15" y2="15" stroke="%s"/>%s',
