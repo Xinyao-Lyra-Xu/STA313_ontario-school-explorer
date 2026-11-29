@@ -1,21 +1,23 @@
 # R/charts.R
 # Plotly builders for View 2 (2b school size, 2c/2d dot plots, 2f trends).
-# Identity is carried by the selection NUMBER (inside every selected-school marker and
-# in every label), never by colour alone. Selected schools share one neutral style;
-# teal is reserved for the hover highlight added in Stage 5. Every selected-school
-# trace carries customdata = school_id so Stage 5 can link hover across charts.
+# Identity is categorical: selection-order hue + shape + number, never quality.
+# Quantitative values keep their position encoding. school_id links focus across
+# views; focus changes emphasis, never identity (L3/L4/L5).
 
 library(plotly)
 library(htmlwidgets)
 
-CH_INK    <- "#23313A"
-CH_MUTED  <- "#66757D"
-CH_GRID   <- "#E3E8E8"
-CH_TRACK  <- "#E1E7E7"
-CH_OTHER_FILL <- "#C3CCCF"
-CH_OTHER_LINE <- "#7A868C"   # outline gives the grey dots >= 3:1 contrast on white
-CH_SHADE  <- "#F1ECE3"
-CH_FONT   <- "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+CH_INK    <- THEME$ink
+CH_MUTED  <- THEME$muted
+CH_GRID   <- THEME$card_border
+CH_TRACK  <- THEME$ramp[1]
+CH_OTHER_FILL <- THEME$context
+CH_OTHER_LINE <- THEME$muted
+CH_SHADE  <- THEME$panel
+CH_FONT   <- paste(THEME$font_ui, "system-ui, sans-serif", sep = ", ")
+
+# White on blue; dark ink on orange/purple. All use existing tokens.
+identity_text <- function(num) ifelse(as.integer(num) == 1L, THEME$card, THEME$id_outline)
 
 short_name <- function(x, n = 30) ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "…"), x)
 # Shorten in the middle, keeping the distinctive end of a name ("École secondaire
@@ -30,7 +32,7 @@ base_layout <- function(p, ..., showlegend = FALSE) {
   p |>
     layout(font = list(family = CH_FONT, color = CH_INK, size = 12),
            paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)",
-           hoverlabel = list(bgcolor = "#FFFFFF", bordercolor = "#DDE3E3",
+           hoverlabel = list(bgcolor = THEME$card, bordercolor = THEME$card_border,
                              font = list(family = CH_FONT, color = CH_INK, size = 12)),
            showlegend = showlegend, ...) |>
     config(displayModeBar = FALSE, responsive = TRUE) |>
@@ -40,8 +42,10 @@ base_layout <- function(p, ..., showlegend = FALSE) {
     onRender("function(el) { if (window.oseBindPlot) window.oseBindPlot(el); }")
 }
 
-numbered_marker <- function(size = 22) {
-  list(size = size, color = "#FFFFFF", line = list(color = CH_INK, width = 2))
+numbered_marker <- function(num, size = 24) {
+  n <- as.integer(num)
+  list(size = size, color = id_colour(n), symbol = id_shape(n),
+       line = list(color = THEME$id_outline, width = THEME$id_outline_width))
 }
 
 # ---- 2b label placement --------------------------------------------------------------
@@ -104,7 +108,10 @@ place_size_labels <- function(x, chars, xmax, plot_px = 1000) {
 size_plot <- function(others, sel) {
   xmax <- max(c(others$enrolment_value, sel$enrolment_value, 100), na.rm = TRUE) * 1.06
   # Small deterministic vertical jitter (from the school ID) only to reduce overlap.
-  jit <- function(id) ((as.numeric(id) * 0.6180339887) %% 1 - 0.5) * 0.7
+  jit <- function(id) vapply(as.character(id), function(x) {
+    z <- utf8ToInt(x)
+    ((sum(z * seq_along(z)) * 0.6180339887) %% 1 - 0.5) * 0.7
+  }, numeric(1))
   p <- plot_ly(source = "size")
   if (nrow(others)) {
     p <- p |> add_trace(
@@ -117,11 +124,17 @@ size_plot <- function(others, sel) {
   }
   ann <- list()
   if (nrow(sel)) {
+    # Equal enrolments share x; separate only in the non-quantitative direction.
+    sel$strip_y <- 0
+    for (v in unique(sel$enrolment_value)) {
+      i <- which(sel$enrolment_value == v)
+      if (length(i) > 1) sel$strip_y[i] <- seq(-0.45, 0.45, length.out = length(i))
+    }
     p <- p |> add_trace(
-      data = sel, x = ~enrolment_value, y = 0, type = "scatter", mode = "markers+text",
+      data = sel, x = ~enrolment_value, y = ~strip_y, type = "scatter", mode = "markers+text",
       name = "Selected", showlegend = FALSE, customdata = ~school_id, meta = "sel",
-      marker = numbered_marker(26), text = ~num, textposition = "middle center",
-      textfont = list(color = CH_INK, size = 13, family = CH_FONT),
+      marker = numbered_marker(sel$num, 26), text = ~num, textposition = "middle center",
+      textfont = list(color = identity_text(sel$num), size = 13, family = CH_FONT),
       hovertext = ~paste0(num, " · ", school_name, "<br>",
                           formatC(enrolment_value, format = "d", big.mark = ","), " students"),
       hoverinfo = "text")
@@ -130,13 +143,25 @@ size_plot <- function(others, sel) {
     nm <- short_middle(sel$school_name, 44)
     txt <- paste0(nm, " · ", formatC(sel$enrolment_value, format = "d", big.mark = ","))
     pl <- place_size_labels(sel$enrolment_value, nchar(txt), xmax)
+    tied <- duplicated(sel$enrolment_value) | duplicated(sel$enrolment_value, fromLast = TRUE)
+    for (v in unique(sel$enrolment_value[tied])) {
+      i <- which(sel$enrolment_value == v)
+      # Keep leader order aligned with the vertical marker order. A lateral exit
+      # keeps a leader from running through another equal-value numbered mark.
+      pl$level[i] <- seq_along(i) - 1L
+      pl$dir[i] <- if (v < xmax / 2) "right" else "left"
+    }
     ann <- lapply(seq_len(nrow(sel)), function(i) list(
-      name = sel$school_id[i], x = sel$enrolment_value[i], y = 0, xref = "x", yref = "y",
+      name = sel$school_id[i], x = sel$enrolment_value[i], y = sel$strip_y[i], xref = "x", yref = "y",
       text = paste0("<b>", htmltools::htmlEscape(nm[i]), "</b> · ",
                     formatC(sel$enrolment_value[i], format = "d", big.mark = ",")),
       showarrow = TRUE, arrowhead = 0, arrowwidth = 1, arrowcolor = CH_INK,
-      ax = c(left = -SL_OFF, right = SL_OFF, center = 0)[[pl$dir[i]]],
-      ay = -(SL_BASE + SL_STEP * pl$level[i]), standoff = 13,
+      ax = if (tied[i]) { if (pl$dir[i] == "right") 100 else -100 }
+           else c(left = -SL_OFF, right = SL_OFF, center = 0)[[pl$dir[i]]],
+      # Label levels refer to the common strip baseline, not each dodged marker.
+      ay = -(SL_BASE + SL_STEP * pl$level[i]) +
+        (sel$strip_y[i] - max(sel$strip_y)) * (240 - 34 - 46) / 2.75,
+      standoff = if (tied[i]) 10 else 13,
       xanchor = switch(pl$dir[i], left = "right", right = "left", center = "center"),
       yanchor = "bottom",
       font = list(size = 12, color = CH_INK), bgcolor = "rgba(255,255,255,0.9)"))
@@ -150,8 +175,8 @@ size_plot <- function(others, sel) {
                                 font = list(size = 12, color = CH_MUTED)),
                    range = c(0, xmax), rangemode = "tozero", tickformat = ",d",
                    gridcolor = CH_GRID, zeroline = FALSE, showline = TRUE,
-                   linecolor = "#C9D1D1", tickfont = list(color = CH_MUTED), fixedrange = TRUE),
-      yaxis = list(title = list(text = ""), visible = FALSE, range = c(-0.6, 1.9), fixedrange = TRUE),
+                   linecolor = THEME$card_border, tickfont = list(color = CH_MUTED), fixedrange = TRUE),
+      yaxis = list(title = list(text = ""), visible = FALSE, range = c(-0.85, 1.9), fixedrange = TRUE),
       annotations = ann,
       margin = list(l = 10, r = 20, t = 34, b = 46))
 }
@@ -178,10 +203,10 @@ dot_plot <- function(rows, source) {
   total <- sum(h)
   has <- !is.na(rows$value)
   shapes <- c(
-    lapply(seq_len(n), function(i) list(type = "line", xref = "x", yref = "y", x0 = 0, x1 = 100,
+    lapply(seq_len(n), function(i) list(type = "line", layer = "below", xref = "x", yref = "y", x0 = 0, x1 = 100,
                                         y0 = rows$y[i], y1 = rows$y[i],
                                         line = list(color = CH_TRACK, width = 2))),
-    lapply(c(0, 50, 100), function(v) list(type = "line", xref = "x", yref = "paper", x0 = v, x1 = v,
+    lapply(c(0, 50, 100), function(v) list(type = "line", layer = "below", xref = "x", yref = "paper", x0 = v, x1 = v,
                                            y0 = 0, y1 = 1, line = list(color = CH_GRID, width = 1))))
   # Row labels: "1 · Full school name" (plus "— Academic"/"— Applied" before 2021-22).
   ann <- lapply(seq_len(n), function(i) list(
@@ -191,7 +216,7 @@ dot_plot <- function(rows, source) {
   ann <- c(ann, lapply(which(!has), function(i) list(
     name = rows$school_id[i],
     x = 1, y = rows$y[i], xref = "x", yref = "y", xanchor = "left", showarrow = FALSE,
-    text = paste0("N/A — ", rows$status[i]), bgcolor = "#FFFFFF",
+    text = paste0("N/A — ", rows$status[i]), bgcolor = THEME$card,
     font = list(size = 12, color = CH_MUTED))))
   # Printed values sit to the right of the numbered marker (annotation + pixel shift,
   # so they never overlap the marker).
@@ -200,14 +225,16 @@ dot_plot <- function(rows, source) {
     x = rows$value[i], y = rows$y[i], xref = "x", yref = "y", xanchor = "left", xshift = 15,
     showarrow = FALSE, text = paste0("<b>", rows$value[i], "%</b>"),
     font = list(size = 14, color = CH_INK))))
-  p <- plot_ly(source = source)
+  # A fully missing comparison still has tracks and status text, but no dots.
+  p <- if (any(has)) plot_ly(source = source) else
+    plot_ly(source = source, type = "scatter", mode = "markers")
   if (any(has)) {
     d <- rows[has, ]
     p <- p |>
       add_trace(data = d, x = ~value, y = ~y, type = "scatter", mode = "markers+text",
-                customdata = ~school_id, meta = "sel", marker = numbered_marker(24), text = ~num,
+                customdata = ~school_id, meta = "sel", marker = numbered_marker(d$num, 24), text = ~num,
                 textposition = "middle center",
-                textfont = list(color = CH_INK, size = 12, family = CH_FONT),
+                textfont = list(color = identity_text(d$num), size = 12, family = CH_FONT),
                 hovertext = ~paste0(num, " · ", school_name,
                                     ifelse(label_suffix != "", paste0(" (", label_suffix, ")"), ""),
                                     "<br>", value, "%"),
@@ -256,7 +283,7 @@ trend_plot <- function(tr, labels, bands, y_range, source, height_px = 250) {
   min_gap <- 14 / px_per_unit                 # >= 12px between label centres
   label_ann <- function(id, x, y_true, y_label, text, side, colour) {
     list(name = id, x = x, y = y_true, xref = "x", yref = "y", text = text,
-         showarrow = TRUE, arrowhead = 0, arrowwidth = 1, arrowcolor = "#B8C2C5", standoff = 4,
+         showarrow = TRUE, arrowhead = 0, arrowwidth = 1, arrowcolor = THEME$muted, standoff = 12,
          ax = if (side == "right") 16 else -14,
          ay = -(y_label - y_true) * px_per_unit,       # pixel offset from its own point
          xanchor = if (side == "right") "left" else "right", yanchor = "middle",
@@ -270,15 +297,22 @@ trend_plot <- function(tr, labels, bands, y_range, source, height_px = 250) {
     text = gsub(" ", "<br>", bands$label[i], fixed = TRUE), showarrow = FALSE,
     font = list(size = 11, color = CH_MUTED)))
 
-  p <- plot_ly(source = source)
+  p <- if (any(!is.na(tr$value))) plot_ly(source = source) else
+    plot_ly(source = source, type = "scatter", mode = "lines+markers+text")
   ends <- list()
   for (id in unique(tr$school_id)) {
     d <- tr[tr$school_id == id, ]
     d <- d[order(d$x), ]
+    # Plotly strips identity metadata from an entirely empty trace. Do not create
+    # that phantom series; the selected-school header and no_trend note retain it.
+    if (all(is.na(d$value))) next
     p <- p |> add_trace(
-      data = d, x = ~x, y = ~value, type = "scatter", mode = "lines+markers",
+      data = d, x = ~x, y = ~value, type = "scatter", mode = "lines+markers+text",
       connectgaps = FALSE, customdata = ~school_id, meta = "line",
-      line = list(color = CH_INK, width = 2), marker = list(size = 7, color = CH_INK),
+      line = list(color = id_colour(as.integer(d$num[1])), width = 2),
+      marker = numbered_marker(d$num, 22), text = ~ifelse(is.na(value), "", num),
+      textposition = "middle center",
+      textfont = list(color = identity_text(d$num), size = 12, family = CH_FONT),
       hovertext = ~paste0(num, " · ", school_name, "<br>", labels[x], ": ",
                           ifelse(is.na(value), "no data", paste0(value, "%"))),
       hoverinfo = "text")
