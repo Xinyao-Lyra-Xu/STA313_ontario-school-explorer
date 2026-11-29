@@ -237,7 +237,12 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
     group_by(school_id, municipality) |>
     summarise(lat = first(latitude), lon = first(longitude), .groups = "drop")
 
+  context <- build_school_context(g9, schools, assessments)
   list(
+    population = context$population,
+    enrolment_series = context$enrolment_series,
+    local_context = context$local_context,
+    local_summary = context$local_summary,
     schools = schools,
     assessments = assessments,
     years = sort(unique(schools$year), decreasing = TRUE),
@@ -250,4 +255,90 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
 # Filter choices for one record year (used by 1a).
 municipality_choices <- function(schools, yr) {
   sort(unique(na.omit(schools$municipality[schools$year == yr])))
+}
+
+# ---- Module A: student population, size history and local context ------------
+POPULATION_MEASURES <- c(
+  first_language_not_english = "percentage_of_students_whose_first_language_is_not_english",
+  first_language_not_french = "percentage_of_students_whose_first_language_is_not_french",
+  new_to_canada_non_english = "percentage_of_students_who_are_new_to_canada_from_a_non_english_speaking_country",
+  new_to_canada_non_french = "percentage_of_students_who_are_new_to_canada_from_a_non_french_speaking_country",
+  special_education = "percentage_of_students_receiving_special_education_services",
+  gifted = "percentage_of_students_identified_as_gifted",
+  low_income = "percentage_of_school_aged_children_who_live_in_low_income_households",
+  parents_no_qualification = "percentage_of_students_whose_parents_have_no_degree_diploma_or_certificate"
+)
+
+# Exposes original strings for audit. Mixed-scale exact 1 stays unknown: another
+# demographic attribute is not evidence that this cell means 100% rather than 1%.
+build_population <- function(raw) {
+  bind_rows(lapply(names(POPULATION_MEASURES), function(m) {
+    original <- raw[[POPULATION_MEASURES[[m]]]]
+    number <- suppressWarnings(as.numeric(original))
+    scaled <- correct_scale(number, raw$year)
+    invalid <- !is.na(scaled$value) & (!is.finite(scaled$value) |
+                                     scaled$value < 0 | scaled$value > 100)
+    scaled$value[invalid] <- NA_real_
+    tibble(school_id = raw$school_number, year = raw$year, measure = m,
+           value = scaled$value,
+           status = case_when(invalid ~ "Invalid in source data",
+             scaled$ambiguous & is.na(scaled$value) ~ STATUS_AMBIGUOUS,
+             !is.na(scaled$value) ~ STATUS_REPORTED, TRUE ~ STATUS_NOT_REPORTED),
+           raw_value = original, source_code = ifelse(is.na(number), original, NA_character_),
+           scale_corrected = scaled$corrected, scale_ambiguous = scaled$ambiguous)
+  }))
+}
+
+# Changes only use the immediately preceding academic year, not the previous
+# available number. Missing/suppressed years must interrupt a trend.
+build_enrolment_series <- function(schools) {
+  schools |>
+    select(school_id, year, value = enrolment_value, status = enrolment_status,
+           source_code = enrolment_source_code) |>
+    complete(school_id, year, fill = list(status = "School not in source data")) |>
+    arrange(school_id, year) |>
+    group_by(school_id) |>
+    mutate(previous_year = lag(year), previous_value = lag(value),
+           adjacent = !is.na(previous_year) &
+             as.integer(substr(year, 1, 4)) - as.integer(substr(previous_year, 1, 4)) == 1L,
+           change_status = case_when(
+             !adjacent ~ "Previous year not in source data",
+             is.na(value) | is.na(previous_value) ~ "Change unavailable: missing enrolment",
+             previous_value <= 0 ~ "Change unavailable: nonpositive baseline",
+             TRUE ~ STATUS_REPORTED),
+           change_value = ifelse(change_status == STATUS_REPORTED, value - previous_value, NA_real_),
+           change_pct = ifelse(change_status == STATUS_REPORTED,
+                               100 * (value - previous_value) / previous_value, NA_real_)) |>
+    ungroup() |>
+    select(-adjacent)
+}
+
+build_school_context <- function(raw, schools, assessments) {
+  stopifnot(!anyDuplicated(schools[c("school_id", "year")]))
+  population <- build_population(raw)
+  enrolment_series <- build_enrolment_series(schools)
+  eligible_enrolment <- enrolment_series |> semi_join(schools, by = c("school_id", "year"))
+  context <- bind_rows(
+    population |> select(school_id, year, measure, value, status) |>
+      mutate(assessment_period = NA_character_, unit = "percent"),
+    assessments |> select(school_id, year, measure, value, status, assessment_period) |>
+      mutate(unit = "percent"),
+    eligible_enrolment |> transmute(school_id, year, measure = "enrolment", value, status,
+                                 assessment_period = NA_character_, unit = "students"),
+    eligible_enrolment |> transmute(school_id, year, measure = "enrolment_change",
+                                 value = change_pct, status = change_status,
+                                 assessment_period = NA_character_, unit = "percent change")
+  ) |>
+    left_join(schools |> select(school_id, year, municipality, school_language, school_name),
+              by = c("school_id", "year"))
+  # These are unweighted school medians, never student/provincial percentages.
+  # Unknown municipalities remain in context but are not one invented locality.
+  summary <- context |> filter(!is.na(municipality)) |>
+    group_by(year, municipality, measure) |>
+    summarise(n_schools = n(), n_reported = sum(!is.na(value)),
+              n_missing = sum(is.na(value)),
+              median = if (all(is.na(value))) NA_real_ else median(value, na.rm = TRUE),
+              .groups = "drop")
+  list(population = population, enrolment_series = enrolment_series,
+       local_context = context, local_summary = summary)
 }

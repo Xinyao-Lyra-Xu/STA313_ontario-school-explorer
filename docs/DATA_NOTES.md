@@ -456,7 +456,7 @@ The app gets one list from `load_school_data()` (`R/data_processing.R`) and adds
 | `data$assessments` | One row per school × record year × measure (28,084 rows = 7,021 × 4 measures). |
 | `data$years` | Record years, newest first: `"2024-2025"` … `"2017-2018"`. |
 | `data$audit` | Audit tables reproduced in §13: `exclusions`, `scale`, `ambiguous`, `ambiguous_ones`, `hamilton_relabel`. Not for display. |
-| `data$external` | Named slots for extra sources, all `NULL` until they land (14.3). |
+| `data$external` | Six offline sources loaded from committed assets (14.3, 14.5). |
 
 ### 14.1 `data$schools`
 
@@ -494,11 +494,11 @@ The app gets one list from `load_school_data()` (`R/data_processing.R`) and adds
 | `assessment_label` | character | Display form of `assessment_period`. |
 | `carried_forward` | logical | `TRUE` for 2019-20 and 2020-21 (repeats of 2018-19). Never plot these as new values in a trend. |
 
-### 14.3 `data$external` (empty today)
+### 14.3 `data$external` (Module A delivered 2026-11-28)
 
-`load_external_data()` returns these slots, all `NULL`. A view must show an empty or limited state when its slot is `NULL`, and never a made-up value. The target shapes are documented in `R/data_external.R`; each source is recorded here (URL, access date, licence, row counts, join diagnostics) when it lands.
+`load_external_data()` now fills all six slots. It performs no network requests. Missing optional files still return `NULL` for that slot; views must handle that state. The actual contracts, source dates and limitations are in 14.5 below.
 
-| Slot | Planned source |
+| Slot | Source |
 |---|---|
 | `eqao_provincial` | EQAO's official provincial results, Grade 9 math and OSSLT, one source URL per row. |
 | `board_enrolment` | Course-provided `ont-school-enrlmnt-secondary.csv`: board-wide Grade 9–12 totals. |
@@ -519,3 +519,176 @@ The app gets one list from `load_school_data()` (`R/data_processing.R`) and adds
 | `year_label()`, `municipality_choices()` | `R/data_processing.R` | Display year; municipalities in a record year. |
 | `enrolment_kind()`, `enrolment_text()`, `ENROL_TEXT` | `R/components_shared.R` | Enrolment wording for numbers, `SP` and `NA` (§13.5). |
 | `EXTERNAL_SLOTS`, `load_external_data()` | `R/data_external.R` | The external slots above. |
+
+
+### 14.5 Module A delivery — 2026-11-28
+
+The existing school/assessment fields and eligibility rules remain unchanged. No UI or
+server file is modified. New fields are **additive** and are ready for Modules B/C to
+consume; adding the data does not itself draw new charts.
+
+#### New `load_school_data()` elements
+
+| Element | Shape / contract |
+|---|---|
+| `population` | 56,168 rows (7,021 eligible school-years × 8 measures). `school_id`, `year`, `measure`, `status`, `raw_value`, `source_code` are character; `value` numeric 0–100 or NA; `scale_corrected`, `scale_ambiguous` logical. |
+| `enrolment_series` | 7,400 rows: 925 schools × all 8 record years, including explicit absent school-year rows. `school_id`, `year`, `status`, `source_code`, `previous_year`, `change_status` character; `value`, `previous_value`, `change_value`, `change_pct` numeric. |
+| `local_context` | 98,294 rows (7,021 × 14 measures): eight population measures, four assessment measures, enrolment and enrolment_change. `value` numeric; school/year/municipality/language/name/measure/status/unit/assessment_period character. All eligible schools, regardless of active UI filters. |
+| `local_summary` | One row per municipality × record year × measure, excluding unknown municipalities. `n_schools`, `n_reported`, `n_missing` integer; `median` numeric or NA. This is an **unweighted school median**, never a provincial/student percentage. |
+
+Population measure keys are `names(POPULATION_MEASURES)`. Values are `Reported` or
+`Not reported in source data` in this snapshot (51,664 and 4,504 rows). The loader also
+supports `Ambiguous in source data` and `Invalid in source data` for future files.
+Every numeric column-year in 2023–24 is a proportion: multiply by 100 using D1. In
+other years an ordinary 1 remains 1%. Mixed-scale exact 1 stays unknown rather than
+borrowing evidence from a different demographic indicator. Full per-year counts and
+conversion counts: `data/audit/population_coverage.csv`.
+
+`enrolment_change` means **percentage change in published total school enrolment
+from the immediately preceding record year**: 100 × (current − previous) / previous.
+`change_value` is the corresponding absolute difference. Neither measures school
+quality, capacity, admissions demand or changes in the same cohort. Source counts are
+rounded; small differences should not be overinterpreted. No interpolation or
+cross-gap changes. `SP` and `NA` remain original source codes, with numeric NA.
+Added status `School not in source data` identifies absent school-years. Change status
+is `Reported`, `Previous year not in source data`, `Change unavailable: missing enrolment`,
+or `Change unavailable: nonpositive baseline`. Plot NA gaps explicitly; never drop
+missing rows then join the remaining observations.
+
+For local plots use `local_context` filtered by municipality/year/measure. Include
+missing counts. Unknown municipalities are not pooled into an invented locality.
+School language is retained: use same-language comparisons for assessment reference
+lines; an all-language school median is not a like-for-like language-system benchmark.
+Assessment periods and pre/post-2021 comparability rules from §14.2 remain in force.
+
+#### Population definitions and verification limit
+
+`data/population_definitions.csv` provides a label, source-column description and
+caveat for each of the eight indicators. The official catalogue confirms privacy
+rounding, suppression for fewer than 10 represented individuals, and that 0/100 can
+be rounded values. Do not derive exact student counts from the percentages.
+
+The live glossary has moved, but an [archived ministry glossary dated 2025-01-20](https://web.archive.org/web/20250120224658/https://www.app.edu.gov.on.ca/eng/sift/glossary.asp)
+was recovered and checked. It resolves the central ambiguity: low-income context is
+weighted using **pupils' home postal-code neighbourhoods**, not simply the area around
+the school building. Parent education is also a postal-code/census estimate. Neither
+is an observation of an individual family's income or qualifications. The detailed
+labels and interpretation cautions are in `population_definitions.csv`.
+
+Keep the vintage distinction visible: the archived definition cites the **2016 Census**,
+whereas the official catalogue's current 2024–25 resource metadata cites the
+**2021 Census and preliminary 2024–25 OnSIS**. Do not label all record years as using
+2016 Census, or interpret year-to-year changes as measured changes in individual
+families. No causal explanation, ranking or fitted relationship is supplied. The
+optional C7 context lens still requires the team's design decision; the data layer
+now supplies the sourced interpretation rather than an invented neighbourhood label.
+
+#### External data contracts
+
+| Slot/file | Rows and keys | Fields / use |
+|---|---|---|
+| `eqao_provincial.csv` | 16 rows, unique measure × assessment_period × school_language; 2021–22 through 2024–25 | Numeric `value`; character `status`, `assessment_name`, `population`, `source_url`, `access_date`. Both English and French benchmarks. |
+| `board_enrolment.csv` | 1,001 rows, unique board_number × year; 2011–12 through 2024–25 | `board_name`; numeric `grade_9`, `grade_10`, `grade_11`, `grade_12`, `grade_9_12`, `total`, `grade_sum`, `total_difference`; character `status`, `total_note`; each original count has a `_raw` and `_status` field. Board-wide counts, not school counts. |
+| `course_enrolment.csv` | 42 rows: 14 years × MPM1D/MFM1P/MTH1W | Numeric `enrolment`; character year/code/description/grade/pathway/raw_value/status. 30 reported, 2 fewer-than-10, 10 absent combinations. |
+| `shsm.csv` | 2,601 rows, 733 school IDs; school_id × sector × source_period | Character `sector`, `school_name_source`, `school_language`, `source_period` (2024–25). The English-language **file** includes both school languages. |
+| `contacts.csv` | 5,853 unique school IDs | Character school_id/board_number/phone/website/board_website/source_period/website_status. Snapshot November 2026, not historical contacts. Source-supplied school links may themselves point to board sites. |
+| `board_boundaries.geojson` | 72 features, 1,391,525 bytes | Offline path returned by loader. Properties board_number/board_name/board_type/school_language/source_period. WGS84, simplified 250 m in EPSG:3347. |
+
+`board_context(data$schools, data$external$board_enrolment)` joins on **board number
+and record year**, keeps one row per school-year, and assigns `Board figures not in
+source data` to unmatched rows. With the current eligibility filter, 2024–25 has
+**885 schools and 72 boards, 71 matched**; only B76686 is unmatched. TEAM_PLAN's 71/74
+count was before the special-purpose-school exclusions, not the app cohort.
+Per-year diagnostics and unmatched IDs are committed under `data/audit/`.
+
+`provincial_reference(external, measure, assessment_period, school_language)` requires
+all three keys. Do not join only on year/measure: that duplicates school rows and
+mixes language systems. French literacy uses **TPCL**, although the legacy school
+file calls the column `osslt`. Official literacy references refer to **first-time
+eligible students who wrote** the test; the school column is labelled **first attempt**.
+Do not assume identical denominators, compute a performance score or subtract the
+reference as a causal effect. Older-year provincial references are intentionally
+absent. The numbers are transcribed official results, not averages of school rows.
+
+`shsm_context(schools, external$shsm, record_year)` limits the list to the exact source
+year. Other years receive `SHSM list unavailable for selected year`; missing schools
+receive `Not listed in this SHSM source`, not “no programs”. 728 of the 733 source
+school IDs match the 2024–25 eligible cohort; the five unmatched IDs are in
+`data/audit/unmatched_shsm.csv`. 157 of 885 eligible schools have no listing.
+
+`school_contacts(schools, external$contacts)` gives one row per school, retaining
+school URL and board URL separately; `link_type` describes the fallback. 884/885
+latest eligible schools match current contacts. SC5601 is absent, with board link
+available from the separate board-contact source. Duplicate identical B80020 board
+URL entries are collapsed; conflicting IDs fail the build. Only HTTP(S) URLs are
+accepted; a source `www.` link receives an HTTPS prefix, without claiming reachability.
+No personal email addresses from the contact file are published in the derived asset.
+
+**Boundaries are historical context.** GeoHub's metadata explicitly describes
+**2015–16** district boundaries. Its later metadata-update date does not establish
+current geography. Label the date; do not use for address eligibility, school
+catchments or admissions. The four layers are English/French × Public/Catholic;
+they legitimately overlap across systems. Check only the desired system in the UI.
+
+#### Sources, licence and reproducibility
+
+All downloads/access checks: **2026-11-28**. Exact URLs and SHA-256 input hashes are
+in `data/source_provenance.csv`; the three public CSV/TXT download URLs are also in
+`data/external_sources.csv`.
+
+- Main population file: course-provided Ontario Ministry of Education school information
+  and student demographics, [official catalogue](https://data.ontario.ca/dataset/school-information-and-student-demographics).
+  Open Government Licence – Ontario. The original course file is preserved unchanged.
+- Board/course counts: course-provided Ontario Ministry of Education open data,
+  Open Government Licence – Ontario. Original filenames are recorded in provenance;
+  they are inputs, not shipped twice in the app.
+- Provincial EQAO: [2023–24 release](https://www.eqao.com/about-eqao/news-release/assessment-results-2024/)
+  and [2024–25 release](https://www.eqao.com/about-eqao/news-release/assessment-results-2025/).
+  Reproduced numeric facts with attribution; no claim that EQAO uses OGL-Ontario.
+- SHSM: [official list](https://data.ontario.ca/dataset/specialist-high-skills-major-shsm-program-list),
+  2024–25 English file chosen to match the latest app record year; OGL-Ontario.
+- Contacts: [schools](https://data.ontario.ca/dataset/ontario-public-school-contact-information)
+  and [boards](https://data.ontario.ca/dataset/school-board-and-school-authority-contact-information),
+  November 2026 snapshots; OGL-Ontario.
+- Boundaries: [Ontario GeoHub item](https://geohub.lio.gov.on.ca/documents/601abb68588c4a258c23a12c911f18f9/about),
+  2015–16 geographic coverage; OGL-Ontario. Raw 50 m generalization, further simplified
+  for display. No guarantee of current boundary accuracy.
+
+Run from the repository root:
+
+```r
+# Ordinary use: no download, no build-only libraries required
+source("R/data_processing.R")
+source("R/data_external.R")
+data <- load_school_data()
+data$external <- load_external_data()
+```
+
+```sh
+Rscript scripts/build_course_context.R /path/to/board.csv /path/to/courses.csv
+Rscript scripts/build_public_context.R /path/to/download-directory
+Rscript scripts/build_board_boundaries.R /path/to/SchoolBoardBoundaries.zip
+Rscript scripts/build_data_audit.R
+Rscript scripts/run_tests.R --only=data
+```
+
+Public builds reuse an existing snapshot in the supplied directory or download the
+pinned URLs. Boundary build requires `sf` (development only); runtime returns a path,
+so the existing app gains no `sf` dependency. Committed preprocessed filenames do
+not match `.gitignore` / `data/.rscignore`'s excluded raw enrolment-file patterns.
+All app data loads locally; measured data-loader time is around 2 seconds here,
+not a promise about full hosted-app startup.
+
+Validation: original DC1–DC7 retained; DC8 updated for populated slots; DA1–DA15 cover
+scale correction, gaps, missing data, population bounds, local medians, board joins,
+course suppression, language-specific benchmarks, SHSM year scoping, contacts and
+boundary size. Full UI/browser validation belongs to the integration step; it has
+not been run for this data-only handoff.
+
+Board-total audit: 189 of 1,001 source rows have a published total differing from the
+sum of the four published grade counts by 5 or 10 students (positive or negative).
+This pattern is consistent with separate rounding, but the source mechanism is not
+inferred as fact. **Keep the original total**: `total` and `grade_9_12` both use it.
+`grade_sum` is the calculated sum for audit only; `total_difference` = total minus
+grade_sum. `data/audit/board_total_differences.csv` lists every affected row. Never
+"correct" the official total to force equality.
