@@ -1,0 +1,17 @@
+measure,assessment_period,school_language,value,status,assessment_name,population,source_url,access_date
+math,2021-2022,English,52,Reported,Grade 9 mathematics,Students in English-language schools; meeting provincial standard (Levels 3 and 4),https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+osslt,2021-2022,English,82,Reported,OSSLT,Students in English-language schools; first-time eligible students who wrote the test,https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+math,2022-2023,English,54,Reported,Grade 9 mathematics,Students in English-language schools; meeting provincial standard (Levels 3 and 4),https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+osslt,2022-2023,English,85,Reported,OSSLT,Students in English-language schools; first-time eligible students who wrote the test,https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+math,2023-2024,English,54,Reported,Grade 9 mathematics,Students in English-language schools; meeting provincial standard (Levels 3 and 4),https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+osslt,2023-2024,English,85,Reported,OSSLT,Students in English-language schools; first-time eligible students who wrote the test,https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+math,2024-2025,English,58,Reported,Grade 9 mathematics,Students in English-language schools; meeting provincial standard (Levels 3 and 4),https://www.eqao.com/about-eqao/news-release/assessment-results-2025/,2026-11-28
+osslt,2024-2025,English,85,Reported,OSSLT,Students in English-language schools; first-time eligible students who wrote the test,https://www.eqao.com/about-eqao/news-release/assessment-results-2025/,2026-11-28
+math,2021-2022,French,56,Reported,Grade 9 mathematics,Students in French-language schools; meeting provincial standard (Levels 3 and 4),https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+osslt,2021-2022,French,89,Reported,TPCL,Students in French-language schools; first-time eligible students who wrote the test,https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+math,2022-2023,French,60,Reported,Grade 9 mathematics,Students in French-language schools; meeting provincial standard (Levels 3 and 4),https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+osslt,2022-2023,French,91,Reported,TPCL,Students in French-language schools; first-time eligible students who wrote the test,https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+math,2023-2024,French,61,Reported,Grade 9 mathematics,Students in French-language schools; meeting provincial standard (Levels 3 and 4),https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+osslt,2023-2024,French,92,Reported,TPCL,Students in French-language schools; first-time eligible students who wrote the test,https://www.eqao.com/about-eqao/news-release/assessment-results-2024/,2026-11-28
+math,2024-2025,French,66,Reported,Grade 9 mathematics,Students in French-language schools; meeting provincial standard (Levels 3 and 4),https://www.eqao.com/about-eqao/news-release/assessment-results-2025/,2026-11-28
+osslt,2024-2025,French,93,Reported,TPCL,Students in French-language schools; first-time eligible students who wrote the test,https://www.eqao.com/about-eqao/news-release/assessment-results-2025/,2026-11-28
