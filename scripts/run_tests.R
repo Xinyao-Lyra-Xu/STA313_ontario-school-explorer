@@ -152,6 +152,8 @@ mapstat <- function() js("(function(){var m=HTMLWidgets.find('#map').getMap(); v
     if (p==='base' && l.getLatLng) { n++; if (b.contains(l.getLatLng())) inside++; } });
   ring = document.querySelectorAll('.leaflet-ring-pane path').length;   // drawn ring circles
   $('.leaflet-tooltip.map-num').each(function(){ nums.push($(this).text()); });
+  // Selected-school marks drawn as identity icons carry their number in the class name.
+  $('.leaflet-marker-icon.sel-icon').each(function(){ var k=/sel-num-([0-9]+)/.exec(this.className); if (k) nums.push(k[1]); });
   return {zoom: m.getZoom(), n: n, inside: inside, ring: ring, nums: nums};})()")
 missing_loc <- function() { t <- js("$('.map-note').text()"); if (is.null(t) || !nzchar(t)) 0L else as.integer(sub(" .*", "", t)) }
 map_fits <- function(id, label) {

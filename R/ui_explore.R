@@ -1,5 +1,9 @@
 # R/ui_explore.R
-# View 1: Explore / Select / Compare (docs/figure1_explore.png).
+# View 1: Explore / Select / Compare.
+# Layout (fits 1366 x 768): header with the "city at a glance" sentence and stats, a light
+# collapsible How-to line, then a left rail (filters, colour-by, comparison tray) beside
+# the map (about 60%) and the list (about 40%). The details card is docked on the map.
+# Below 900px everything stacks and a Map/List toggle picks the panel.
 
 explore_view <- function(data) {
   years <- data$years
@@ -11,70 +15,118 @@ explore_view <- function(data) {
   div(
     class = "view view-explore",
 
-    # Header ------------------------------------------------------------------
+    # Header and "city at a glance" (B0) --------------------------------------
     div(id = "explore-top", class = "app-header",
-        div(h1(class = "app-title", "Ontario School Explorer"),
-            p(class = "app-subtitle", "Explore and compare secondary schools in Ontario")),
+        div(h1(class = "app-title", "Ontario School Explorer")),
         step_nav()),
+    div(class = "hero", uiOutput("hero")),
 
-    # How to use (A1): who it is for, three steps, link to About the data -----
-    how_to_strip(),
+    # How to use (A1), light and collapsible: the summary line already gives the steps.
+    tags$details(class = "howto-wrap",
+                 tags$summary(class = "howto-summary",
+                              span(class = "howto-summary-lead", "How to use"),
+                              span("Choose a municipality, click a school on the map or list, then add 2–3 schools with “+ Compare”. Not a ranking.")),
+                 how_to_strip()),
 
-    # 1a Filters --------------------------------------------------------------
-    section_title("1a", "Filters", level = "h2"),
-    div(class = "filter-row",
-        filter_box("Municipality",
-                   selectizeInput("f_muni", NULL, choices = munis,
-                                  selected = if (DEFAULT_MUNICIPALITY %in% munis) DEFAULT_MUNICIPALITY else munis[1],
-                                  options = list(placeholder = "Search municipality"))),
-        filter_box("School type",
-                   selectInput("f_type", NULL, choices = c("All", types), selected = "All",
-                               selectize = FALSE)),
-        filter_box("Language",
-                   selectInput("f_lang", NULL, choices = c("All", langs), selected = "All",
-                               selectize = FALSE)),
-        filter_box(tagList("Data year", info_tip("year", "the data year")),
-                   selectInput("f_year", NULL, choices = setNames(years, year_label(years)),
-                               selected = latest, selectize = FALSE)),
-        actionButton("reset_filters", "Reset filters", class = "btn-reset")),
-    div(class = "match-row",
-        div(class = "match-count", textOutput("match_count", inline = TRUE)),
-        div(class = "hint", "Selection stays visible across the map and school list")),
+    div(class = "explore-grid",
 
-    # 1b Map + 1c List --------------------------------------------------------
-    div(class = "main-grid",
-        div(class = "panel panel-map",
-            section_title("1b", "School locations", "Click a school to update its details",
-                          level = "h3"),
-            p(class = "legend-line",
-              span("Numbered: added to comparison"), span("Outer ring: viewing details")),
-            div(class = "map-wrap",
-                leaflet::leafletOutput("map", height = "430px"),
-                uiOutput("map_empty")),
-            uiOutput("map_note")),
-        div(id = "explore-list", class = "panel panel-list",
-            div(class = "list-header",
-                section_title("1c", "Matching schools", level = "h3"),
-                div(class = "sort-control",
-                    span(class = "sort-label", "Sort:"),
-                    selectInput("sort_by", NULL,
-                                choices = c("Selected first" = "selected",
-                                            "Enrolment (high → low)" = "enrolment"),
-                                selected = "selected", selectize = FALSE, width = "auto"))),
-            div(class = "list-columns",
-                span(class = "col-badge"),
-                span(class = "col-name", "School"),
-                span(class = "col-bar-head", "Total school enrolment (students)",
-                     info_tip("enrolment", "total school enrolment")),
-                span(class = "col-action")),
-            div(id = "school_list_scroll", class = "school-list", uiOutput("school_list")),
-            div(id = "list_footer", class = "list-footer", `aria-live` = "polite"))),
+        # Left rail: filters, colour-by, comparison tray (B1) ---------------------
+        tags$aside(
+          class = "explore-rail", `aria-label` = "Filters, map colours and comparison tray",
+          div(class = "panel rail-card",
+              section_title("1a", "Filters", level = "h2"),
+              div(class = "rail-filters",
+                  filter_box("Municipality",
+                             selectizeInput("f_muni", NULL, choices = munis,
+                                            selected = if (DEFAULT_MUNICIPALITY %in% munis) DEFAULT_MUNICIPALITY else munis[1],
+                                            options = list(placeholder = "Search municipality"))),
+                  div(class = "rail-pair",
+                      filter_box("School type",
+                                 selectInput("f_type", NULL, choices = c("All", types), selected = "All",
+                                             selectize = FALSE)),
+                      filter_box("Language",
+                                 selectInput("f_lang", NULL, choices = c("All", langs), selected = "All",
+                                             selectize = FALSE))),
+                  div(class = "rail-pair",
+                      filter_box(tagList("Data year", info_tip("year", "the data year")),
+                                 selectInput("f_year", NULL, choices = setNames(years, year_label(years)),
+                                             selected = latest, selectize = FALSE)),
+                      actionButton("reset_filters", "Reset filters", class = "btn-reset"))),
+              if (COLOUR_BY_ENABLED)
+                div(class = "rail-colour",
+                    filter_box("Colour markers by",
+                               selectInput("colour_by", NULL, choices = COLOUR_BY_CHOICES,
+                                           selected = "none", selectize = FALSE)))),
+          div(class = "panel rail-card tray", uiOutput("tray")),
+          div(class = "panel rail-card",
+              tags$details(class = "rail-context-options",
+                tags$summary("SHSM program sectors"),
+                selectizeInput("f_sector", "Match any sector", multiple = TRUE,
+                  choices = sort(unique(data$external$shsm$sector)), options = list(placeholder = "All sectors")),
+                p(class = "probe-note", textOutput("sector_note"))),
+              tags$details(class = "rail-context-options",
+                tags$summary("Board boundary context"),
+                checkboxInput("show_boundaries", "Show board boundaries", FALSE),
+                selectInput("boundary_system", "School system", choices = EXPLORE_SYSTEMS, selected = "English Public", selectize = FALSE),
+                p(class = "probe-note", textOutput("boundary_note"))))),
 
-    # 1d Details ---------------------------------------------------------------
-    div(class = "panel panel-details", uiOutput("details")),
+        # Map/List toggle (below 900px only) -----------------------------------------
+        div(class = "explore-main",
+            div(class = "view-toggle", role = "group", `aria-label` = "Show the map or the list",
+                tags$button(type = "button", class = "toggle-btn is-on", `data-show` = "map",
+                            `aria-pressed` = "true", "Map"),
+                tags$button(type = "button", class = "toggle-btn", `data-show` = "list",
+                            `aria-pressed` = "false", "List")),
 
-    # 1e Tray --------------------------------------------------------------------
-    div(class = "tray", uiOutput("tray")),
+            div(class = "main-grid",
+                # 1b Map, with the details card docked on it ----------------------------
+                div(class = "panel panel-map",
+                    div(class = "panel-head",
+                        h3(class = "section-title", span(class = "question-badge", "Q1"), "Which schools are realistic options?"),
+                        div(class = "home-controls",
+                            actionButton("home_centre", "Home at map centre", class = "btn-small",
+                                         title = "Set your home pin at the centre of the map (keyboard alternative to clicking the map)"),
+                            actionButton("home_clear", "Clear home", class = "btn-small", disabled = TRUE))),
+                    p(class = "legend-line",
+                      span(class = "lg-item", span(class = "lg-id", `aria-hidden` = "true"), "In comparison (numbered)"),
+                      span(class = "lg-item", span(class = "lg-ring", `aria-hidden` = "true"), "Viewing details"),
+                      span(class = "lg-item lg-hint", uiOutput("home_hint", inline = TRUE))),
+                    div(class = "map-wrap",
+                        leaflet::leafletOutput("map", height = "100%"),
+                        uiOutput("map_empty"),
+                        # Play years (change over time): shown once a colour measure can
+                        # cover more than one year; the badge says which year the map shows.
+                        div(class = "map-time", hidden = NA, role = "group", `aria-label` = "Map years",
+                            actionButton("map_play", "▶ Play years", class = "btn-small btn-play",
+                                         `aria-pressed` = "false"),
+                            uiOutput("map_badge", class = "map-badge", `aria-live` = "polite")),
+                        uiOutput("colour_legend", class = "legend-dock"),
+                        uiOutput("details", class = "panel-details details-dock",
+                                 role = "region", `aria-label` = "School details")),
+                    uiOutput("map_note")),
+
+                # 1c List ------------------------------------------------------------------
+                div(id = "explore-list", class = "panel panel-list",
+                    div(class = "panel-head",
+                        div(section_title("1c", "Matching schools", level = "h3"),
+                            div(class = "match-count", textOutput("match_count", inline = TRUE))),
+                        div(class = "sort-control",
+                            tags$label(class = "sort-label", `for` = "sort_by", "Sort:"),
+                            selectInput("sort_by", NULL,
+                                        choices = c("Selected first" = "selected",
+                                                    "Enrolment (high → low)" = "enrolment"),
+                                        selected = "selected", selectize = FALSE, width = "auto"))),
+                    div(class = "list-columns",
+                        span(class = "col-name", "School"),
+                        span(class = "col-bar-head", "Enrolment and trend since 2017–18",
+                             info_tip("enrolment", "total school enrolment"))),
+                    uiOutput("list_note"),
+                    div(id = "school_list_scroll", class = "school-list", uiOutput("school_list")),
+                    div(id = "list_footer", class = "list-footer", `aria-live` = "polite"))),
+            div(class = "panel probe-panel",
+              h3(class = "section-title", span(class = "question-badge", "Q1"), "Around your home"),
+              radioButtons("probe_radius", "Straight-line radius", choices = c("2 km" = 2, "5 km" = 5, "10 km" = 10), selected = 5, inline = TRUE),
+              uiOutput("probe_panel")))),
 
     div(class = "app-footer",
         span("Viewing details does not add a school to comparison. ",

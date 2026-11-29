@@ -13,6 +13,9 @@
 #   context      Every other school: light grey, always behind the selected schools.
 #   ramp         One sequential slate ramp for ordered data (e.g. colour markers by a
 #                measure). Missing values are drawn hollow, never as the lightest step.
+#   div_*        One diverging scale for change over time (orange = decline/down, grey =
+#                about the same, purple = growth/up; PuOr-like, colour-blind safe). Never
+#                red/green, teal or an identity colour.
 #   teal         UI accent only: links, step navigation, focus rings. Never on data marks
 #                (its chroma is too low and it is too close to id_1).
 #   btn          Button background: a darker teal so white text passes 4.5:1.
@@ -26,12 +29,15 @@ THEME <- list(
   id_2 = "#E69F00",
   id_3 = "#CC79A7",
   id_shape = c("circle", "square", "diamond"),
+  id_ink = c("#FFFFFF", "#1D2A30", "#1D2A30"),   # number on each identity mark (>= 4.5:1)
   id_outline = "#1D2A30",
   id_outline_width = 1.5,
 
   # Data context.
   context = "#C3CBD0",
   ramp = c("#E6EBEE", "#B3BABE", "#818A8F", "#4F5A5F", "#1D2A30"),   # light -> dark slate
+  div_neg = "#B35806", div_neg_light = "#F1A340", div_mid = "#D5DBDE",
+  div_pos_light = "#998EC3", div_pos = "#542788",                     # decline -> growth
   reference = "#66757D",
   viewing = "#1D2A30",
 
@@ -66,6 +72,7 @@ THEME <- list(
 # Identity helpers for school number n (1-3).
 id_colour <- function(n) unname(unlist(THEME[paste0("id_", n)]))
 id_shape  <- function(n) THEME$id_shape[n]
+id_ink    <- function(n) THEME$id_ink[n]
 # n colours from the sequential slate ramp (light -> dark).
 ramp_colours <- function(n) grDevices::colorRampPalette(THEME$ramp)(n)
 
@@ -74,9 +81,12 @@ theme_css_vars <- function() {
   px <- function(x) paste0(x, "px")
   c(
     "--id-1" = THEME$id_1, "--id-2" = THEME$id_2, "--id-3" = THEME$id_3,
+    setNames(THEME$id_ink, paste0("--id-ink-", seq_along(THEME$id_ink))),
     "--id-outline" = THEME$id_outline, "--id-outline-width" = px(THEME$id_outline_width),
     "--context" = THEME$context,
     setNames(THEME$ramp, paste0("--ramp-", seq_along(THEME$ramp))),
+    "--div-neg" = THEME$div_neg, "--div-neg-light" = THEME$div_neg_light, "--div-mid" = THEME$div_mid,
+    "--div-pos-light" = THEME$div_pos_light, "--div-pos" = THEME$div_pos,
     "--reference" = THEME$reference, "--viewing" = THEME$viewing,
     "--teal" = THEME$teal, "--teal-tint" = THEME$teal_tint,
     "--btn" = THEME$btn, "--btn-disabled" = THEME$btn_disabled,

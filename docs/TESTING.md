@@ -1,15 +1,25 @@
 # Testing
 
-**Date tested:** 2026-11-28 (branch `step0-foundation`, local run)
+**Date tested:** 2026-11-29 (branch `codex/mod-b-context`, local run; main's Module A data plus B PR 1/1b and PR 2)
 **Environment:** Windows 11, R 4.6.2, Microsoft Edge (headless, Chromium), 1600 × 1400 window (plus resizes to 800, 1024, 1280, 1366 and 1440 px wide)
 **Packages:** shiny 1.15.0, bslib 0.12.0, leaflet 2.2.3, plotly 4.12.1, dplyr 1.2.1, tidyr 1.3.2, readr 2.2.0
-**Result:** 81 of 81 automated checks passed; the app logged no warnings or errors.
+**Result:** 150 of 150 automated checks passed; the app logged no warnings or errors (E10). A focused SHSM, board-link and desktop-layout run passed 9 of 9, including the sticky rail and E10. An earlier expanded-details stacking check passed 5 of 5 (tokens, both desktop sizes, legend restoration and E10). Screenshots at 1366 × 768 and 1440 × 900 were inspected. An earlier browser launch timed out waiting for Page.loadEventFired; the completed rerun used Edge explicitly.
 
-Each browser check runs in a real browser with real clicks and mouse events, using the real dataset. Results are not computed in R directly. The data contract checks (DC) and the token check (S1) run in R without a browser.
+Browser checks drive a real Shiny session through clicks, mouse events and Shiny inputs, using the real dataset. Data contract, token and neighbourhood calculation checks also run directly in R.
 
 The `final-polish` branch adds 18 checks for the self-explanatory layer and the chart fixes (A1–A5, B1–B3, below). It also updates T10, E4 and E5 for the new step pill and the new 2c/2d labels. The previous version passed 47 of 47. A second round (2026-11-28) adds 7 checks for two data fixes taken from the ministry glossary (D2, D4, below): the enrolment wording and the trend start. It also rewrites T12 and T13, and the A3 and A4 checks, for those fixes.
 
 Step 0 (branch `step0-foundation`) splits the code and the tests by view. The 72 earlier checks are unchanged and now run from `scripts/tests/test_explore.R` (View 1) and `scripts/tests/test_compare.R` (View 2). Each file starts from a freshly loaded page, so the files can run alone or in any order. Step 0 adds 9 checks: S1 (design tokens) and DC1–DC8 (data contract), in the last table below.
+
+Module B PR 1 (branch `mod-b-explore`) redesigns View 1 and adds 19 checks (EX0–EX7, in the Module B table below). The earlier checks still pass. Two were adapted to the new layout: E11 at 800px now measures the list after switching to it with the Map/List toggle (below 900px the map and the list share one column), and the shared `mapstat()` helper also reads the numbers of the new identity markers.
+
+Module B PR 1b (branch `mod-b-colour-time`) adds colour over time on the Explore map (two change measures, Play years, a fixed scale per measure) and 7 checks (EX8, below).
+
+Module B PR 2 (`codex/mod-b-context`) adds checks EX9–EX14 for the full neighbourhood and Module A context. EX9 computes against real source data in R; EX10–EX14 also exercise the live local Shiny page. The boundary-pin regression is Toronto (43.78, -79.42), radius 5 km, record year 2024-2025: 18 eligible schools, including four outside Toronto. A city-only candidate set incorrectly returns 14. Tests cover fixed city denominators, empty/missing medians, broken history segments, pre-2021 math, a filtered-out same-city school joining the tray, multi-sector OR filtering, year gating, source-dated details, boundary-system switching, and all four population legends.
+
+Cross-municipality Compare is deliberately unavailable pending shared/C integration; tests require its explanatory disabled state. The SHSM file, contacts and board history are not replaced with fabricated defaults. Screenshots `EX14_context_1440x900.png`, `EX14_context_1366x768.png` and `EX10_probe_1366x768.png` cover the new context controls and neighbourhood panel. On this Windows setup, run with `LC_ALL=English_United States.utf8` to avoid the host's unsupported `C.UTF-8` locale; the normal R library also needs to be accessible.
+
+PR 2 adds 28 checks: 22 core context checks plus six checks for dated SHSM list/hover counts, the board source link, historical-year isolation and both desktop sizes. The integrated baseline already includes Module A's 15 additional data checks. The full run is recorded in `.Rproj.user/pr-verified/test_results.csv`; the focused run is in `.Rproj.user/pr-layout/test_results.csv` inside the review worktree (ignored local artifacts). Expanded details sit above map controls and temporarily hide the colour legend; closing details restores it. The earlier expanded-details checks and screenshots remain in `.Rproj.user/b2-expanded/`. The desktop rail stays visible while scrolling. Shared comparison state and all Module C files remain unchanged by PR 2; the existing B PR 1/1b token and runner changes are included in this combined B delivery. No deployment was performed or verified in this run.
 
 ## Deployed app (shinyapps.io)
 
@@ -81,7 +91,7 @@ The app itself never loads `chromote`, and `.rscignore` keeps `scripts/` out of 
 | E7 | The comparison view shows 2a and all five charts. | ✅ Pass |
 | E9 | 2f labels at the same position are at least 12px apart, and each is joined to its own line by a short leader. | ✅ Pass |
 | E10 | The app printed no warnings or errors during the whole test run. | ✅ Pass |
-| E11 | Responsive layout at 800, 1024 and 1280px: map and list stack below 1100px, school names wrap to at most 2 lines, no horizontal scrolling (the How to use strip included). | ✅ Pass |
+| E11 | Responsive layout at 800, 1024 and 1280px: map and list side by side from 1200px and stacked below; below 900px they share one column behind a Map/List toggle (the list is measured after switching to it); school names wrap to at most 2 lines; no horizontal scrolling. | ✅ Pass |
 
 ## Self-explanatory layer and chart fixes (`final-polish`)
 
@@ -124,9 +134,39 @@ Added 2026-11-28. Toronto 2024–25 has 17 schools with enrolment code `SP` and 
 | DC7 | No adult, online or continuing-education school is included (D6). | ✅ Pass |
 | DC8 | `load_external_data()` returns the six documented slots, all empty (§14.3). This check changes when a source is added. | ✅ Pass |
 
+## Module B: Explore redesign (`mod-b-explore`)
+
+| ID | Check | Result |
+|---|---|---|
+| EX0 | City at a glance for Toronto 2024–25: the sentence and the stats equal values computed from the data (school count, "under 50" to the largest enrolment, Grade 9 math range, "k of N report a Grade 9 math result"). No school is named. | ✅ Pass |
+| EX0 | City at a glance for Ottawa 2019–20: uses the OSSLT (math was split into Academic and Applied), names the 2018–19 assessment, and says why. | ✅ Pass |
+| EX1 | At 1366 × 768 the map, the list and the Compare button are all on the first screen, with no horizontal scroll: with an empty tray and with three schools in it. | ✅ Pass (2 checks) |
+| EX1 | Linked hover: hovering a list row enlarges its map marker; hovering a map marker highlights its list row. | ✅ Pass |
+| EX1 | At 800px: one column with a Map/List toggle; Map shows only the map, List shows only the list. | ✅ Pass |
+| EX2 | A real click on the map sets a home pin with 2, 5 and 10 km rings, turns on and selects "Distance (near → far)", sorts rows near to far with km in each row, and adds the straight-line note to the list and the details card. | ✅ Pass |
+| EX2 | Clear home removes the pin, the rings and the distance sort; "Home at map centre" (the keyboard alternative) sets the pin. | ✅ Pass |
+| EX3 | Hover card for a school with results: name, type · language · grades, enrolment, Grade 9 math and OSSLT with their year, and an enrolment sparkline. | ✅ Pass |
+| EX3 | Hover card for a school with enrolment code SP: "Enrolment not published (fewer than 50 students)", results "N/A — Not reported in source data", never 0. | ✅ Pass |
+| EX4 | Schools 1, 2 and 3 are a blue circle, an orange square and a purple diamond, each with its number and a 1.5px dark outline, on the map marks, the list badges and the tray chips (computed styles and the SVG of each marker). | ✅ Pass |
+| EX4 | Other schools are context grey on the map; the list enrolment bars use the neutral reference colour, never teal or an identity colour. | ✅ Pass |
+| EX5 | Colour by Grade 9 math: the legend's "N/A: k schools" equals the count computed from the data and the number of hollow dashed markers; several ramp colours; the "Not a rating" caption. | ✅ Pass |
+| EX5 | Colour by % low-income households for 2023–24 (stored as proportions in the source) is shown on the 0–100% scale. | ✅ Pass |
+| EX5 | Colour by Grade 9 math before 2021–22 draws nothing (Academic and Applied are separate) and the legend says why. | ✅ Pass |
+| EX6 | List sparklines draw one line per run of published years, so gaps (SP, NA or no record) are never bridged; a school with no published enrolment gets no line. | ✅ Pass |
+| EX7 | At 1366 × 768 the docked details card is at most 40% of the map's height. With a school's marker placed exactly under the card, inspecting that school pans the map so the marker no longer intersects the card. | ✅ Pass |
+| EX7 | At 1366 × 768 the colour-by legend never overlaps the compact card (checked with the two tallest legends, low-income and enrolment). | ✅ Pass |
+| EX7 | "More details" is closed by default and opens to show the board and the address. | ✅ Pass |
+| EX8 | Enrolment change, Toronto 2024–25: the diverging legend reads −40% · ±5% grey · +40% with base year 2017–18; "N/A: k schools" equals the schools with no published 2017–18 or 2024–25 figure and the number of hollow dashed markers; the "Not a rating" caption. | ✅ Pass |
+| EX8 | The hover card adds the change for the shown year with both figures; for Agincourt Collegiate Institute (890723) it reads "+18% since 2017–18 (1,240 → 1,460)". | ✅ Pass |
+| EX8 | Fixed scale: during Play, schools with the same enrolment in two consecutive years get the same fill in both frames, and the legend's ends do not change. | ✅ Pass |
+| EX8 | Play steps the badge year from 2017–18; Pause keeps the frame and the badge; the data-year filter, the list, the city sentence, the tray and the map bounds are unchanged; "Back to" returns to the data year. | ✅ Pass |
+| EX8 | Grade 9 math change for 2021–22 is disabled with its reason (destreamed math starts in 2021–22; the ministry advises against comparing with earlier years), and Play is hidden. | ✅ Pass |
+| EX8 | With an enrolment measure, the 2020–21 map shows the neutral note "2020–21 figures are unusually low in the source; the reason isn't stated." | ✅ Pass |
+| EX8 | At 1366 × 768 the enrolment-change legend and the compact details card do not overlap. | ✅ Pass |
+
 ## Screenshots
 
-`scripts/run_tests.R` saves the screenshots to the output folder you pass it. These include `view1_explore_1440.png` and `view2_compare_1440.png` (full page at 1440px), the first screen of each view at 1440 × 900 and 1366 × 768 (`view1_explore_1440x900.png`, `view1_explore_1366x768.png`, `view2_compare_1440x900.png`, `view2_compare_1366x768.png`), `A4_about_modal.png` and `B1_long_names.png`. For the data fixes it also saves `D4_sp_details_1d.png` (1d for a school under 50 students), `D4_compare_sp_na_1440.png` (the comparison view with the 2b note and both trends) and `D4_about_enrolment.png` (the Enrolment section of About the data). They are kept outside the repository.
+`scripts/run_tests.R` saves the screenshots to the output folder you pass it. These include `view1_explore_1440.png` and `view2_compare_1440.png` (full page at 1440px), the first screen of each view at 1440 × 900 and 1366 × 768 (`view1_explore_1440x900.png`, `view1_explore_1366x768.png`, `view2_compare_1440x900.png`, `view2_compare_1366x768.png`), `A4_about_modal.png` and `B1_long_names.png`. For the data fixes it also saves `D4_sp_details_1d.png` (1d for a school under 50 students), `D4_compare_sp_na_1440.png` (the comparison view with the 2b note and both trends) and `D4_about_enrolment.png` (the Enrolment section of About the data). They are kept outside the repository. The Explore tests also save `view1_explore_1366_full.png`, `EX2_home_rings.png`, `EX3_hover_card.png`, `EX5_colour_by.png`, `EX7_compact_card.png`, `EX1_toggle_800_list.png`, and for colour over time `EX8_enrol_change.png`, `EX8_play_badge.png`, `EX8_math_change.png`, `EX8_note_2020.png` and `EX8_1366_legend_card.png`.
 
 ## Checked by eye, not automated
 
