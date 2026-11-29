@@ -1,0 +1,1002 @@
+board_number,board_name,year,grade_9,grade_10,grade_11,grade_12,total,grade_sum,grade_9_12,total_difference,total_note,status,grade_9_raw,grade_9_status,grade_10_raw,grade_10_status,grade_11_raw,grade_11_status,grade_12_raw,grade_12_status,total_raw,total_status
+B28010,Algoma DSB,2011-2012,868,882,953,1525,4228,4228,4228,0,,Reported,868,Reported,882,Reported,953,Reported,1525,Reported,4228,Reported
+B67202,Algonquin and Lakeshore CDSB,2011-2012,861,951,1224,1423,4459,4459,4459,0,,Reported,861,Reported,951,Reported,1224,Reported,1423,Reported,4459,Reported
+B66010,Avon Maitland DSB,2011-2012,1299,1435,1543,2237,6514,6514,6514,0,,Reported,1299,Reported,1435,Reported,1543,Reported,2237,Reported,6514,Reported
+B66001,Bluewater DSB,2011-2012,1281,1329,1386,2358,6354,6354,6354,0,,Reported,1281,Reported,1329,Reported,1386,Reported,2358,Reported,6354,Reported
+B67164,Brant Haldimand Norfolk CDSB,2011-2012,864,891,946,1278,3979,3979,3979,0,,Reported,864,Reported,891,Reported,946,Reported,1278,Reported,3979,Reported
+B67008,Bruce-Grey CDSB,2011-2012,274,312,280,497,1363,1363,1363,0,,Reported,274,Reported,312,Reported,280,Reported,497,Reported,1363,Reported
+B67172,CDSB of Eastern Ontario,2011-2012,1095,1124,1156,1461,4836,4836,4836,0,,Reported,1095,Reported,1124,Reported,1156,Reported,1461,Reported,4836,Reported
+B66311,CÉP de l'Est de l'Ontario,2011-2012,828,867,947,1343,3985,3985,3985,0,,Reported,828,Reported,867,Reported,947,Reported,1343,Reported,3985,Reported
+B66303,CS Viamonde,2011-2012,396,388,391,416,1591,1591,1591,0,,Reported,396,Reported,388,Reported,391,Reported,416,Reported,1591,Reported
+B67300,CSD des écoles catholiques du Sud-Ouest,2011-2012,421,360,386,420,1587,1587,1587,0,,Reported,421,Reported,360,Reported,386,Reported,420,Reported,1587,Reported
+B28118,CSD du Grand Nord de l'Ontario,2011-2012,116,165,201,267,749,749,749,0,,Reported,116,Reported,165,Reported,201,Reported,267,Reported,749,Reported
+B28100,CSD du Nord-Est de l'Ontario,2011-2012,108,90,104,151,453,453,453,0,,Reported,108,Reported,90,Reported,104,Reported,151,Reported,453,Reported
+B67318,CSDC Centre-Sud,2011-2012,722,747,669,711,2849,2849,2849,0,,Reported,722,Reported,747,Reported,669,Reported,711,Reported,2849,Reported
+B67326,CSDC de l'Est ontarien,2011-2012,795,838,871,1064,3568,3568,3568,0,,Reported,795,Reported,838,Reported,871,Reported,1064,Reported,3568,Reported
+B29130,CSDC des Aurores boréales,2011-2012,23,14,29,17,83,83,83,0,,Reported,23,Reported,14,Reported,29,Reported,17,Reported,83,Reported
+B29106,CSDC des Grandes Rivières,2011-2012,529,500,563,605,2197,2197,2197,0,,Reported,529,Reported,500,Reported,563,Reported,605,Reported,2197,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2011-2012,1209,1199,1153,1131,4692,4692,4692,0,,Reported,1209,Reported,1199,Reported,1153,Reported,1131,Reported,4692,Reported
+B29122,CSDC du Nouvel-Ontario,2011-2012,488,527,461,544,2020,2020,2020,0,,Reported,488,Reported,527,Reported,461,Reported,544,Reported,2020,Reported
+B29114,CSDC Franco-Nord,2011-2012,201,216,231,345,993,993,993,0,,Reported,201,Reported,216,Reported,231,Reported,345,Reported,993,Reported
+B66150,DSB Niagara,2011-2012,2717,3024,3334,5091,14166,14166,14166,0,,Reported,2717,Reported,3024,Reported,3334,Reported,5091,Reported,14166,Reported
+B28002,DSB Ontario North East,2011-2012,741,763,782,1343,3629,3629,3629,0,,Reported,741,Reported,763,Reported,782,Reported,1343,Reported,3629,Reported
+B67083,Dufferin-Peel CDSB,2011-2012,7720,8064,8545,10094,34423,34423,34423,0,,Reported,7720,Reported,8064,Reported,8545,Reported,10094,Reported,34423,Reported
+B67105,Durham CDSB,2011-2012,1832,1996,2034,2587,8449,8449,8449,0,,Reported,1832,Reported,1996,Reported,2034,Reported,2587,Reported,8449,Reported
+B66060,Durham DSB,2011-2012,5167,5270,5812,7258,23507,23507,23507,0,,Reported,5167,Reported,5270,Reported,5812,Reported,7258,Reported,23507,Reported
+B66168,Grand Erie DSB,2011-2012,2071,2279,2301,3502,10153,10153,10153,0,,Reported,2071,Reported,2279,Reported,2301,Reported,3502,Reported,10153,Reported
+B66028,Greater Essex County DSB,2011-2012,2858,2827,2942,4028,12655,12655,12655,0,,Reported,2858,Reported,2827,Reported,2942,Reported,4028,Reported,12655,Reported
+B67113,Halton CDSB,2011-2012,2355,2308,2389,3129,10181,10181,10181,0,,Reported,2355,Reported,2308,Reported,2389,Reported,3129,Reported,10181,Reported
+B66133,Halton DSB,2011-2012,4050,4181,4136,6396,18763,18763,18763,0,,Reported,4050,Reported,4181,Reported,4136,Reported,6396,Reported,18763,Reported
+B67121,Hamilton-Wentworth CDSB,2011-2012,2335,2335,2408,4135,11213,11213,11213,0,,Reported,2335,Reported,2335,Reported,2408,Reported,4135,Reported,11213,Reported
+B66141,Hamilton-Wentworth DSB,2011-2012,3642,3790,3875,6101,17408,17408,17408,0,,Reported,3642,Reported,3790,Reported,3875,Reported,6101,Reported,17408,Reported
+B66222,Hastings & Prince Edward DSB,2011-2012,1232,1282,1490,1999,6003,6003,6003,0,,Reported,1232,Reported,1282,Reported,1490,Reported,1999,Reported,6003,Reported
+B67016,Huron Perth CDSB,2011-2012,297,305,374,472,1448,1448,1448,0,,Reported,297,Reported,305,Reported,374,Reported,472,Reported,1448,Reported
+B29025,Huron-Superior CDSB,2011-2012,400,313,348,467,1528,1528,1528,0,,Reported,400,Reported,313,Reported,348,Reported,467,Reported,1528,Reported
+B15148,James Bay Lowlands SSB,2011-2012,41,68,47,29,185,185,185,0,,Reported,41,Reported,68,Reported,47,Reported,29,Reported,185,Reported
+B66079,Kawartha Pine Ridge DSB,2011-2012,2449,2731,2973,4637,12790,12790,12790,0,,Reported,2449,Reported,2731,Reported,2973,Reported,4637,Reported,12790,Reported
+B28045,Keewatin-Patricia DSB,2011-2012,463,554,573,802,2392,2392,2392,0,,Reported,463,Reported,554,Reported,573,Reported,802,Reported,2392,Reported
+B29050,Kenora CDSB,2011-2012,112,96,87,103,398,398,398,0,,Reported,112,Reported,96,Reported,87,Reported,103,Reported,398,Reported
+B28061,Lakehead DSB,2011-2012,734,915,922,1258,3829,3829,3829,0,,Reported,734,Reported,915,Reported,922,Reported,1258,Reported,3829,Reported
+B66036,Lambton Kent DSB,2011-2012,1890,1937,2046,2960,8833,8833,8833,0,,Reported,1890,Reported,1937,Reported,2046,Reported,2960,Reported,8833,Reported
+B66206,Limestone DSB,2011-2012,1439,1651,1767,3302,8159,8159,8159,0,,Reported,1439,Reported,1651,Reported,1767,Reported,3302,Reported,8159,Reported
+B67032,London District Catholic School Board,2011-2012,1701,1835,1961,2715,8212,8212,8212,0,,Reported,1701,Reported,1835,Reported,1961,Reported,2715,Reported,8212,Reported
+B28037,Near North DSB,2011-2012,894,902,966,1347,4109,4109,4109,0,,Reported,894,Reported,902,Reported,966,Reported,1347,Reported,4109,Reported
+B67156,Niagara CDSB,2011-2012,1790,1861,2067,2479,8197,8197,8197,0,,Reported,1790,Reported,1861,Reported,2067,Reported,2479,Reported,8197,Reported
+B29017,Nipissing-Parry Sound CDSB,2011-2012,178,199,252,302,931,931,931,0,,Reported,178,Reported,199,Reported,252,Reported,302,Reported,931,Reported
+B29009,Northeastern CDSB,2011-2012,87,118,100,151,456,456,456,0,,Reported,87,Reported,118,Reported,100,Reported,151,Reported,456,Reported
+B67180,Ottawa CDSB,2011-2012,3235,3365,3856,4383,14839,14839,14839,0,,Reported,3235,Reported,3365,Reported,3856,Reported,4383,Reported,14839,Reported
+B66184,Ottawa-Carleton DSB,2011-2012,5365,5437,5763,8486,25051,25051,25051,0,,Reported,5365,Reported,5437,Reported,5763,Reported,8486,Reported,25051,Reported
+B66125,Peel DSB,2011-2012,12516,11396,11689,9997,45598,45598,45598,0,,Reported,12516,Reported,11396,Reported,11689,Reported,9997,Reported,45598,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2011-2012,1166,1245,1205,1516,5132,5132,5132,0,,Reported,1166,Reported,1245,Reported,1205,Reported,1516,Reported,5132,Reported
+B28029,Rainbow DSB,2011-2012,1181,1181,1284,1963,5609,5609,5609,0,,Reported,1181,Reported,1181,Reported,1284,Reported,1963,Reported,5609,Reported
+B28053,Rainy River DSB,2011-2012,268,264,275,420,1227,1227,1227,0,,Reported,268,Reported,264,Reported,275,Reported,420,Reported,1227,Reported
+B67199,Renfrew County CDSB,2011-2012,218,258,270,355,1101,1101,1101,0,,Reported,218,Reported,258,Reported,270,Reported,355,Reported,1101,Reported
+B66214,Renfrew County DSB,2011-2012,810,870,991,1389,4060,4060,4060,0,,Reported,810,Reported,870,Reported,991,Reported,1389,Reported,4060,Reported
+B66109,Simcoe County DSB,2011-2012,3814,3932,4167,6181,18094,18094,18094,0,,Reported,3814,Reported,3932,Reported,4167,Reported,6181,Reported,18094,Reported
+B67091,Simcoe Muskoka CDSB,2011-2012,1797,1960,1915,2350,8022,8022,8022,0,,Reported,1797,Reported,1960,Reported,1915,Reported,2350,Reported,8022,Reported
+B67040,St Clair CDSB,2011-2012,649,666,705,942,2962,2962,2962,0,,Reported,649,Reported,666,Reported,705,Reported,942,Reported,2962,Reported
+B29033,Sudbury CDSB,2011-2012,552,523,501,661,2237,2237,2237,0,,Reported,552,Reported,523,Reported,501,Reported,661,Reported,2237,Reported
+B28070,Superior-Greenstone DSB,2011-2012,215,181,205,300,901,901,901,0,,Reported,215,Reported,181,Reported,205,Reported,300,Reported,901,Reported
+B66044,Thames Valley DSB,2011-2012,5496,5528,5923,8978,25925,25925,25925,0,,Reported,5496,Reported,5528,Reported,5923,Reported,8978,Reported,25925,Reported
+B29068,Thunder Bay CDSB,2011-2012,593,616,622,717,2548,2548,2548,0,,Reported,593,Reported,616,Reported,622,Reported,717,Reported,2548,Reported
+B67059,Toronto CDSB,2011-2012,7171,7083,7520,9360,31134,31134,31134,0,,Reported,7171,Reported,7083,Reported,7520,Reported,9360,Reported,31134,Reported
+B66052,Toronto DSB,2011-2012,17859,19280,20424,28422,85985,85985,85985,0,,Reported,17859,Reported,19280,Reported,20424,Reported,28422,Reported,85985,Reported
+B66087,Trillium Lakelands DSB,2011-2012,1491,1449,1798,2310,7048,7048,7048,0,,Reported,1491,Reported,1449,Reported,1798,Reported,2310,Reported,7048,Reported
+B66192,Upper Canada DSB,2011-2012,2237,2343,2613,4853,12046,12046,12046,0,,Reported,2237,Reported,2343,Reported,2613,Reported,4853,Reported,12046,Reported
+B66117,Upper Grand DSB,2011-2012,2809,2638,2752,4051,12250,12250,12250,0,,Reported,2809,Reported,2638,Reported,2752,Reported,4051,Reported,12250,Reported
+B67148,Waterloo CDSB,2011-2012,1485,1665,1659,2409,7218,7218,7218,0,,Reported,1485,Reported,1665,Reported,1659,Reported,2409,Reported,7218,Reported
+B66176,Waterloo Region DSB,2011-2012,4564,4800,4932,7185,21481,21481,21481,0,,Reported,4564,Reported,4800,Reported,4932,Reported,7185,Reported,21481,Reported
+B67130,Wellington CDSB,2011-2012,565,643,636,825,2669,2669,2669,0,,Reported,565,Reported,643,Reported,636,Reported,825,Reported,2669,Reported
+B67024,Windsor-Essex CDSB,2011-2012,1889,2031,2284,2599,8803,8803,8803,0,,Reported,1889,Reported,2031,Reported,2284,Reported,2599,Reported,8803,Reported
+B67075,York CDSB,2011-2012,4498,4474,4545,5013,18530,18530,18530,0,,Reported,4498,Reported,4474,Reported,4545,Reported,5013,Reported,18530,Reported
+B66095,York Region DSB,2011-2012,8730,9236,9726,12822,40514,40514,40514,0,,Reported,8730,Reported,9236,Reported,9726,Reported,12822,Reported,40514,Reported
+B28010,Algoma DSB,2012-2013,804,851,893,1464,4012,4012,4012,0,,Reported,804,Reported,851,Reported,893,Reported,1464,Reported,4012,Reported
+B67202,Algonquin and Lakeshore CDSB,2012-2013,912,848,1133,1464,4357,4357,4357,0,,Reported,912,Reported,848,Reported,1133,Reported,1464,Reported,4357,Reported
+B66010,Avon Maitland DSB,2012-2013,1366,1326,1460,2227,6379,6379,6379,0,,Reported,1366,Reported,1326,Reported,1460,Reported,2227,Reported,6379,Reported
+B66001,Bluewater DSB,2012-2013,1278,1284,1319,2169,6050,6050,6050,0,,Reported,1278,Reported,1284,Reported,1319,Reported,2169,Reported,6050,Reported
+B67164,Brant Haldimand Norfolk CDSB,2012-2013,795,840,861,1232,3728,3728,3728,0,,Reported,795,Reported,840,Reported,861,Reported,1232,Reported,3728,Reported
+B67008,Bruce-Grey CDSB,2012-2013,298,269,307,434,1308,1308,1308,0,,Reported,298,Reported,269,Reported,307,Reported,434,Reported,1308,Reported
+B67172,CDSB of Eastern Ontario,2012-2013,1098,1052,1081,1406,4637,4637,4637,0,,Reported,1098,Reported,1052,Reported,1081,Reported,1406,Reported,4637,Reported
+B66311,CÉP de l'Est de l'Ontario,2012-2013,860,967,924,1196,3947,3947,3947,0,,Reported,860,Reported,967,Reported,924,Reported,1196,Reported,3947,Reported
+B67300,Conseil scolaire catholique Providence,2012-2013,364,404,360,452,1580,1580,1580,0,,Reported,364,Reported,404,Reported,360,Reported,452,Reported,1580,Reported
+B66303,CS Viamonde,2012-2013,418,383,385,438,1624,1624,1624,0,,Reported,418,Reported,383,Reported,385,Reported,438,Reported,1624,Reported
+B28118,CSD du Grand Nord de l'Ontario,2012-2013,136,136,165,268,705,705,705,0,,Reported,136,Reported,136,Reported,165,Reported,268,Reported,705,Reported
+B28100,CSD du Nord-Est de l'Ontario,2012-2013,94,99,90,167,450,450,450,0,,Reported,94,Reported,99,Reported,90,Reported,167,Reported,450,Reported
+B67318,CSDC Centre-Sud,2012-2013,741,680,712,728,2861,2861,2861,0,,Reported,741,Reported,680,Reported,712,Reported,728,Reported,2861,Reported
+B67326,CSDC de l'Est ontarien,2012-2013,759,786,827,1082,3454,3454,3454,0,,Reported,759,Reported,786,Reported,827,Reported,1082,Reported,3454,Reported
+B29130,CSDC des Aurores boréales,2012-2013,33,22,16,28,99,99,99,0,,Reported,33,Reported,22,Reported,16,Reported,28,Reported,99,Reported
+B29106,CSDC des Grandes Rivières,2012-2013,498,515,496,608,2117,2117,2117,0,,Reported,498,Reported,515,Reported,496,Reported,608,Reported,2117,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2012-2013,1256,1181,1171,1157,4765,4765,4765,0,,Reported,1256,Reported,1181,Reported,1171,Reported,1157,Reported,4765,Reported
+B29122,CSDC du Nouvel-Ontario,2012-2013,459,474,506,497,1936,1936,1936,0,,Reported,459,Reported,474,Reported,506,Reported,497,Reported,1936,Reported
+B29114,CSDC Franco-Nord,2012-2013,223,204,214,302,943,943,943,0,,Reported,223,Reported,204,Reported,214,Reported,302,Reported,943,Reported
+B66150,DSB Niagara,2012-2013,2842,2762,3093,4923,13620,13620,13620,0,,Reported,2842,Reported,2762,Reported,3093,Reported,4923,Reported,13620,Reported
+B28002,DSB Ontario North East,2012-2013,694,775,786,1233,3488,3488,3488,0,,Reported,694,Reported,775,Reported,786,Reported,1233,Reported,3488,Reported
+B67083,Dufferin-Peel CDSB,2012-2013,7633,7826,8219,10493,34171,34171,34171,0,,Reported,7633,Reported,7826,Reported,8219,Reported,10493,Reported,34171,Reported
+B67105,Durham CDSB,2012-2013,1681,1876,2001,2607,8165,8165,8165,0,,Reported,1681,Reported,1876,Reported,2001,Reported,2607,Reported,8165,Reported
+B66060,Durham DSB,2012-2013,5120,5216,5288,7568,23192,23192,23192,0,,Reported,5120,Reported,5216,Reported,5288,Reported,7568,Reported,23192,Reported
+B66168,Grand Erie DSB,2012-2013,2049,2159,2268,3514,9990,9990,9990,0,,Reported,2049,Reported,2159,Reported,2268,Reported,3514,Reported,9990,Reported
+B66028,Greater Essex County DSB,2012-2013,2915,2753,2908,3975,12551,12551,12551,0,,Reported,2915,Reported,2753,Reported,2908,Reported,3975,Reported,12551,Reported
+B67113,Halton CDSB,2012-2013,2410,2353,2353,3170,10286,10286,10286,0,,Reported,2410,Reported,2353,Reported,2353,Reported,3170,Reported,10286,Reported
+B66133,Halton DSB,2012-2013,4064,4147,4239,6425,18875,18875,18875,0,,Reported,4064,Reported,4147,Reported,4239,Reported,6425,Reported,18875,Reported
+B67121,Hamilton-Wentworth CDSB,2012-2013,2298,2349,2301,4234,11182,11182,11182,0,,Reported,2298,Reported,2349,Reported,2301,Reported,4234,Reported,11182,Reported
+B66141,Hamilton-Wentworth DSB,2012-2013,3617,3651,3800,5904,16972,16972,16972,0,,Reported,3617,Reported,3651,Reported,3800,Reported,5904,Reported,16972,Reported
+B66222,Hastings & Prince Edward DSB,2012-2013,1189,1276,1318,1962,5745,5745,5745,0,,Reported,1189,Reported,1276,Reported,1318,Reported,1962,Reported,5745,Reported
+B67016,Huron Perth CDSB,2012-2013,328,300,306,485,1419,1419,1419,0,,Reported,328,Reported,300,Reported,306,Reported,485,Reported,1419,Reported
+B29025,Huron-Superior CDSB,2012-2013,360,348,298,481,1487,1487,1487,0,,Reported,360,Reported,348,Reported,298,Reported,481,Reported,1487,Reported
+B15148,James Bay Lowlands SSB,2012-2013,48,69,53,34,204,204,204,0,,Reported,48,Reported,69,Reported,53,Reported,34,Reported,204,Reported
+B66079,Kawartha Pine Ridge DSB,2012-2013,2506,2484,2753,4539,12282,12282,12282,0,,Reported,2506,Reported,2484,Reported,2753,Reported,4539,Reported,12282,Reported
+B28045,Keewatin-Patricia DSB,2012-2013,462,482,558,826,2328,2328,2328,0,,Reported,462,Reported,482,Reported,558,Reported,826,Reported,2328,Reported
+B29050,Kenora CDSB,2012-2013,113,103,88,117,421,421,421,0,,Reported,113,Reported,103,Reported,88,Reported,117,Reported,421,Reported
+B28061,Lakehead DSB,2012-2013,795,736,897,1193,3621,3621,3621,0,,Reported,795,Reported,736,Reported,897,Reported,1193,Reported,3621,Reported
+B66036,Lambton Kent DSB,2012-2013,1869,1937,1937,2853,8596,8596,8596,0,,Reported,1869,Reported,1937,Reported,1937,Reported,2853,Reported,8596,Reported
+B66206,Limestone DSB,2012-2013,1491,1469,1671,3247,7878,7878,7878,0,,Reported,1491,Reported,1469,Reported,1671,Reported,3247,Reported,7878,Reported
+B67032,London District Catholic School Board,2012-2013,1548,1692,1800,2583,7623,7623,7623,0,,Reported,1548,Reported,1692,Reported,1800,Reported,2583,Reported,7623,Reported
+B28037,Near North DSB,2012-2013,843,872,884,1322,3921,3921,3921,0,,Reported,843,Reported,872,Reported,884,Reported,1322,Reported,3921,Reported
+B67156,Niagara CDSB,2012-2013,1843,1762,1832,2538,7975,7975,7975,0,,Reported,1843,Reported,1762,Reported,1832,Reported,2538,Reported,7975,Reported
+B29017,Nipissing-Parry Sound CDSB,2012-2013,229,171,191,312,903,903,903,0,,Reported,229,Reported,171,Reported,191,Reported,312,Reported,903,Reported
+B29009,Northeastern CDSB,2012-2013,105,88,108,160,461,461,461,0,,Reported,105,Reported,88,Reported,108,Reported,160,Reported,461,Reported
+B67180,Ottawa CDSB,2012-2013,3140,3472,3576,4511,14699,14699,14699,0,,Reported,3140,Reported,3472,Reported,3576,Reported,4511,Reported,14699,Reported
+B66184,Ottawa-Carleton DSB,2012-2013,5348,5422,5615,8359,24744,24744,24744,0,,Reported,5348,Reported,5422,Reported,5615,Reported,8359,Reported,24744,Reported
+B66125,Peel DSB,2012-2013,11803,11523,11871,9967,45164,45164,45164,0,,Reported,11803,Reported,11523,Reported,11871,Reported,9967,Reported,45164,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2012-2013,1150,1147,1193,1457,4947,4947,4947,0,,Reported,1150,Reported,1147,Reported,1193,Reported,1457,Reported,4947,Reported
+B28029,Rainbow DSB,2012-2013,1070,1217,1206,1956,5449,5449,5449,0,,Reported,1070,Reported,1217,Reported,1206,Reported,1956,Reported,5449,Reported
+B28053,Rainy River DSB,2012-2013,267,265,256,422,1210,1210,1210,0,,Reported,267,Reported,265,Reported,256,Reported,422,Reported,1210,Reported
+B67199,Renfrew County CDSB,2012-2013,260,231,255,365,1111,1111,1111,0,,Reported,260,Reported,231,Reported,255,Reported,365,Reported,1111,Reported
+B66214,Renfrew County DSB,2012-2013,798,814,943,1312,3867,3867,3867,0,,Reported,798,Reported,814,Reported,943,Reported,1312,Reported,3867,Reported
+B66109,Simcoe County DSB,2012-2013,3775,3852,3997,5772,17396,17396,17396,0,,Reported,3775,Reported,3852,Reported,3997,Reported,5772,Reported,17396,Reported
+B67091,Simcoe Muskoka CDSB,2012-2013,1694,1756,1906,2371,7727,7727,7727,0,,Reported,1694,Reported,1756,Reported,1906,Reported,2371,Reported,7727,Reported
+B67040,St Clair CDSB,2012-2013,610,631,648,927,2816,2816,2816,0,,Reported,610,Reported,631,Reported,648,Reported,927,Reported,2816,Reported
+B29033,Sudbury CDSB,2012-2013,542,538,494,596,2170,2170,2170,0,,Reported,542,Reported,538,Reported,494,Reported,596,Reported,2170,Reported
+B28070,Superior-Greenstone DSB,2012-2013,209,215,174,284,882,882,882,0,,Reported,209,Reported,215,Reported,174,Reported,284,Reported,882,Reported
+B66044,Thames Valley DSB,2012-2013,5440,5504,5546,8941,25431,25431,25431,0,,Reported,5440,Reported,5504,Reported,5546,Reported,8941,Reported,25431,Reported
+B29068,Thunder Bay CDSB,2012-2013,595,586,596,715,2492,2492,2492,0,,Reported,595,Reported,586,Reported,596,Reported,715,Reported,2492,Reported
+B67059,Toronto CDSB,2012-2013,6961,7252,7147,9572,30932,30932,30932,0,,Reported,6961,Reported,7252,Reported,7147,Reported,9572,Reported,30932,Reported
+B66052,Toronto DSB,2012-2013,17416,18315,19674,28129,83534,83534,83534,0,,Reported,17416,Reported,18315,Reported,19674,Reported,28129,Reported,83534,Reported
+B66087,Trillium Lakelands DSB,2012-2013,1380,1540,1644,2243,6807,6807,6807,0,,Reported,1380,Reported,1540,Reported,1644,Reported,2243,Reported,6807,Reported
+B66192,Upper Canada DSB,2012-2013,2095,2240,2407,4558,11300,11300,11300,0,,Reported,2095,Reported,2240,Reported,2407,Reported,4558,Reported,11300,Reported
+B66117,Upper Grand DSB,2012-2013,2670,2626,2684,4154,12134,12134,12134,0,,Reported,2670,Reported,2626,Reported,2684,Reported,4154,Reported,12134,Reported
+B67148,Waterloo CDSB,2012-2013,1572,1492,1678,2242,6984,6984,6984,0,,Reported,1572,Reported,1492,Reported,1678,Reported,2242,Reported,6984,Reported
+B66176,Waterloo Region DSB,2012-2013,4560,4671,4845,7263,21339,21339,21339,0,,Reported,4560,Reported,4671,Reported,4845,Reported,7263,Reported,21339,Reported
+B67130,Wellington CDSB,2012-2013,587,548,635,835,2605,2605,2605,0,,Reported,587,Reported,548,Reported,635,Reported,835,Reported,2605,Reported
+B67024,Windsor-Essex CDSB,2012-2013,1847,1933,2038,2613,8431,8431,8431,0,,Reported,1847,Reported,1933,Reported,2038,Reported,2613,Reported,8431,Reported
+B67075,York CDSB,2012-2013,4399,4589,4502,4950,18440,18440,18440,0,,Reported,4399,Reported,4589,Reported,4502,Reported,4950,Reported,18440,Reported
+B66095,York Region DSB,2012-2013,8565,9002,9510,12601,39678,39678,39678,0,,Reported,8565,Reported,9002,Reported,9510,Reported,12601,Reported,39678,Reported
+B28010,Algoma DSB,2013-2014,805,784,843,1337,3769,3769,3769,0,,Reported,805,Reported,784,Reported,843,Reported,1337,Reported,3769,Reported
+B67202,Algonquin and Lakeshore CDSB,2013-2014,926,911,1059,1294,4190,4190,4190,0,,Reported,926,Reported,911,Reported,1059,Reported,1294,Reported,4190,Reported
+B66010,Avon Maitland DSB,2013-2014,1207,1360,1427,2136,6130,6130,6130,0,,Reported,1207,Reported,1360,Reported,1427,Reported,2136,Reported,6130,Reported
+B66001,Bluewater DSB,2013-2014,1069,1269,1280,1905,5523,5523,5523,0,,Reported,1069,Reported,1269,Reported,1280,Reported,1905,Reported,5523,Reported
+B67164,Brant Haldimand Norfolk CDSB,2013-2014,811,792,833,1076,3512,3512,3512,0,,Reported,811,Reported,792,Reported,833,Reported,1076,Reported,3512,Reported
+B67008,Bruce-Grey CDSB,2013-2014,347,308,276,423,1354,1354,1354,0,,Reported,347,Reported,308,Reported,276,Reported,423,Reported,1354,Reported
+B67172,CDSB of Eastern Ontario,2013-2014,1017,1122,1043,1214,4396,4396,4396,0,,Reported,1017,Reported,1122,Reported,1043,Reported,1214,Reported,4396,Reported
+B66311,CÉP de l'Est de l'Ontario,2013-2014,915,887,981,1029,3812,3812,3812,0,,Reported,915,Reported,887,Reported,981,Reported,1029,Reported,3812,Reported
+B67300,Conseil scolaire catholique Providence,2013-2014,441,359,421,378,1599,1599,1599,0,,Reported,441,Reported,359,Reported,421,Reported,378,Reported,1599,Reported
+B66303,CS Viamonde,2013-2014,423,434,384,431,1672,1672,1672,0,,Reported,423,Reported,434,Reported,384,Reported,431,Reported,1672,Reported
+B28118,CSD du Grand Nord de l'Ontario,2013-2014,138,136,148,239,661,661,661,0,,Reported,138,Reported,136,Reported,148,Reported,239,Reported,661,Reported
+B28100,CSD du Nord-Est de l'Ontario,2013-2014,122,83,118,186,509,509,509,0,,Reported,122,Reported,83,Reported,118,Reported,186,Reported,509,Reported
+B67318,CSDC Centre-Sud,2013-2014,836,724,678,753,2991,2991,2991,0,,Reported,836,Reported,724,Reported,678,Reported,753,Reported,2991,Reported
+B67326,CSDC de l'Est ontarien,2013-2014,780,759,792,953,3284,3284,3284,0,,Reported,780,Reported,759,Reported,792,Reported,953,Reported,3284,Reported
+B29130,CSDC des Aurores boréales,2013-2014,41,29,23,13,106,106,106,0,,Reported,41,Reported,29,Reported,23,Reported,13,Reported,106,Reported
+B29106,CSDC des Grandes Rivières,2013-2014,494,497,515,549,2055,2055,2055,0,,Reported,494,Reported,497,Reported,515,Reported,549,Reported,2055,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2013-2014,1253,1247,1177,1168,4845,4845,4845,0,,Reported,1253,Reported,1247,Reported,1177,Reported,1168,Reported,4845,Reported
+B29122,CSDC du Nouvel-Ontario,2013-2014,405,446,447,514,1812,1812,1812,0,,Reported,405,Reported,446,Reported,447,Reported,514,Reported,1812,Reported
+B29114,CSDC Franco-Nord,2013-2014,204,224,200,252,880,880,880,0,,Reported,204,Reported,224,Reported,200,Reported,252,Reported,880,Reported
+B66150,DSB Niagara,2013-2014,2676,2898,2803,4583,12960,12960,12960,0,,Reported,2676,Reported,2898,Reported,2803,Reported,4583,Reported,12960,Reported
+B28002,DSB Ontario North East,2013-2014,615,730,742,1196,3283,3283,3283,0,,Reported,615,Reported,730,Reported,742,Reported,1196,Reported,3283,Reported
+B67083,Dufferin-Peel CDSB,2013-2014,7700,7828,7923,9900,33351,33351,33351,0,,Reported,7700,Reported,7828,Reported,7923,Reported,9900,Reported,33351,Reported
+B67105,Durham CDSB,2013-2014,1698,1674,1890,2472,7734,7734,7734,0,,Reported,1698,Reported,1674,Reported,1890,Reported,2472,Reported,7734,Reported
+B66060,Durham DSB,2013-2014,5123,5167,5233,6836,22359,22359,22359,0,,Reported,5123,Reported,5167,Reported,5233,Reported,6836,Reported,22359,Reported
+B66168,Grand Erie DSB,2013-2014,2004,2105,2133,3534,9776,9776,9776,0,,Reported,2004,Reported,2105,Reported,2133,Reported,3534,Reported,9776,Reported
+B66028,Greater Essex County DSB,2013-2014,2788,2772,2773,3726,12059,12059,12059,0,,Reported,2788,Reported,2772,Reported,2773,Reported,3726,Reported,12059,Reported
+B67113,Halton CDSB,2013-2014,2457,2436,2402,3052,10347,10347,10347,0,,Reported,2457,Reported,2436,Reported,2402,Reported,3052,Reported,10347,Reported
+B66133,Halton DSB,2013-2014,4151,4092,4219,6208,18670,18670,18670,0,,Reported,4151,Reported,4092,Reported,4219,Reported,6208,Reported,18670,Reported
+B67121,Hamilton-Wentworth CDSB,2013-2014,2305,2307,2312,4051,10975,10975,10975,0,,Reported,2305,Reported,2307,Reported,2312,Reported,4051,Reported,10975,Reported
+B66141,Hamilton-Wentworth DSB,2013-2014,3385,3649,3705,5566,16305,16305,16305,0,,Reported,3385,Reported,3649,Reported,3705,Reported,5566,Reported,16305,Reported
+B66222,Hastings & Prince Edward DSB,2013-2014,1129,1217,1300,1719,5365,5365,5365,0,,Reported,1129,Reported,1217,Reported,1300,Reported,1719,Reported,5365,Reported
+B67016,Huron Perth CDSB,2013-2014,350,342,296,430,1418,1418,1418,0,,Reported,350,Reported,342,Reported,296,Reported,430,Reported,1418,Reported
+B29025,Huron-Superior CDSB,2013-2014,345,287,334,427,1393,1393,1393,0,,Reported,345,Reported,287,Reported,334,Reported,427,Reported,1393,Reported
+B15148,James Bay Lowlands SSB,2013-2014,43,41,38,69,191,191,191,0,,Reported,43,Reported,41,Reported,38,Reported,69,Reported,191,Reported
+B66079,Kawartha Pine Ridge DSB,2013-2014,2343,2505,2492,4229,11569,11569,11569,0,,Reported,2343,Reported,2505,Reported,2492,Reported,4229,Reported,11569,Reported
+B28045,Keewatin-Patricia DSB,2013-2014,470,469,486,818,2243,2243,2243,0,,Reported,470,Reported,469,Reported,486,Reported,818,Reported,2243,Reported
+B29050,Kenora CDSB,2013-2014,111,97,101,95,404,404,404,0,,Reported,111,Reported,97,Reported,101,Reported,95,Reported,404,Reported
+B28061,Lakehead DSB,2013-2014,781,793,759,1112,3445,3445,3445,0,,Reported,781,Reported,793,Reported,759,Reported,1112,Reported,3445,Reported
+B66036,Lambton Kent DSB,2013-2014,1714,1891,1915,2647,8167,8167,8167,0,,Reported,1714,Reported,1891,Reported,1915,Reported,2647,Reported,8167,Reported
+B66206,Limestone DSB,2013-2014,1374,1518,1479,3060,7431,7431,7431,0,,Reported,1374,Reported,1518,Reported,1479,Reported,3060,Reported,7431,Reported
+B67032,London District Catholic School Board,2013-2014,1656,1553,1660,2437,7306,7306,7306,0,,Reported,1656,Reported,1553,Reported,1660,Reported,2437,Reported,7306,Reported
+B28037,Near North DSB,2013-2014,763,837,903,1161,3664,3664,3664,0,,Reported,763,Reported,837,Reported,903,Reported,1161,Reported,3664,Reported
+B67156,Niagara CDSB,2013-2014,1775,1840,1773,2298,7686,7686,7686,0,,Reported,1775,Reported,1840,Reported,1773,Reported,2298,Reported,7686,Reported
+B29017,Nipissing-Parry Sound CDSB,2013-2014,212,225,171,262,870,870,870,0,,Reported,212,Reported,225,Reported,171,Reported,262,Reported,870,Reported
+B29009,Northeastern CDSB,2013-2014,88,96,78,164,426,426,426,0,,Reported,88,Reported,96,Reported,78,Reported,164,Reported,426,Reported
+B67180,Ottawa CDSB,2013-2014,3137,3405,3555,4170,14267,14267,14267,0,,Reported,3137,Reported,3405,Reported,3555,Reported,4170,Reported,14267,Reported
+B66184,Ottawa-Carleton DSB,2013-2014,5106,5345,5539,8329,24319,24319,24319,0,,Reported,5106,Reported,5345,Reported,5539,Reported,8329,Reported,24319,Reported
+B66125,Peel DSB,2013-2014,9731,10081,10460,13902,44174,44174,44174,0,,Reported,9731,Reported,10081,Reported,10460,Reported,13902,Reported,44174,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2013-2014,1086,1125,1130,1374,4715,4715,4715,0,,Reported,1086,Reported,1125,Reported,1130,Reported,1374,Reported,4715,Reported
+B28029,Rainbow DSB,2013-2014,1060,1096,1245,1797,5198,5198,5198,0,,Reported,1060,Reported,1096,Reported,1245,Reported,1797,Reported,5198,Reported
+B28053,Rainy River DSB,2013-2014,259,268,257,386,1170,1170,1170,0,,Reported,259,Reported,268,Reported,257,Reported,386,Reported,1170,Reported
+B67199,Renfrew County CDSB,2013-2014,253,254,224,332,1063,1063,1063,0,,Reported,253,Reported,254,Reported,224,Reported,332,Reported,1063,Reported
+B66214,Renfrew County DSB,2013-2014,792,811,878,1226,3707,3707,3707,0,,Reported,792,Reported,811,Reported,878,Reported,1226,Reported,3707,Reported
+B66109,Simcoe County DSB,2013-2014,3801,3873,3872,5341,16887,16887,16887,0,,Reported,3801,Reported,3873,Reported,3872,Reported,5341,Reported,16887,Reported
+B67091,Simcoe Muskoka CDSB,2013-2014,1625,1688,1730,2266,7309,7309,7309,0,,Reported,1625,Reported,1688,Reported,1730,Reported,2266,Reported,7309,Reported
+B67040,St Clair CDSB,2013-2014,641,603,616,858,2718,2718,2718,0,,Reported,641,Reported,603,Reported,616,Reported,858,Reported,2718,Reported
+B29033,Sudbury CDSB,2013-2014,499,508,523,581,2111,2111,2111,0,,Reported,499,Reported,508,Reported,523,Reported,581,Reported,2111,Reported
+B28070,Superior-Greenstone DSB,2013-2014,205,207,197,232,841,841,841,0,,Reported,205,Reported,207,Reported,197,Reported,232,Reported,841,Reported
+B66044,Thames Valley DSB,2013-2014,5237,5473,5499,8262,24471,24471,24471,0,,Reported,5237,Reported,5473,Reported,5499,Reported,8262,Reported,24471,Reported
+B29068,Thunder Bay CDSB,2013-2014,563,565,552,650,2330,2330,2330,0,,Reported,563,Reported,565,Reported,552,Reported,650,Reported,2330,Reported
+B67059,Toronto CDSB,2013-2014,7040,7096,7335,9160,30631,30631,30631,0,,Reported,7040,Reported,7096,Reported,7335,Reported,9160,Reported,30631,Reported
+B66052,Toronto DSB,2013-2014,16397,17751,18685,26888,79721,79721,79721,0,,Reported,16397,Reported,17751,Reported,18685,Reported,26888,Reported,79721,Reported
+B66087,Trillium Lakelands DSB,2013-2014,1430,1423,1684,2012,6549,6549,6549,0,,Reported,1430,Reported,1423,Reported,1684,Reported,2012,Reported,6549,Reported
+B66192,Upper Canada DSB,2013-2014,2092,2107,2334,3948,10481,10481,10481,0,,Reported,2092,Reported,2107,Reported,2334,Reported,3948,Reported,10481,Reported
+B66117,Upper Grand DSB,2013-2014,2543,2515,2732,4031,11821,11821,11821,0,,Reported,2543,Reported,2515,Reported,2732,Reported,4031,Reported,11821,Reported
+B67148,Waterloo CDSB,2013-2014,1543,1581,1515,2217,6856,6856,6856,0,,Reported,1543,Reported,1581,Reported,1515,Reported,2217,Reported,6856,Reported
+B66176,Waterloo Region DSB,2013-2014,4401,4633,4675,6925,20634,20634,20634,0,,Reported,4401,Reported,4633,Reported,4675,Reported,6925,Reported,20634,Reported
+B67130,Wellington CDSB,2013-2014,604,589,560,849,2602,2602,2602,0,,Reported,604,Reported,589,Reported,560,Reported,849,Reported,2602,Reported
+B67024,Windsor-Essex CDSB,2013-2014,1883,1920,2044,2278,8125,8125,8125,0,,Reported,1883,Reported,1920,Reported,2044,Reported,2278,Reported,8125,Reported
+B67075,York CDSB,2013-2014,4413,4461,4616,4873,18363,18363,18363,0,,Reported,4413,Reported,4461,Reported,4616,Reported,4873,Reported,18363,Reported
+B66095,York Region DSB,2013-2014,8751,8856,9330,11923,38860,38860,38860,0,,Reported,8751,Reported,8856,Reported,9330,Reported,11923,Reported,38860,Reported
+B28010,Algoma DSB,2014-2015,780,803,789,1218,3590,3590,3590,0,,Reported,780,Reported,803,Reported,789,Reported,1218,Reported,3590,Reported
+B67202,Algonquin and Lakeshore CDSB,2014-2015,808,916,1071,1211,4006,4006,4006,0,,Reported,808,Reported,916,Reported,1071,Reported,1211,Reported,4006,Reported
+B66010,Avon Maitland DSB,2014-2015,1163,1250,1480,2026,5919,5919,5919,0,,Reported,1163,Reported,1250,Reported,1480,Reported,2026,Reported,5919,Reported
+B66001,Bluewater DSB,2014-2015,1018,1069,1305,1820,5212,5212,5212,0,,Reported,1018,Reported,1069,Reported,1305,Reported,1820,Reported,5212,Reported
+B67164,Brant Haldimand Norfolk CDSB,2014-2015,795,804,789,1043,3431,3431,3431,0,,Reported,795,Reported,804,Reported,789,Reported,1043,Reported,3431,Reported
+B67008,Bruce-Grey CDSB,2014-2015,330,341,311,407,1389,1389,1389,0,,Reported,330,Reported,341,Reported,311,Reported,407,Reported,1389,Reported
+B67172,CDSB of Eastern Ontario,2014-2015,971,1037,1104,1215,4327,4327,4327,0,,Reported,971,Reported,1037,Reported,1104,Reported,1215,Reported,4327,Reported
+B66303,CS Viamonde,2014-2015,454,415,439,411,1719,1719,1719,0,,Reported,454,Reported,415,Reported,439,Reported,411,Reported,1719,Reported
+B28118,CSD du Grand Nord de l'Ontario,2014-2015,136,147,144,208,635,635,635,0,,Reported,136,Reported,147,Reported,144,Reported,208,Reported,635,Reported
+B28100,CSD du Nord-Est de l'Ontario,2014-2015,87,101,93,216,497,497,497,0,,Reported,87,Reported,101,Reported,93,Reported,216,Reported,497,Reported
+B67318,CSDC Centre-Sud,2014-2015,703,811,679,709,2902,2902,2902,0,,Reported,703,Reported,811,Reported,679,Reported,709,Reported,2902,Reported
+B29114,CSDC Franco-Nord,2014-2015,224,220,219,228,891,891,891,0,,Reported,224,Reported,220,Reported,219,Reported,228,Reported,891,Reported
+B67326,CSDC de l'Est ontarien,2014-2015,692,751,744,868,3055,3055,3055,0,,Reported,692,Reported,751,Reported,744,Reported,868,Reported,3055,Reported
+B29130,CSDC des Aurores boréales,2014-2015,31,38,25,23,117,117,117,0,,Reported,31,Reported,38,Reported,25,Reported,23,Reported,117,Reported
+B29106,CSDC des Grandes Rivières,2014-2015,447,494,472,539,1952,1952,1952,0,,Reported,447,Reported,494,Reported,472,Reported,539,Reported,1952,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2014-2015,1231,1259,1236,1173,4899,4899,4899,0,,Reported,1231,Reported,1259,Reported,1236,Reported,1173,Reported,4899,Reported
+B29122,CSDC du Nouvel-Ontario,2014-2015,416,389,422,461,1688,1688,1688,0,,Reported,416,Reported,389,Reported,422,Reported,461,Reported,1688,Reported
+B67300,Conseil scolaire catholique Providence,2014-2015,438,436,348,447,1669,1669,1669,0,,Reported,438,Reported,436,Reported,348,Reported,447,Reported,1669,Reported
+B66311,CÉP de l'Est de l'Ontario,2014-2015,896,891,904,1057,3748,3748,3748,0,,Reported,896,Reported,891,Reported,904,Reported,1057,Reported,3748,Reported
+B66150,DSB Niagara,2014-2015,2585,2738,2947,4107,12377,12377,12377,0,,Reported,2585,Reported,2738,Reported,2947,Reported,4107,Reported,12377,Reported
+B28002,DSB Ontario North East,2014-2015,628,648,696,1044,3016,3016,3016,0,,Reported,628,Reported,648,Reported,696,Reported,1044,Reported,3016,Reported
+B67083,Dufferin-Peel CDSB,2014-2015,7622,7808,7913,9290,32633,32633,32633,0,,Reported,7622,Reported,7808,Reported,7913,Reported,9290,Reported,32633,Reported
+B67105,Durham CDSB,2014-2015,1641,1703,1674,2252,7270,7270,7270,0,,Reported,1641,Reported,1703,Reported,1674,Reported,2252,Reported,7270,Reported
+B66060,Durham DSB,2014-2015,4901,5134,5195,6339,21569,21569,21569,0,,Reported,4901,Reported,5134,Reported,5195,Reported,6339,Reported,21569,Reported
+B66168,Grand Erie DSB,2014-2015,1917,2021,2060,3438,9436,9436,9436,0,,Reported,1917,Reported,2021,Reported,2060,Reported,3438,Reported,9436,Reported
+B66028,Greater Essex County DSB,2014-2015,2884,2691,2824,3418,11817,11817,11817,0,,Reported,2884,Reported,2691,Reported,2824,Reported,3418,Reported,11817,Reported
+B67113,Halton CDSB,2014-2015,2395,2451,2452,2949,10247,10247,10247,0,,Reported,2395,Reported,2451,Reported,2452,Reported,2949,Reported,10247,Reported
+B66133,Halton DSB,2014-2015,4146,4207,4137,5981,18471,18471,18471,0,,Reported,4146,Reported,4207,Reported,4137,Reported,5981,Reported,18471,Reported
+B67121,Hamilton-Wentworth CDSB,2014-2015,2245,2329,2310,3974,10858,10858,10858,0,,Reported,2245,Reported,2329,Reported,2310,Reported,3974,Reported,10858,Reported
+B66141,Hamilton-Wentworth DSB,2014-2015,3325,3414,3652,5225,15616,15616,15616,0,,Reported,3325,Reported,3414,Reported,3652,Reported,5225,Reported,15616,Reported
+B66222,Hastings & Prince Edward DSB,2014-2015,1107,1154,1239,1643,5143,5143,5143,0,,Reported,1107,Reported,1154,Reported,1239,Reported,1643,Reported,5143,Reported
+B67016,Huron Perth CDSB,2014-2015,323,352,330,368,1373,1373,1373,0,,Reported,323,Reported,352,Reported,330,Reported,368,Reported,1373,Reported
+B29025,Huron-Superior CDSB,2014-2015,332,274,271,473,1350,1350,1350,0,,Reported,332,Reported,274,Reported,271,Reported,473,Reported,1350,Reported
+B15148,James Bay Lowlands SSB,2014-2015,48,49,40,63,200,200,200,0,,Reported,48,Reported,49,Reported,40,Reported,63,Reported,200,Reported
+B66079,Kawartha Pine Ridge DSB,2014-2015,2160,2358,2512,3744,10774,10774,10774,0,,Reported,2160,Reported,2358,Reported,2512,Reported,3744,Reported,10774,Reported
+B28045,Keewatin-Patricia DSB,2014-2015,451,478,477,727,2133,2133,2133,0,,Reported,451,Reported,478,Reported,477,Reported,727,Reported,2133,Reported
+B29050,Kenora CDSB,2014-2015,90,102,87,119,398,398,398,0,,Reported,90,Reported,102,Reported,87,Reported,119,Reported,398,Reported
+B28061,Lakehead DSB,2014-2015,667,785,784,936,3172,3172,3172,0,,Reported,667,Reported,785,Reported,784,Reported,936,Reported,3172,Reported
+B66036,Lambton Kent DSB,2014-2015,1652,1748,1853,2563,7816,7816,7816,0,,Reported,1652,Reported,1748,Reported,1853,Reported,2563,Reported,7816,Reported
+B66206,Limestone DSB,2014-2015,1440,1426,1569,2745,7180,7180,7180,0,,Reported,1440,Reported,1426,Reported,1569,Reported,2745,Reported,7180,Reported
+B67032,London District Catholic School Board,2014-2015,1490,1639,1555,2253,6937,6937,6937,0,,Reported,1490,Reported,1639,Reported,1555,Reported,2253,Reported,6937,Reported
+B28037,Near North DSB,2014-2015,739,767,855,1151,3512,3512,3512,0,,Reported,739,Reported,767,Reported,855,Reported,1151,Reported,3512,Reported
+B67156,Niagara CDSB,2014-2015,1645,1752,1807,2156,7360,7360,7360,0,,Reported,1645,Reported,1752,Reported,1807,Reported,2156,Reported,7360,Reported
+B29017,Nipissing-Parry Sound CDSB,2014-2015,227,206,210,242,885,885,885,0,,Reported,227,Reported,206,Reported,210,Reported,242,Reported,885,Reported
+B29009,Northeastern CDSB,2014-2015,103,78,86,131,398,398,398,0,,Reported,103,Reported,78,Reported,86,Reported,131,Reported,398,Reported
+B67180,Ottawa CDSB,2014-2015,3000,3335,3372,3991,13698,13698,13698,0,,Reported,3000,Reported,3335,Reported,3372,Reported,3991,Reported,13698,Reported
+B66184,Ottawa-Carleton DSB,2014-2015,5198,5120,5511,8217,24046,24046,24046,0,,Reported,5198,Reported,5120,Reported,5511,Reported,8217,Reported,24046,Reported
+B66125,Peel DSB,2014-2015,9579,9876,10203,13392,43050,43050,43050,0,,Reported,9579,Reported,9876,Reported,10203,Reported,13392,Reported,43050,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2014-2015,1082,1089,1105,1283,4559,4559,4559,0,,Reported,1082,Reported,1089,Reported,1105,Reported,1283,Reported,4559,Reported
+B28029,Rainbow DSB,2014-2015,1080,1092,1138,1880,5190,5190,5190,0,,Reported,1080,Reported,1092,Reported,1138,Reported,1880,Reported,5190,Reported
+B28053,Rainy River DSB,2014-2015,248,246,264,408,1166,1166,1166,0,,Reported,248,Reported,246,Reported,264,Reported,408,Reported,1166,Reported
+B67199,Renfrew County CDSB,2014-2015,244,231,241,287,1003,1003,1003,0,,Reported,244,Reported,231,Reported,241,Reported,287,Reported,1003,Reported
+B66214,Renfrew County DSB,2014-2015,732,799,860,1164,3555,3555,3555,0,,Reported,732,Reported,799,Reported,860,Reported,1164,Reported,3555,Reported
+B66109,Simcoe County DSB,2014-2015,3545,3829,3926,5077,16377,16377,16377,0,,Reported,3545,Reported,3829,Reported,3926,Reported,5077,Reported,16377,Reported
+B67091,Simcoe Muskoka CDSB,2014-2015,1521,1646,1656,2043,6866,6866,6866,0,,Reported,1521,Reported,1646,Reported,1656,Reported,2043,Reported,6866,Reported
+B67040,St Clair CDSB,2014-2015,565,627,591,818,2601,2601,2601,0,,Reported,565,Reported,627,Reported,591,Reported,818,Reported,2601,Reported
+B29033,Sudbury CDSB,2014-2015,474,476,485,616,2051,2051,2051,0,,Reported,474,Reported,476,Reported,485,Reported,616,Reported,2051,Reported
+B28070,Superior-Greenstone DSB,2014-2015,168,201,201,248,818,818,818,0,,Reported,168,Reported,201,Reported,201,Reported,248,Reported,818,Reported
+B66044,Thames Valley DSB,2014-2015,5101,5314,5505,7821,23741,23741,23741,0,,Reported,5101,Reported,5314,Reported,5505,Reported,7821,Reported,23741,Reported
+B29068,Thunder Bay CDSB,2014-2015,571,557,543,601,2272,2272,2272,0,,Reported,571,Reported,557,Reported,543,Reported,601,Reported,2272,Reported
+B67059,Toronto CDSB,2014-2015,6692,7199,7178,9250,30319,30319,30319,0,,Reported,6692,Reported,7199,Reported,7178,Reported,9250,Reported,30319,Reported
+B66052,Toronto DSB,2014-2015,16520,17009,18025,25195,76749,76749,76749,0,,Reported,16520,Reported,17009,Reported,18025,Reported,25195,Reported,76749,Reported
+B66087,Trillium Lakelands DSB,2014-2015,1299,1417,1511,2094,6321,6321,6321,0,,Reported,1299,Reported,1417,Reported,1511,Reported,2094,Reported,6321,Reported
+B66192,Upper Canada DSB,2014-2015,2047,2131,2266,3775,10219,10219,10219,0,,Reported,2047,Reported,2131,Reported,2266,Reported,3775,Reported,10219,Reported
+B66117,Upper Grand DSB,2014-2015,2439,2585,2557,4015,11596,11596,11596,0,,Reported,2439,Reported,2585,Reported,2557,Reported,4015,Reported,11596,Reported
+B67148,Waterloo CDSB,2014-2015,1475,1552,1601,1976,6604,6604,6604,0,,Reported,1475,Reported,1552,Reported,1601,Reported,1976,Reported,6604,Reported
+B66176,Waterloo Region DSB,2014-2015,4400,4481,4646,6541,20068,20068,20068,0,,Reported,4400,Reported,4481,Reported,4646,Reported,6541,Reported,20068,Reported
+B67130,Wellington CDSB,2014-2015,557,599,595,809,2560,2560,2560,0,,Reported,557,Reported,599,Reported,595,Reported,809,Reported,2560,Reported
+B67024,Windsor-Essex CDSB,2014-2015,1819,1889,1977,2106,7791,7791,7791,0,,Reported,1819,Reported,1889,Reported,1977,Reported,2106,Reported,7791,Reported
+B67075,York CDSB,2014-2015,4355,4490,4463,4911,18219,18219,18219,0,,Reported,4355,Reported,4490,Reported,4463,Reported,4911,Reported,18219,Reported
+B66095,York Region DSB,2014-2015,9054,9136,9193,11476,38859,38859,38859,0,,Reported,9054,Reported,9136,Reported,9193,Reported,11476,Reported,38859,Reported
+B28010,Algoma DSB,2015-2016,713,762,801,1166,3442,3442,3442,0,,Reported,713,Reported,762,Reported,801,Reported,1166,Reported,3442,Reported
+B66010,Avon Maitland DSB,2015-2016,1178,1182,1360,1971,5691,5691,5691,0,,Reported,1178,Reported,1182,Reported,1360,Reported,1971,Reported,5691,Reported
+B66001,Bluewater DSB,2015-2016,1158,1042,1063,1789,5052,5052,5052,0,,Reported,1158,Reported,1042,Reported,1063,Reported,1789,Reported,5052,Reported
+B66303,CS Viamonde,2015-2016,525,439,393,484,1841,1841,1841,0,,Reported,525,Reported,439,Reported,393,Reported,484,Reported,1841,Reported
+B28118,CSD du Grand Nord de l'Ontario,2015-2016,131,127,139,201,598,598,598,0,,Reported,131,Reported,127,Reported,139,Reported,201,Reported,598,Reported
+B28100,CSD du Nord-Est de l'Ontario,2015-2016,94,97,102,194,487,487,487,0,,Reported,94,Reported,97,Reported,102,Reported,194,Reported,487,Reported
+B66311,CÉP de l'Est de l'Ontario,2015-2016,808,856,890,1067,3621,3621,3621,0,,Reported,808,Reported,856,Reported,890,Reported,1067,Reported,3621,Reported
+B66150,DSB Niagara,2015-2016,2744,2625,2786,4099,12254,12254,12254,0,,Reported,2744,Reported,2625,Reported,2786,Reported,4099,Reported,12254,Reported
+B28002,DSB Ontario North East,2015-2016,578,614,637,1010,2839,2839,2839,0,,Reported,578,Reported,614,Reported,637,Reported,1010,Reported,2839,Reported
+B66060,Durham DSB,2015-2016,5241,5003,5235,6165,21644,21644,21644,0,,Reported,5241,Reported,5003,Reported,5235,Reported,6165,Reported,21644,Reported
+B66168,Grand Erie DSB,2015-2016,1978,1944,2040,3300,9262,9262,9262,0,,Reported,1978,Reported,1944,Reported,2040,Reported,3300,Reported,9262,Reported
+B66028,Greater Essex County DSB,2015-2016,2821,2754,2703,3397,11675,11675,11675,0,,Reported,2821,Reported,2754,Reported,2703,Reported,3397,Reported,11675,Reported
+B66133,Halton DSB,2015-2016,4226,4196,4278,5975,18675,18675,18675,0,,Reported,4226,Reported,4196,Reported,4278,Reported,5975,Reported,18675,Reported
+B66141,Hamilton-Wentworth DSB,2015-2016,3331,3282,3474,4966,15053,15053,15053,0,,Reported,3331,Reported,3282,Reported,3474,Reported,4966,Reported,15053,Reported
+B66222,Hastings & Prince Edward DSB,2015-2016,1099,1143,1167,1532,4941,4941,4941,0,,Reported,1099,Reported,1143,Reported,1167,Reported,1532,Reported,4941,Reported
+B15148,James Bay Lowlands SSB,2015-2016,29,45,42,66,182,182,182,0,,Reported,29,Reported,45,Reported,42,Reported,66,Reported,182,Reported
+B66079,Kawartha Pine Ridge DSB,2015-2016,2211,2176,2355,3501,10243,10243,10243,0,,Reported,2211,Reported,2176,Reported,2355,Reported,3501,Reported,10243,Reported
+B28045,Keewatin-Patricia DSB,2015-2016,455,457,498,741,2151,2151,2151,0,,Reported,455,Reported,457,Reported,498,Reported,741,Reported,2151,Reported
+B28061,Lakehead DSB,2015-2016,677,691,758,896,3022,3022,3022,0,,Reported,677,Reported,691,Reported,758,Reported,896,Reported,3022,Reported
+B66036,Lambton Kent DSB,2015-2016,1719,1671,1776,2577,7743,7743,7743,0,,Reported,1719,Reported,1671,Reported,1776,Reported,2577,Reported,7743,Reported
+B66206,Limestone DSB,2015-2016,1379,1461,1460,2651,6951,6951,6951,0,,Reported,1379,Reported,1461,Reported,1460,Reported,2651,Reported,6951,Reported
+B28037,Near North DSB,2015-2016,795,757,816,1166,3534,3534,3534,0,,Reported,795,Reported,757,Reported,816,Reported,1166,Reported,3534,Reported
+B66184,Ottawa-Carleton DSB,2015-2016,5196,5208,5353,8176,23933,23933,23933,0,,Reported,5196,Reported,5208,Reported,5353,Reported,8176,Reported,23933,Reported
+B66125,Peel DSB,2015-2016,9821,9691,9955,12918,42385,42385,42385,0,,Reported,9821,Reported,9691,Reported,9955,Reported,12918,Reported,42385,Reported
+B28029,Rainbow DSB,2015-2016,1089,1082,1105,1773,5049,5049,5049,0,,Reported,1089,Reported,1082,Reported,1105,Reported,1773,Reported,5049,Reported
+B28053,Rainy River DSB,2015-2016,244,237,245,413,1139,1139,1139,0,,Reported,244,Reported,237,Reported,245,Reported,413,Reported,1139,Reported
+B66214,Renfrew County DSB,2015-2016,765,735,830,1147,3477,3477,3477,0,,Reported,765,Reported,735,Reported,830,Reported,1147,Reported,3477,Reported
+B66109,Simcoe County DSB,2015-2016,3682,3582,3869,4839,15972,15972,15972,0,,Reported,3682,Reported,3582,Reported,3869,Reported,4839,Reported,15972,Reported
+B28070,Superior-Greenstone DSB,2015-2016,181,169,187,232,769,769,769,0,,Reported,181,Reported,169,Reported,187,Reported,232,Reported,769,Reported
+B66044,Thames Valley DSB,2015-2016,5385,5167,5337,7735,23624,23624,23624,0,,Reported,5385,Reported,5167,Reported,5337,Reported,7735,Reported,23624,Reported
+B66052,Toronto DSB,2015-2016,16016,17048,17219,24422,74705,74705,74705,0,,Reported,16016,Reported,17048,Reported,17219,Reported,24422,Reported,74705,Reported
+B66087,Trillium Lakelands DSB,2015-2016,1393,1326,1446,1969,6134,6134,6134,0,,Reported,1393,Reported,1326,Reported,1446,Reported,1969,Reported,6134,Reported
+B66192,Upper Canada DSB,2015-2016,1940,2052,2233,3664,9889,9889,9889,0,,Reported,1940,Reported,2052,Reported,2233,Reported,3664,Reported,9889,Reported
+B66117,Upper Grand DSB,2015-2016,2504,2514,2674,3832,11524,11524,11524,0,,Reported,2504,Reported,2514,Reported,2674,Reported,3832,Reported,11524,Reported
+B66176,Waterloo Region DSB,2015-2016,4561,4440,4524,6457,19982,19982,19982,0,,Reported,4561,Reported,4440,Reported,4524,Reported,6457,Reported,19982,Reported
+B66095,York Region DSB,2015-2016,9120,9488,9521,11093,39222,39222,39222,0,,Reported,9120,Reported,9488,Reported,9521,Reported,11093,Reported,39222,Reported
+B67202,Algonquin and Lakeshore CDSB,2015-2016,876,816,1060,1285,4037,4037,4037,0,,Reported,876,Reported,816,Reported,1060,Reported,1285,Reported,4037,Reported
+B67164,Brant Haldimand Norfolk CDSB,2015-2016,824,779,790,999,3392,3392,3392,0,,Reported,824,Reported,779,Reported,790,Reported,999,Reported,3392,Reported
+B67008,Bruce-Grey CDSB,2015-2016,342,333,333,414,1422,1422,1422,0,,Reported,342,Reported,333,Reported,333,Reported,414,Reported,1422,Reported
+B67172,CDSB of Eastern Ontario,2015-2016,958,997,1040,1261,4256,4256,4256,0,,Reported,958,Reported,997,Reported,1040,Reported,1261,Reported,4256,Reported
+B67318,CSDC Centre-Sud,2015-2016,876,697,775,698,3046,3046,3046,0,,Reported,876,Reported,697,Reported,775,Reported,698,Reported,3046,Reported
+B29114,CSDC Franco-Nord,2015-2016,226,214,217,253,910,910,910,0,,Reported,226,Reported,214,Reported,217,Reported,253,Reported,910,Reported
+B67326,CSDC de l'Est ontarien,2015-2016,714,690,744,782,2930,2930,2930,0,,Reported,714,Reported,690,Reported,744,Reported,782,Reported,2930,Reported
+B29130,CSDC des Aurores boréales,2015-2016,33,27,39,27,126,126,126,0,,Reported,33,Reported,27,Reported,39,Reported,27,Reported,126,Reported
+B29106,CSDC des Grandes Rivières,2015-2016,419,442,491,563,1915,1915,1915,0,,Reported,419,Reported,442,Reported,491,Reported,563,Reported,1915,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2015-2016,1269,1226,1257,1213,4965,4965,4965,0,,Reported,1269,Reported,1226,Reported,1257,Reported,1213,Reported,4965,Reported
+B29122,CSDC du Nouvel-Ontario,2015-2016,434,404,375,423,1636,1636,1636,0,,Reported,434,Reported,404,Reported,375,Reported,423,Reported,1636,Reported
+B67300,Conseil scolaire catholique Providence,2015-2016,438,434,432,391,1695,1695,1695,0,,Reported,438,Reported,434,Reported,432,Reported,391,Reported,1695,Reported
+B67083,Dufferin-Peel CDSB,2015-2016,7561,7768,7872,9014,32215,32215,32215,0,,Reported,7561,Reported,7768,Reported,7872,Reported,9014,Reported,32215,Reported
+B67105,Durham CDSB,2015-2016,1547,1641,1711,2007,6906,6906,6906,0,,Reported,1547,Reported,1641,Reported,1711,Reported,2007,Reported,6906,Reported
+B67113,Halton CDSB,2015-2016,2774,2481,2487,3010,10752,10752,10752,0,,Reported,2774,Reported,2481,Reported,2487,Reported,3010,Reported,10752,Reported
+B67121,Hamilton-Wentworth CDSB,2015-2016,2376,2257,2325,3667,10625,10625,10625,0,,Reported,2376,Reported,2257,Reported,2325,Reported,3667,Reported,10625,Reported
+B67016,Huron Perth CDSB,2015-2016,334,328,352,437,1451,1451,1451,0,,Reported,334,Reported,328,Reported,352,Reported,437,Reported,1451,Reported
+B29025,Huron-Superior CDSB,2015-2016,365,268,265,430,1328,1328,1328,0,,Reported,365,Reported,268,Reported,265,Reported,430,Reported,1328,Reported
+B29050,Kenora CDSB,2015-2016,125,81,92,97,395,395,395,0,,Reported,125,Reported,81,Reported,92,Reported,97,Reported,395,Reported
+B67032,London District Catholic School Board,2015-2016,1438,1499,1646,2114,6697,6697,6697,0,,Reported,1438,Reported,1499,Reported,1646,Reported,2114,Reported,6697,Reported
+B67156,Niagara CDSB,2015-2016,1683,1683,1751,2174,7291,7291,7291,0,,Reported,1683,Reported,1683,Reported,1751,Reported,2174,Reported,7291,Reported
+B29017,Nipissing-Parry Sound CDSB,2015-2016,181,230,196,250,857,857,857,0,,Reported,181,Reported,230,Reported,196,Reported,250,Reported,857,Reported
+B29009,Northeastern CDSB,2015-2016,105,105,79,113,402,402,402,0,,Reported,105,Reported,105,Reported,79,Reported,113,Reported,402,Reported
+B67180,Ottawa CDSB,2015-2016,3059,3168,3406,3909,13542,13542,13542,0,,Reported,3059,Reported,3168,Reported,3406,Reported,3909,Reported,13542,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2015-2016,1184,1077,1076,1227,4564,4564,4564,0,,Reported,1184,Reported,1077,Reported,1076,Reported,1227,Reported,4564,Reported
+B67199,Renfrew County CDSB,2015-2016,263,237,238,292,1030,1030,1030,0,,Reported,263,Reported,237,Reported,238,Reported,292,Reported,1030,Reported
+B67091,Simcoe Muskoka CDSB,2015-2016,1653,1538,1619,1948,6758,6758,6758,0,,Reported,1653,Reported,1538,Reported,1619,Reported,1948,Reported,6758,Reported
+B67040,St Clair CDSB,2015-2016,579,561,625,779,2544,2544,2544,0,,Reported,579,Reported,561,Reported,625,Reported,779,Reported,2544,Reported
+B29033,Sudbury CDSB,2015-2016,454,460,475,559,1948,1948,1948,0,,Reported,454,Reported,460,Reported,475,Reported,559,Reported,1948,Reported
+B29068,Thunder Bay CDSB,2015-2016,577,551,551,603,2282,2282,2282,0,,Reported,577,Reported,551,Reported,551,Reported,603,Reported,2282,Reported
+B67059,Toronto CDSB,2015-2016,6889,6910,7383,8954,30136,30136,30136,0,,Reported,6889,Reported,6910,Reported,7383,Reported,8954,Reported,30136,Reported
+B67148,Waterloo CDSB,2015-2016,1503,1479,1564,2114,6660,6660,6660,0,,Reported,1503,Reported,1479,Reported,1564,Reported,2114,Reported,6660,Reported
+B67130,Wellington CDSB,2015-2016,547,550,605,818,2520,2520,2520,0,,Reported,547,Reported,550,Reported,605,Reported,818,Reported,2520,Reported
+B67024,Windsor-Essex CDSB,2015-2016,1725,1800,1932,2090,7547,7547,7547,0,,Reported,1725,Reported,1800,Reported,1932,Reported,2090,Reported,7547,Reported
+B67075,York CDSB,2015-2016,4570,4423,4515,4766,18274,18274,18274,0,,Reported,4570,Reported,4423,Reported,4515,Reported,4766,Reported,18274,Reported
+B28010,Algoma DSB,2016-2017,721,701,757,1131,3310,3310,3310,0,,Reported,721,Reported,701,Reported,757,Reported,1131,Reported,3310,Reported
+B67202,Algonquin and Lakeshore CDSB,2016-2017,856,866,978,1276,3976,3976,3976,0,,Reported,856,Reported,866,Reported,978,Reported,1276,Reported,3976,Reported
+B66010,Avon Maitland DSB,2016-2017,1166,1234,1304,1858,5562,5562,5562,0,,Reported,1166,Reported,1234,Reported,1304,Reported,1858,Reported,5562,Reported
+B66001,Bluewater DSB,2016-2017,977,1166,1057,1558,4758,4758,4758,0,,Reported,977,Reported,1166,Reported,1057,Reported,1558,Reported,4758,Reported
+B67164,Brant Haldimand Norfolk CDSB,2016-2017,844,825,785,1018,3472,3472,3472,0,,Reported,844,Reported,825,Reported,785,Reported,1018,Reported,3472,Reported
+B67008,Bruce-Grey CDSB,2016-2017,346,363,334,466,1509,1509,1509,0,,Reported,346,Reported,363,Reported,334,Reported,466,Reported,1509,Reported
+B67172,CDSB of Eastern Ontario,2016-2017,912,994,1016,1207,4129,4129,4129,0,,Reported,912,Reported,994,Reported,1016,Reported,1207,Reported,4129,Reported
+B66303,CS Viamonde,2016-2017,499,507,414,434,1854,1854,1854,0,,Reported,499,Reported,507,Reported,414,Reported,434,Reported,1854,Reported
+B67318,CS catholique MonAvenir,2016-2017,824,846,646,784,3100,3100,3100,0,,Reported,824,Reported,846,Reported,646,Reported,784,Reported,3100,Reported
+B28118,CS public du Grand Nord de l'Ontario,2016-2017,143,131,136,197,607,607,607,0,,Reported,143,Reported,131,Reported,136,Reported,197,Reported,607,Reported
+B28100,CSD du Nord-Est de l'Ontario,2016-2017,86,96,105,197,484,484,484,0,,Reported,86,Reported,96,Reported,105,Reported,197,Reported,484,Reported
+B29114,CSDC Franco-Nord,2016-2017,231,215,216,246,908,908,908,0,,Reported,231,Reported,215,Reported,216,Reported,246,Reported,908,Reported
+B67326,CSDC de l'Est ontarien,2016-2017,649,711,660,731,2751,2751,2751,0,,Reported,649,Reported,711,Reported,660,Reported,731,Reported,2751,Reported
+B29130,CSDC des Aurores boréales,2016-2017,29,32,27,42,130,130,130,0,,Reported,29,Reported,32,Reported,27,Reported,42,Reported,130,Reported
+B29106,CSDC des Grandes Rivières,2016-2017,430,404,447,534,1815,1815,1815,0,,Reported,430,Reported,404,Reported,447,Reported,534,Reported,1815,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2016-2017,1399,1267,1222,1262,5150,5150,5150,0,,Reported,1399,Reported,1267,Reported,1222,Reported,1262,Reported,5150,Reported
+B29122,CSDC du Nouvel-Ontario,2016-2017,421,425,384,378,1608,1608,1608,0,,Reported,421,Reported,425,Reported,384,Reported,378,Reported,1608,Reported
+B67300,Conseil scolaire catholique Providence,2016-2017,473,434,422,463,1792,1792,1792,0,,Reported,473,Reported,434,Reported,422,Reported,463,Reported,1792,Reported
+B66311,CÉP de l'Est de l'Ontario,2016-2017,913,821,858,915,3507,3507,3507,0,,Reported,913,Reported,821,Reported,858,Reported,915,Reported,3507,Reported
+B66150,DSB Niagara,2016-2017,2598,2789,2659,3919,11965,11965,11965,0,,Reported,2598,Reported,2789,Reported,2659,Reported,3919,Reported,11965,Reported
+B28002,DSB Ontario North East,2016-2017,507,588,589,893,2577,2577,2577,0,,Reported,507,Reported,588,Reported,589,Reported,893,Reported,2577,Reported
+B67083,Dufferin-Peel CDSB,2016-2017,7336,7769,7846,8839,31790,31790,31790,0,,Reported,7336,Reported,7769,Reported,7846,Reported,8839,Reported,31790,Reported
+B67105,Durham CDSB,2016-2017,1499,1584,1664,1979,6726,6726,6726,0,,Reported,1499,Reported,1584,Reported,1664,Reported,1979,Reported,6726,Reported
+B66060,Durham DSB,2016-2017,4919,5248,5004,6105,21276,21276,21276,0,,Reported,4919,Reported,5248,Reported,5004,Reported,6105,Reported,21276,Reported
+B66168,Grand Erie DSB,2016-2017,1816,2006,1979,3127,8928,8928,8928,0,,Reported,1816,Reported,2006,Reported,1979,Reported,3127,Reported,8928,Reported
+B66028,Greater Essex County DSB,2016-2017,2697,2709,2833,3378,11617,11617,11617,0,,Reported,2697,Reported,2709,Reported,2833,Reported,3378,Reported,11617,Reported
+B67113,Halton CDSB,2016-2017,2810,2840,2516,3027,11193,11193,11193,0,,Reported,2810,Reported,2840,Reported,2516,Reported,3027,Reported,11193,Reported
+B66133,Halton DSB,2016-2017,4351,4292,4366,6066,19075,19075,19075,0,,Reported,4351,Reported,4292,Reported,4366,Reported,6066,Reported,19075,Reported
+B67121,Hamilton-Wentworth CDSB,2016-2017,2316,2420,2242,3599,10577,10577,10577,0,,Reported,2316,Reported,2420,Reported,2242,Reported,3599,Reported,10577,Reported
+B66141,Hamilton-Wentworth DSB,2016-2017,3077,3365,3321,4755,14518,14518,14518,0,,Reported,3077,Reported,3365,Reported,3321,Reported,4755,Reported,14518,Reported
+B66222,Hastings & Prince Edward DSB,2016-2017,1119,1152,1178,1441,4890,4890,4890,0,,Reported,1119,Reported,1152,Reported,1178,Reported,1441,Reported,4890,Reported
+B67016,Huron Perth CDSB,2016-2017,291,339,317,439,1386,1386,1386,0,,Reported,291,Reported,339,Reported,317,Reported,439,Reported,1386,Reported
+B29025,Huron-Superior CDSB,2016-2017,304,292,278,387,1261,1261,1261,0,,Reported,304,Reported,292,Reported,278,Reported,387,Reported,1261,Reported
+B15148,James Bay Lowlands SSB,2016-2017,33,27,37,80,177,177,177,0,,Reported,33,Reported,27,Reported,37,Reported,80,Reported,177,Reported
+B66079,Kawartha Pine Ridge DSB,2016-2017,2172,2223,2140,3217,9752,9752,9752,0,,Reported,2172,Reported,2223,Reported,2140,Reported,3217,Reported,9752,Reported
+B28045,Keewatin-Patricia DSB,2016-2017,423,477,475,717,2092,2092,2092,0,,Reported,423,Reported,477,Reported,475,Reported,717,Reported,2092,Reported
+B29050,Kenora CDSB,2016-2017,105,105,77,96,383,383,383,0,,Reported,105,Reported,105,Reported,77,Reported,96,Reported,383,Reported
+B28061,Lakehead DSB,2016-2017,623,674,667,902,2866,2866,2866,0,,Reported,623,Reported,674,Reported,667,Reported,902,Reported,2866,Reported
+B66036,Lambton Kent DSB,2016-2017,1570,1766,1709,2445,7490,7490,7490,0,,Reported,1570,Reported,1766,Reported,1709,Reported,2445,Reported,7490,Reported
+B66206,Limestone DSB,2016-2017,1400,1417,1484,2489,6790,6790,6790,0,,Reported,1400,Reported,1417,Reported,1484,Reported,2489,Reported,6790,Reported
+B67032,London District Catholic School Board,2016-2017,1504,1512,1493,2149,6658,6658,6658,0,,Reported,1504,Reported,1512,Reported,1493,Reported,2149,Reported,6658,Reported
+B28037,Near North DSB,2016-2017,743,788,778,1051,3360,3360,3360,0,,Reported,743,Reported,788,Reported,778,Reported,1051,Reported,3360,Reported
+B67156,Niagara CDSB,2016-2017,1593,1687,1691,2189,7160,7160,7160,0,,Reported,1593,Reported,1687,Reported,1691,Reported,2189,Reported,7160,Reported
+B29017,Nipissing-Parry Sound CDSB,2016-2017,197,177,227,245,846,846,846,0,,Reported,197,Reported,177,Reported,227,Reported,245,Reported,846,Reported
+B29009,Northeastern CDSB,2016-2017,92,105,97,120,414,414,414,0,,Reported,92,Reported,105,Reported,97,Reported,120,Reported,414,Reported
+B67180,Ottawa CDSB,2016-2017,3063,3273,3181,3889,13406,13406,13406,0,,Reported,3063,Reported,3273,Reported,3181,Reported,3889,Reported,13406,Reported
+B66184,Ottawa-Carleton DSB,2016-2017,5259,5291,5449,8063,24062,24062,24062,0,,Reported,5259,Reported,5291,Reported,5449,Reported,8063,Reported,24062,Reported
+B66125,Peel DSB,2016-2017,9483,9975,9870,12599,41927,41927,41927,0,,Reported,9483,Reported,9975,Reported,9870,Reported,12599,Reported,41927,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2016-2017,1128,1198,1098,1209,4633,4633,4633,0,,Reported,1128,Reported,1198,Reported,1098,Reported,1209,Reported,4633,Reported
+B28029,Rainbow DSB,2016-2017,927,1101,1061,1785,4874,4874,4874,0,,Reported,927,Reported,1101,Reported,1061,Reported,1785,Reported,4874,Reported
+B28053,Rainy River DSB,2016-2017,234,235,236,300,1005,1005,1005,0,,Reported,234,Reported,235,Reported,236,Reported,300,Reported,1005,Reported
+B67199,Renfrew County CDSB,2016-2017,277,250,233,287,1047,1047,1047,0,,Reported,277,Reported,250,Reported,233,Reported,287,Reported,1047,Reported
+B66214,Renfrew County DSB,2016-2017,713,767,764,1133,3377,3377,3377,0,,Reported,713,Reported,767,Reported,764,Reported,1133,Reported,3377,Reported
+B66109,Simcoe County DSB,2016-2017,3544,3743,3606,4774,15667,15667,15667,0,,Reported,3544,Reported,3743,Reported,3606,Reported,4774,Reported,15667,Reported
+B67091,Simcoe Muskoka CDSB,2016-2017,1698,1681,1559,1922,6860,6860,6860,0,,Reported,1698,Reported,1681,Reported,1559,Reported,1922,Reported,6860,Reported
+B67040,St Clair CDSB,2016-2017,620,571,553,820,2564,2564,2564,0,,Reported,620,Reported,571,Reported,553,Reported,820,Reported,2564,Reported
+B29033,Sudbury CDSB,2016-2017,463,431,460,580,1934,1934,1934,0,,Reported,463,Reported,431,Reported,460,Reported,580,Reported,1934,Reported
+B28070,Superior-Greenstone DSB,2016-2017,168,183,165,248,764,764,764,0,,Reported,168,Reported,183,Reported,165,Reported,248,Reported,764,Reported
+B66044,Thames Valley DSB,2016-2017,5176,5454,5299,7790,23719,23719,23719,0,,Reported,5176,Reported,5454,Reported,5299,Reported,7790,Reported,23719,Reported
+B29068,Thunder Bay CDSB,2016-2017,575,577,536,611,2299,2299,2299,0,,Reported,575,Reported,577,Reported,536,Reported,611,Reported,2299,Reported
+B67059,Toronto CDSB,2016-2017,6529,7094,7174,9301,30098,30098,30098,0,,Reported,6529,Reported,7094,Reported,7174,Reported,9301,Reported,30098,Reported
+B66052,Toronto DSB,2016-2017,16072,16570,17635,23633,73910,73910,73910,0,,Reported,16072,Reported,16570,Reported,17635,Reported,23633,Reported,73910,Reported
+B66087,Trillium Lakelands DSB,2016-2017,1226,1382,1418,1842,5868,5868,5868,0,,Reported,1226,Reported,1382,Reported,1418,Reported,1842,Reported,5868,Reported
+B66192,Upper Canada DSB,2016-2017,1862,1975,2187,3456,9480,9480,9480,0,,Reported,1862,Reported,1975,Reported,2187,Reported,3456,Reported,9480,Reported
+B66117,Upper Grand DSB,2016-2017,2447,2625,2599,3882,11553,11553,11553,0,,Reported,2447,Reported,2625,Reported,2599,Reported,3882,Reported,11553,Reported
+B67148,Waterloo CDSB,2016-2017,1576,1535,1506,1998,6615,6615,6615,0,,Reported,1576,Reported,1535,Reported,1506,Reported,1998,Reported,6615,Reported
+B66176,Waterloo Region DSB,2016-2017,4327,4625,4547,6334,19833,19833,19833,0,,Reported,4327,Reported,4625,Reported,4547,Reported,6334,Reported,19833,Reported
+B67130,Wellington CDSB,2016-2017,538,565,568,827,2498,2498,2498,0,,Reported,538,Reported,565,Reported,568,Reported,827,Reported,2498,Reported
+B67024,Windsor-Essex CDSB,2016-2017,1822,1767,1831,2058,7478,7478,7478,0,,Reported,1822,Reported,1767,Reported,1831,Reported,2058,Reported,7478,Reported
+B67075,York CDSB,2016-2017,4518,4607,4458,4795,18378,18378,18378,0,,Reported,4518,Reported,4607,Reported,4458,Reported,4795,Reported,18378,Reported
+B66095,York Region DSB,2016-2017,9122,9485,9776,11118,39501,39501,39501,0,,Reported,9122,Reported,9485,Reported,9776,Reported,11118,Reported,39501,Reported
+B28010,Algoma DSB,2017-2018,728,715,713,1074,3230,3230,3230,0,,Reported,728,Reported,715,Reported,713,Reported,1074,Reported,3230,Reported
+B67202,Algonquin and Lakeshore CDSB,2017-2018,808,880,1050,1140,3878,3878,3878,0,,Reported,808,Reported,880,Reported,1050,Reported,1140,Reported,3878,Reported
+B66010,Avon Maitland DSB,2017-2018,1173,1255,1354,1845,5627,5627,5627,0,,Reported,1173,Reported,1255,Reported,1354,Reported,1845,Reported,5627,Reported
+B66001,Bluewater DSB,2017-2018,967,992,1204,1433,4596,4596,4596,0,,Reported,967,Reported,992,Reported,1204,Reported,1433,Reported,4596,Reported
+B67164,Brant Haldimand Norfolk CDSB,2017-2018,835,840,820,1005,3500,3500,3500,0,,Reported,835,Reported,840,Reported,820,Reported,1005,Reported,3500,Reported
+B67008,Bruce-Grey CDSB,2017-2018,378,361,365,494,1598,1598,1598,0,,Reported,378,Reported,361,Reported,365,Reported,494,Reported,1598,Reported
+B67172,CDSB of Eastern Ontario,2017-2018,968,939,986,1156,4049,4049,4049,0,,Reported,968,Reported,939,Reported,986,Reported,1156,Reported,4049,Reported
+B66303,CS Viamonde,2017-2018,576,496,480,435,1987,1987,1987,0,,Reported,576,Reported,496,Reported,480,Reported,435,Reported,1987,Reported
+B67318,CS catholique MonAvenir,2017-2018,906,784,806,659,3155,3155,3155,0,,Reported,906,Reported,784,Reported,806,Reported,659,Reported,3155,Reported
+B28118,CS public du Grand Nord de l'Ontario,2017-2018,157,132,134,175,598,598,598,0,,Reported,157,Reported,132,Reported,134,Reported,175,Reported,598,Reported
+B28100,CSD du Nord-Est de l'Ontario,2017-2018,105,81,98,176,460,460,460,0,,Reported,105,Reported,81,Reported,98,Reported,176,Reported,460,Reported
+B29114,CSDC Franco-Nord,2017-2018,164,222,209,225,820,820,820,0,,Reported,164,Reported,222,Reported,209,Reported,225,Reported,820,Reported
+B67326,CSDC de l'Est ontarien,2017-2018,655,645,679,678,2657,2657,2657,0,,Reported,655,Reported,645,Reported,679,Reported,678,Reported,2657,Reported
+B29130,CSDC des Aurores boréales,2017-2018,34,28,31,29,122,122,122,0,,Reported,34,Reported,28,Reported,31,Reported,29,Reported,122,Reported
+B29106,CSDC des Grandes Rivières,2017-2018,404,429,417,495,1745,1745,1745,0,,Reported,404,Reported,429,Reported,417,Reported,495,Reported,1745,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2017-2018,1399,1401,1303,1246,5349,5349,5349,0,,Reported,1399,Reported,1401,Reported,1303,Reported,1246,Reported,5349,Reported
+B29122,CSDC du Nouvel-Ontario,2017-2018,450,408,412,385,1655,1655,1655,0,,Reported,450,Reported,408,Reported,412,Reported,385,Reported,1655,Reported
+B67300,Conseil scolaire catholique Providence,2017-2018,509,467,438,447,1861,1861,1861,0,,Reported,509,Reported,467,Reported,438,Reported,447,Reported,1861,Reported
+B66311,CÉP de l'Est de l'Ontario,2017-2018,897,963,910,956,3726,3726,3726,0,,Reported,897,Reported,963,Reported,910,Reported,956,Reported,3726,Reported
+B66150,DSB Niagara,2017-2018,2767,2672,2819,3704,11962,11962,11962,0,,Reported,2767,Reported,2672,Reported,2819,Reported,3704,Reported,11962,Reported
+B28002,DSB Ontario North East,2017-2018,555,521,598,816,2490,2490,2490,0,,Reported,555,Reported,521,Reported,598,Reported,816,Reported,2490,Reported
+B67083,Dufferin-Peel CDSB,2017-2018,7340,7487,7833,8671,31331,31331,31331,0,,Reported,7340,Reported,7487,Reported,7833,Reported,8671,Reported,31331,Reported
+B67105,Durham CDSB,2017-2018,1590,1506,1585,1889,6570,6570,6570,0,,Reported,1590,Reported,1506,Reported,1585,Reported,1889,Reported,6570,Reported
+B66060,Durham DSB,2017-2018,5104,4978,5309,5773,21164,21164,21164,0,,Reported,5104,Reported,4978,Reported,5309,Reported,5773,Reported,21164,Reported
+B66168,Grand Erie DSB,2017-2018,1883,1832,2016,3006,8737,8737,8737,0,,Reported,1883,Reported,1832,Reported,2016,Reported,3006,Reported,8737,Reported
+B66028,Greater Essex County DSB,2017-2018,2901,2574,2802,3531,11808,11808,11808,0,,Reported,2901,Reported,2574,Reported,2802,Reported,3531,Reported,11808,Reported
+B67113,Halton CDSB,2017-2018,3090,2868,2905,3035,11898,11898,11898,0,,Reported,3090,Reported,2868,Reported,2905,Reported,3035,Reported,11898,Reported
+B66133,Halton DSB,2017-2018,4499,4483,4348,6081,19411,19411,19411,0,,Reported,4499,Reported,4483,Reported,4348,Reported,6081,Reported,19411,Reported
+B67121,Hamilton-Wentworth CDSB,2017-2018,2355,2376,2462,3569,10762,10762,10762,0,,Reported,2355,Reported,2376,Reported,2462,Reported,3569,Reported,10762,Reported
+B66141,Hamilton-Wentworth DSB,2017-2018,3247,3128,3426,4621,14422,14422,14422,0,,Reported,3247,Reported,3128,Reported,3426,Reported,4621,Reported,14422,Reported
+B66222,Hastings & Prince Edward DSB,2017-2018,1048,1157,1150,1377,4732,4732,4732,0,,Reported,1048,Reported,1157,Reported,1150,Reported,1377,Reported,4732,Reported
+B67016,Huron Perth CDSB,2017-2018,307,290,343,394,1334,1334,1334,0,,Reported,307,Reported,290,Reported,343,Reported,394,Reported,1334,Reported
+B29025,Huron-Superior CDSB,2017-2018,332,223,270,345,1170,1170,1170,0,,Reported,332,Reported,223,Reported,270,Reported,345,Reported,1170,Reported
+B15148,James Bay Lowlands SSB,2017-2018,32,30,25,76,163,163,163,0,,Reported,32,Reported,30,Reported,25,Reported,76,Reported,163,Reported
+B66079,Kawartha Pine Ridge DSB,2017-2018,2145,2193,2226,2952,9516,9516,9516,0,,Reported,2145,Reported,2193,Reported,2226,Reported,2952,Reported,9516,Reported
+B28045,Keewatin-Patricia DSB,2017-2018,431,435,483,673,2022,2022,2022,0,,Reported,431,Reported,435,Reported,483,Reported,673,Reported,2022,Reported
+B29050,Kenora CDSB,2017-2018,83,97,101,94,375,375,375,0,,Reported,83,Reported,97,Reported,101,Reported,94,Reported,375,Reported
+B28061,Lakehead DSB,2017-2018,640,610,676,795,2721,2721,2721,0,,Reported,640,Reported,610,Reported,676,Reported,795,Reported,2721,Reported
+B66036,Lambton Kent DSB,2017-2018,1522,1655,1833,2321,7331,7331,7331,0,,Reported,1522,Reported,1655,Reported,1833,Reported,2321,Reported,7331,Reported
+B66206,Limestone DSB,2017-2018,1370,1417,1461,2382,6630,6630,6630,0,,Reported,1370,Reported,1417,Reported,1461,Reported,2382,Reported,6630,Reported
+B67032,London District Catholic School Board,2017-2018,1570,1584,1547,2061,6762,6762,6762,0,,Reported,1570,Reported,1584,Reported,1547,Reported,2061,Reported,6762,Reported
+B28037,Near North DSB,2017-2018,744,743,826,969,3282,3282,3282,0,,Reported,744,Reported,743,Reported,826,Reported,969,Reported,3282,Reported
+B67156,Niagara CDSB,2017-2018,1575,1599,1704,2103,6981,6981,6981,0,,Reported,1575,Reported,1599,Reported,1704,Reported,2103,Reported,6981,Reported
+B29017,Nipissing-Parry Sound CDSB,2017-2018,193,195,179,242,809,809,809,0,,Reported,193,Reported,195,Reported,179,Reported,242,Reported,809,Reported
+B29009,Northeastern CDSB,2017-2018,103,95,100,148,446,446,446,0,,Reported,103,Reported,95,Reported,100,Reported,148,Reported,446,Reported
+B67180,Ottawa CDSB,2017-2018,3218,3253,3336,3744,13551,13551,13551,0,,Reported,3218,Reported,3253,Reported,3336,Reported,3744,Reported,13551,Reported
+B66184,Ottawa-Carleton DSB,2017-2018,5456,5422,5513,8046,24437,24437,24437,0,,Reported,5456,Reported,5422,Reported,5513,Reported,8046,Reported,24437,Reported
+B66125,Peel DSB,2017-2018,9909,9617,10157,12396,42079,42079,42079,0,,Reported,9909,Reported,9617,Reported,10157,Reported,12396,Reported,42079,Reported
+B67067,Peterborough Victoria Northumberland Clarington CDSB,2017-2018,1185,1132,1184,1205,4706,4706,4706,0,,Reported,1185,Reported,1132,Reported,1184,Reported,1205,Reported,4706,Reported
+B28029,Rainbow DSB,2017-2018,945,945,1090,1633,4613,4613,4613,0,,Reported,945,Reported,945,Reported,1090,Reported,1633,Reported,4613,Reported
+B28053,Rainy River DSB,2017-2018,222,226,227,261,936,936,936,0,,Reported,222,Reported,226,Reported,227,Reported,261,Reported,936,Reported
+B67199,Renfrew County CDSB,2017-2018,257,288,249,303,1097,1097,1097,0,,Reported,257,Reported,288,Reported,249,Reported,303,Reported,1097,Reported
+B66214,Renfrew County DSB,2017-2018,715,714,772,1034,3235,3235,3235,0,,Reported,715,Reported,714,Reported,772,Reported,1034,Reported,3235,Reported
+B66109,Simcoe County DSB,2017-2018,3684,3571,3821,4498,15574,15574,15574,0,,Reported,3684,Reported,3571,Reported,3821,Reported,4498,Reported,15574,Reported
+B67091,Simcoe Muskoka CDSB,2017-2018,1726,1688,1668,1790,6872,6872,6872,0,,Reported,1726,Reported,1688,Reported,1668,Reported,1790,Reported,6872,Reported
+B67040,St Clair CDSB,2017-2018,675,602,545,750,2572,2572,2572,0,,Reported,675,Reported,602,Reported,545,Reported,750,Reported,2572,Reported
+B29033,Sudbury CDSB,2017-2018,440,452,456,573,1921,1921,1921,0,,Reported,440,Reported,452,Reported,456,Reported,573,Reported,1921,Reported
+B28070,Superior-Greenstone DSB,2017-2018,170,168,170,201,709,709,709,0,,Reported,170,Reported,168,Reported,170,Reported,201,Reported,709,Reported
+B66044,Thames Valley DSB,2017-2018,5295,5322,5529,7598,23744,23744,23744,0,,Reported,5295,Reported,5322,Reported,5529,Reported,7598,Reported,23744,Reported
+B29068,Thunder Bay CDSB,2017-2018,553,568,547,601,2269,2269,2269,0,,Reported,553,Reported,568,Reported,547,Reported,601,Reported,2269,Reported
+B67059,Toronto CDSB,2017-2018,6596,6821,7304,8904,29625,29625,29625,0,,Reported,6596,Reported,6821,Reported,7304,Reported,8904,Reported,29625,Reported
+B66052,Toronto DSB,2017-2018,16088,16610,16998,23718,73414,73414,73414,0,,Reported,16088,Reported,16610,Reported,16998,Reported,23718,Reported,73414,Reported
+B66087,Trillium Lakelands DSB,2017-2018,1338,1232,1376,1829,5775,5775,5775,0,,Reported,1338,Reported,1232,Reported,1376,Reported,1829,Reported,5775,Reported
+B66192,Upper Canada DSB,2017-2018,1968,1883,2126,3200,9177,9177,9177,0,,Reported,1968,Reported,1883,Reported,2126,Reported,3200,Reported,9177,Reported
+B66117,Upper Grand DSB,2017-2018,2549,2526,2669,3744,11488,11488,11488,0,,Reported,2549,Reported,2526,Reported,2669,Reported,3744,Reported,11488,Reported
+B67148,Waterloo CDSB,2017-2018,1617,1618,1540,1987,6762,6762,6762,0,,Reported,1617,Reported,1618,Reported,1540,Reported,1987,Reported,6762,Reported
+B66176,Waterloo Region DSB,2017-2018,4597,4410,4707,6237,19951,19951,19951,0,,Reported,4597,Reported,4410,Reported,4707,Reported,6237,Reported,19951,Reported
+B67130,Wellington CDSB,2017-2018,549,550,565,759,2423,2423,2423,0,,Reported,549,Reported,550,Reported,565,Reported,759,Reported,2423,Reported
+B67024,Windsor-Essex CDSB,2017-2018,1728,1809,1859,1927,7323,7323,7323,0,,Reported,1728,Reported,1809,Reported,1859,Reported,1927,Reported,7323,Reported
+B67075,York CDSB,2017-2018,4159,4535,4674,4714,18082,18082,18082,0,,Reported,4159,Reported,4535,Reported,4674,Reported,4714,Reported,18082,Reported
+B66095,York Region DSB,2017-2018,9293,9555,9897,11454,40199,40199,40199,0,,Reported,9293,Reported,9555,Reported,9897,Reported,11454,Reported,40199,Reported
+B28010,Algoma DSB,2018-2019,765,725,735,1040,3260,3265,3260,-5,Published total differs from sum of published grade counts,Reported,765,Reported,725,Reported,735,Reported,1040,Reported,3260,Reported
+B67202,Algonquin and Lakeshore CDSB,2018-2019,825,810,1045,1120,3800,3800,3800,0,,Reported,825,Reported,810,Reported,1045,Reported,1120,Reported,3800,Reported
+B66010,Avon Maitland DSB,2018-2019,1145,1195,1350,1820,5515,5510,5515,5,Published total differs from sum of published grade counts,Reported,1145,Reported,1195,Reported,1350,Reported,1820,Reported,5515,Reported
+B66001,Bluewater DSB,2018-2019,1000,985,1025,1515,4525,4525,4525,0,,Reported,1000,Reported,985,Reported,1025,Reported,1515,Reported,4525,Reported
+B67164,Brant Haldimand Norfolk CDSB,2018-2019,910,835,820,1055,3625,3620,3625,5,Published total differs from sum of published grade counts,Reported,910,Reported,835,Reported,820,Reported,1055,Reported,3625,Reported
+B67008,Bruce-Grey CDSB,2018-2019,400,380,360,510,1650,1650,1650,0,,Reported,400,Reported,380,Reported,360,Reported,510,Reported,1650,Reported
+B67172,CDSB of Eastern Ontario,2018-2019,905,1025,905,1070,3905,3905,3905,0,,Reported,905,Reported,1025,Reported,905,Reported,1070,Reported,3905,Reported
+B66303,CS Viamonde,2018-2019,580,545,460,500,2080,2085,2080,-5,Published total differs from sum of published grade counts,Reported,580,Reported,545,Reported,460,Reported,500,Reported,2080,Reported
+B67318,CS catholique MonAvenir,2018-2019,910,845,760,815,3330,3330,3330,0,,Reported,910,Reported,845,Reported,760,Reported,815,Reported,3330,Reported
+B28118,CS public du Grand Nord de l'Ontario,2018-2019,170,145,135,190,640,640,640,0,,Reported,170,Reported,145,Reported,135,Reported,190,Reported,640,Reported
+B28100,CSD du Nord-Est de l'Ontario,2018-2019,85,95,75,160,415,415,415,0,,Reported,85,Reported,95,Reported,75,Reported,160,Reported,415,Reported
+B29114,CSDC Franco-Nord,2018-2019,195,165,220,235,815,815,815,0,,Reported,195,Reported,165,Reported,220,Reported,235,Reported,815,Reported
+B67326,CSDC de l'Est ontarien,2018-2019,670,650,625,690,2635,2635,2635,0,,Reported,670,Reported,650,Reported,625,Reported,690,Reported,2635,Reported
+B29130,CSDC des Aurores boréales,2018-2019,35,35,25,30,130,125,130,5,Published total differs from sum of published grade counts,Reported,35,Reported,35,Reported,25,Reported,30,Reported,130,Reported
+B29106,CSDC des Grandes Rivières,2018-2019,375,390,420,465,1650,1650,1650,0,,Reported,375,Reported,390,Reported,420,Reported,465,Reported,1650,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2018-2019,1595,1410,1390,1305,5700,5700,5700,0,,Reported,1595,Reported,1410,Reported,1390,Reported,1305,Reported,5700,Reported
+B29122,CSDC du Nouvel-Ontario,2018-2019,440,445,395,410,1695,1690,1695,5,Published total differs from sum of published grade counts,Reported,440,Reported,445,Reported,395,Reported,410,Reported,1695,Reported
+B67300,Conseil scolaire catholique Providence,2018-2019,525,485,460,480,1950,1950,1950,0,,Reported,525,Reported,485,Reported,460,Reported,480,Reported,1950,Reported
+B66311,CÉP de l'Est de l'Ontario,2018-2019,955,895,1065,970,3885,3885,3885,0,,Reported,955,Reported,895,Reported,1065,Reported,970,Reported,3885,Reported
+B66150,DSB Niagara,2018-2019,2855,2845,2730,3720,12150,12150,12150,0,,Reported,2855,Reported,2845,Reported,2730,Reported,3720,Reported,12150,Reported
+B28002,DSB Ontario North East,2018-2019,560,575,520,805,2460,2460,2460,0,,Reported,560,Reported,575,Reported,520,Reported,805,Reported,2460,Reported
+B67083,Dufferin-Peel CDSB,2018-2019,7670,7470,7540,8730,31405,31410,31405,-5,Published total differs from sum of published grade counts,Reported,7670,Reported,7470,Reported,7540,Reported,8730,Reported,31405,Reported
+B67105,Durham CDSB,2018-2019,1605,1640,1525,1705,6475,6475,6475,0,,Reported,1605,Reported,1640,Reported,1525,Reported,1705,Reported,6475,Reported
+B66060,Durham DSB,2018-2019,5085,5165,5050,6015,21315,21315,21315,0,,Reported,5085,Reported,5165,Reported,5050,Reported,6015,Reported,21315,Reported
+B66168,Grand Erie DSB,2018-2019,1775,1910,1855,2970,8515,8510,8515,5,Published total differs from sum of published grade counts,Reported,1775,Reported,1910,Reported,1855,Reported,2970,Reported,8515,Reported
+B66028,Greater Essex County DSB,2018-2019,2885,2760,2655,3520,11820,11820,11820,0,,Reported,2885,Reported,2760,Reported,2655,Reported,3520,Reported,11820,Reported
+B67113,Halton CDSB,2018-2019,3300,3185,2905,3410,12800,12800,12800,0,,Reported,3300,Reported,3185,Reported,2905,Reported,3410,Reported,12800,Reported
+B66133,Halton DSB,2018-2019,4525,4590,4580,5980,19675,19675,19675,0,,Reported,4525,Reported,4590,Reported,4580,Reported,5980,Reported,19675,Reported
+B67121,Hamilton-Wentworth CDSB,2018-2019,2450,2395,2405,3640,10890,10890,10890,0,,Reported,2450,Reported,2395,Reported,2405,Reported,3640,Reported,10890,Reported
+B66141,Hamilton-Wentworth DSB,2018-2019,3165,3290,3160,4530,14145,14145,14145,0,,Reported,3165,Reported,3290,Reported,3160,Reported,4530,Reported,14145,Reported
+B66222,Hastings & Prince Edward DSB,2018-2019,1145,1110,1190,1265,4710,4710,4710,0,,Reported,1145,Reported,1110,Reported,1190,Reported,1265,Reported,4710,Reported
+B67016,Huron Perth CDSB,2018-2019,345,320,290,425,1375,1380,1375,-5,Published total differs from sum of published grade counts,Reported,345,Reported,320,Reported,290,Reported,425,Reported,1375,Reported
+B29025,Huron-Superior CDSB,2018-2019,280,245,210,345,1080,1080,1080,0,,Reported,280,Reported,245,Reported,210,Reported,345,Reported,1080,Reported
+B15148,James Bay Lowlands SSB,2018-2019,45,30,30,55,165,160,165,5,Published total differs from sum of published grade counts,Reported,45,Reported,30,Reported,30,Reported,55,Reported,165,Reported
+B66079,Kawartha Pine Ridge DSB,2018-2019,2210,2145,2195,3040,9595,9590,9595,5,Published total differs from sum of published grade counts,Reported,2210,Reported,2145,Reported,2195,Reported,3040,Reported,9595,Reported
+B28045,Keewatin-Patricia DSB,2018-2019,400,445,435,695,1975,1975,1975,0,,Reported,400,Reported,445,Reported,435,Reported,695,Reported,1975,Reported
+B29050,Kenora CDSB,2018-2019,100,80,100,120,395,400,395,-5,Published total differs from sum of published grade counts,Reported,100,Reported,80,Reported,100,Reported,120,Reported,395,Reported
+B28061,Lakehead DSB,2018-2019,600,655,610,785,2650,2650,2650,0,,Reported,600,Reported,655,Reported,610,Reported,785,Reported,2650,Reported
+B66036,Lambton Kent DSB,2018-2019,1665,1595,1660,2450,7365,7370,7365,-5,Published total differs from sum of published grade counts,Reported,1665,Reported,1595,Reported,1660,Reported,2450,Reported,7365,Reported
+B66206,Limestone DSB,2018-2019,1360,1405,1460,2325,6550,6550,6550,0,,Reported,1360,Reported,1405,Reported,1460,Reported,2325,Reported,6550,Reported
+B67032,London District Catholic School Board,2018-2019,1640,1640,1630,2070,6980,6980,6980,0,,Reported,1640,Reported,1640,Reported,1630,Reported,2070,Reported,6980,Reported
+B28037,Near North DSB,2018-2019,745,745,765,990,3245,3245,3245,0,,Reported,745,Reported,745,Reported,765,Reported,990,Reported,3245,Reported
+B67156,Niagara CDSB,2018-2019,1550,1560,1585,2120,6810,6815,6810,-5,Published total differs from sum of published grade counts,Reported,1550,Reported,1560,Reported,1585,Reported,2120,Reported,6810,Reported
+B29017,Nipissing-Parry Sound CDSB,2018-2019,205,210,195,225,830,835,830,-5,Published total differs from sum of published grade counts,Reported,205,Reported,210,Reported,195,Reported,225,Reported,830,Reported
+B29009,Northeastern CDSB,2018-2019,95,100,90,145,430,430,430,0,,Reported,95,Reported,100,Reported,90,Reported,145,Reported,430,Reported
+B67180,Ottawa CDSB,2018-2019,3245,3480,3285,3925,13930,13935,13930,-5,Published total differs from sum of published grade counts,Reported,3245,Reported,3480,Reported,3285,Reported,3925,Reported,13930,Reported
+B66184,Ottawa-Carleton DSB,2018-2019,5430,5695,5690,8370,25180,25185,25180,-5,Published total differs from sum of published grade counts,Reported,5430,Reported,5695,Reported,5690,Reported,8370,Reported,25180,Reported
+B66125,Peel DSB,2018-2019,10060,10015,9780,12640,42490,42495,42490,-5,Published total differs from sum of published grade counts,Reported,10060,Reported,10015,Reported,9780,Reported,12640,Reported,42490,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2018-2019,1160,1165,1095,1290,4710,4710,4710,0,,Reported,1160,Reported,1165,Reported,1095,Reported,1290,Reported,4710,Reported
+B28029,Rainbow DSB,2018-2019,980,985,945,1625,4535,4535,4535,0,,Reported,980,Reported,985,Reported,945,Reported,1625,Reported,4535,Reported
+B28053,Rainy River DSB,2018-2019,240,210,220,255,920,925,920,-5,Published total differs from sum of published grade counts,Reported,240,Reported,210,Reported,220,Reported,255,Reported,920,Reported
+B67199,Renfrew County CDSB,2018-2019,275,265,275,315,1130,1130,1130,0,,Reported,275,Reported,265,Reported,275,Reported,315,Reported,1130,Reported
+B66214,Renfrew County DSB,2018-2019,705,705,705,1065,3175,3180,3175,-5,Published total differs from sum of published grade counts,Reported,705,Reported,705,Reported,705,Reported,1065,Reported,3175,Reported
+B66109,Simcoe County DSB,2018-2019,3690,3820,3595,4595,15695,15700,15695,-5,Published total differs from sum of published grade counts,Reported,3690,Reported,3820,Reported,3595,Reported,4595,Reported,15695,Reported
+B67091,Simcoe Muskoka CDSB,2018-2019,1720,1730,1680,1845,6970,6975,6970,-5,Published total differs from sum of published grade counts,Reported,1720,Reported,1730,Reported,1680,Reported,1845,Reported,6970,Reported
+B67040,St Clair CDSB,2018-2019,630,665,590,710,2595,2595,2595,0,,Reported,630,Reported,665,Reported,590,Reported,710,Reported,2595,Reported
+B29033,Sudbury CDSB,2018-2019,405,415,455,540,1815,1815,1815,0,,Reported,405,Reported,415,Reported,455,Reported,540,Reported,1815,Reported
+B28070,Superior-Greenstone DSB,2018-2019,170,160,155,190,675,675,675,0,,Reported,170,Reported,160,Reported,155,Reported,190,Reported,675,Reported
+B66044,Thames Valley DSB,2018-2019,5460,5385,5325,7720,23890,23890,23890,0,,Reported,5460,Reported,5385,Reported,5325,Reported,7720,Reported,23890,Reported
+B29068,Thunder Bay CDSB,2018-2019,510,535,540,610,2195,2195,2195,0,,Reported,510,Reported,535,Reported,540,Reported,610,Reported,2195,Reported
+B67059,Toronto CDSB,2018-2019,6585,6785,6910,8920,29200,29200,29200,0,,Reported,6585,Reported,6785,Reported,6910,Reported,8920,Reported,29200,Reported
+B66052,Toronto DSB,2018-2019,16345,16460,16935,23170,72910,72910,72910,0,,Reported,16345,Reported,16460,Reported,16935,Reported,23170,Reported,72910,Reported
+B66087,Trillium Lakelands DSB,2018-2019,1320,1320,1245,1800,5685,5685,5685,0,,Reported,1320,Reported,1320,Reported,1245,Reported,1800,Reported,5685,Reported
+B66192,Upper Canada DSB,2018-2019,1940,2010,2015,3215,9175,9180,9175,-5,Published total differs from sum of published grade counts,Reported,1940,Reported,2010,Reported,2015,Reported,3215,Reported,9175,Reported
+B66117,Upper Grand DSB,2018-2019,2575,2640,2555,3740,11515,11510,11515,5,Published total differs from sum of published grade counts,Reported,2575,Reported,2640,Reported,2555,Reported,3740,Reported,11515,Reported
+B67148,Waterloo CDSB,2018-2019,1650,1650,1650,2000,6955,6950,6955,5,Published total differs from sum of published grade counts,Reported,1650,Reported,1650,Reported,1650,Reported,2000,Reported,6955,Reported
+B66176,Waterloo Region DSB,2018-2019,4725,4665,4480,6440,20310,20310,20310,0,,Reported,4725,Reported,4665,Reported,4480,Reported,6440,Reported,20310,Reported
+B67130,Wellington CDSB,2018-2019,520,545,560,790,2420,2415,2420,5,Published total differs from sum of published grade counts,Reported,520,Reported,545,Reported,560,Reported,790,Reported,2420,Reported
+B67024,Windsor-Essex CDSB,2018-2019,1745,1765,1885,1960,7355,7355,7355,0,,Reported,1745,Reported,1765,Reported,1885,Reported,1960,Reported,7355,Reported
+B67075,York CDSB,2018-2019,4325,4260,4560,4890,18035,18035,18035,0,,Reported,4325,Reported,4260,Reported,4560,Reported,4890,Reported,18035,Reported
+B66095,York Region DSB,2018-2019,9670,9760,10005,11550,40985,40985,40985,0,,Reported,9670,Reported,9760,Reported,10005,Reported,11550,Reported,40985,Reported
+N/A,Provincial Total,2018-2019,146805,147265,146775,190610,631455,631455,631455,0,,Reported,146805,Reported,147265,Reported,146775,Reported,190610,Reported,631455,Reported
+B28010,Algoma DSB,2019-2020,760,760,720,1020,3260,3260,3260,0,,Reported,760,Reported,760,Reported,720,Reported,1020,Reported,3260,Reported
+B67202,Algonquin and Lakeshore CDSB,2019-2020,870,835,990,1235,3930,3930,3930,0,,Reported,870,Reported,835,Reported,990,Reported,1235,Reported,3930,Reported
+B66010,Avon Maitland DSB,2019-2020,1130,1160,1235,1685,5210,5210,5210,0,,Reported,1130,Reported,1160,Reported,1235,Reported,1685,Reported,5210,Reported
+B66001,Bluewater DSB,2019-2020,1080,1035,990,1365,4470,4470,4470,0,,Reported,1080,Reported,1035,Reported,990,Reported,1365,Reported,4470,Reported
+B67164,Brant Haldimand Norfolk CDSB,2019-2020,865,925,840,1070,3705,3700,3705,5,Published total differs from sum of published grade counts,Reported,865,Reported,925,Reported,840,Reported,1070,Reported,3705,Reported
+B67008,Bruce-Grey CDSB,2019-2020,375,405,390,490,1660,1660,1660,0,,Reported,375,Reported,405,Reported,390,Reported,490,Reported,1660,Reported
+B67172,CDSB of Eastern Ontario,2019-2020,980,930,1000,1030,3940,3940,3940,0,,Reported,980,Reported,930,Reported,1000,Reported,1030,Reported,3940,Reported
+B66311,CEP de l'Est de l'Ontario,2019-2020,1050,1020,910,1040,4020,4020,4020,0,,Reported,1050,Reported,1020,Reported,910,Reported,1040,Reported,4020,Reported
+B66303,CS Viamonde,2019-2020,620,570,515,490,2195,2195,2195,0,,Reported,620,Reported,570,Reported,515,Reported,490,Reported,2195,Reported
+B67318,CS catholique MonAvenir,2019-2020,1080,875,835,765,3555,3555,3555,0,,Reported,1080,Reported,875,Reported,835,Reported,765,Reported,3555,Reported
+B28118,CS public du Grand Nord de l'Ontario,2019-2020,155,160,165,180,660,660,660,0,,Reported,155,Reported,160,Reported,165,Reported,180,Reported,660,Reported
+B28100,CS public du Nord-Est de l'Ontario,2019-2020,90,80,95,115,380,380,380,0,,Reported,90,Reported,80,Reported,95,Reported,115,Reported,380,Reported
+B29114,CSDC Franco-Nord,2019-2020,180,195,160,235,770,770,770,0,,Reported,180,Reported,195,Reported,160,Reported,235,Reported,770,Reported
+B67326,CSDC de l'Est ontarien,2019-2020,675,655,635,660,2625,2625,2625,0,,Reported,675,Reported,655,Reported,635,Reported,660,Reported,2625,Reported
+B29130,CSDC des Aurores boreales,2019-2020,40,30,35,30,135,135,135,0,,Reported,40,Reported,30,Reported,35,Reported,30,Reported,135,Reported
+B29106,CSDC des Grandes Rivieres,2019-2020,375,360,380,515,1630,1630,1630,0,,Reported,375,Reported,360,Reported,380,Reported,515,Reported,1630,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2019-2020,1615,1585,1425,1410,6030,6035,6030,-5,Published total differs from sum of published grade counts,Reported,1615,Reported,1585,Reported,1425,Reported,1410,Reported,6030,Reported
+B29122,CSDC du Nouvel-Ontario,2019-2020,400,440,425,395,1660,1660,1660,0,,Reported,400,Reported,440,Reported,425,Reported,395,Reported,1660,Reported
+B67300,Conseil scolaire catholique Providence,2019-2020,545,510,470,510,2035,2035,2035,0,,Reported,545,Reported,510,Reported,470,Reported,510,Reported,2035,Reported
+B66150,DSB Niagara,2019-2020,2755,2900,2855,3545,12055,12055,12055,0,,Reported,2755,Reported,2900,Reported,2855,Reported,3545,Reported,12055,Reported
+B28002,DSB Ontario North East,2019-2020,540,560,560,720,2385,2380,2385,5,Published total differs from sum of published grade counts,Reported,540,Reported,560,Reported,560,Reported,720,Reported,2385,Reported
+B67083,Dufferin-Peel CDSB,2019-2020,7400,7765,7440,8270,30870,30875,30870,-5,Published total differs from sum of published grade counts,Reported,7400,Reported,7765,Reported,7440,Reported,8270,Reported,30870,Reported
+B67105,Durham CDSB,2019-2020,1650,1625,1670,1645,6590,6590,6590,0,,Reported,1650,Reported,1625,Reported,1670,Reported,1645,Reported,6590,Reported
+B66060,Durham DSB,2019-2020,5245,5145,5220,5745,21360,21355,21360,5,Published total differs from sum of published grade counts,Reported,5245,Reported,5145,Reported,5220,Reported,5745,Reported,21360,Reported
+B66168,Grand Erie DSB,2019-2020,1795,1825,1920,2695,8235,8235,8235,0,,Reported,1795,Reported,1825,Reported,1920,Reported,2695,Reported,8235,Reported
+B66028,Greater Essex County DSB,2019-2020,2935,2735,2825,3320,11815,11815,11815,0,,Reported,2935,Reported,2735,Reported,2825,Reported,3320,Reported,11815,Reported
+B67113,Halton CDSB,2019-2020,3310,3330,3210,3420,13270,13270,13270,0,,Reported,3310,Reported,3330,Reported,3210,Reported,3420,Reported,13270,Reported
+B66133,Halton DSB,2019-2020,4615,4675,4705,6080,20075,20075,20075,0,,Reported,4615,Reported,4675,Reported,4705,Reported,6080,Reported,20075,Reported
+B67121,Hamilton-Wentworth CDSB,2019-2020,2435,2495,2405,3715,11050,11050,11050,0,,Reported,2435,Reported,2495,Reported,2405,Reported,3715,Reported,11050,Reported
+B66141,Hamilton-Wentworth DSB,2019-2020,3210,3200,3325,4200,13935,13935,13935,0,,Reported,3210,Reported,3200,Reported,3325,Reported,4200,Reported,13935,Reported
+B66222,Hastings & Prince Edward DSB,2019-2020,1065,1175,1095,1280,4610,4615,4610,-5,Published total differs from sum of published grade counts,Reported,1065,Reported,1175,Reported,1095,Reported,1280,Reported,4610,Reported
+B67016,Huron Perth CDSB,2019-2020,330,345,310,365,1350,1350,1350,0,,Reported,330,Reported,345,Reported,310,Reported,365,Reported,1350,Reported
+B29025,Huron-Superior CDSB,2019-2020,265,205,240,290,1000,1000,1000,0,,Reported,265,Reported,205,Reported,240,Reported,290,Reported,1000,Reported
+B15148,James Bay Lowlands SSB,2019-2020,40,40,35,65,180,180,180,0,,Reported,40,Reported,40,Reported,35,Reported,65,Reported,180,Reported
+B66079,Kawartha Pine Ridge DSB,2019-2020,2205,2185,2160,2960,9510,9510,9510,0,,Reported,2205,Reported,2185,Reported,2160,Reported,2960,Reported,9510,Reported
+B28045,Keewatin-Patricia DSB,2019-2020,435,405,440,615,1890,1895,1890,-5,Published total differs from sum of published grade counts,Reported,435,Reported,405,Reported,440,Reported,615,Reported,1890,Reported
+B29050,Kenora CDSB,2019-2020,90,90,75,110,365,365,365,0,,Reported,90,Reported,90,Reported,75,Reported,110,Reported,365,Reported
+B28061,Lakehead DSB,2019-2020,640,605,630,710,2585,2585,2585,0,,Reported,640,Reported,605,Reported,630,Reported,710,Reported,2585,Reported
+B66036,Lambton Kent DSB,2019-2020,1595,1730,1605,2205,7140,7135,7140,5,Published total differs from sum of published grade counts,Reported,1595,Reported,1730,Reported,1605,Reported,2205,Reported,7140,Reported
+B66206,Limestone DSB,2019-2020,1365,1395,1435,2255,6445,6450,6445,-5,Published total differs from sum of published grade counts,Reported,1365,Reported,1395,Reported,1435,Reported,2255,Reported,6445,Reported
+B67032,London District Catholic School Board,2019-2020,1780,1695,1705,2085,7265,7265,7265,0,,Reported,1780,Reported,1695,Reported,1705,Reported,2085,Reported,7265,Reported
+B28037,Near North DSB,2019-2020,735,775,750,905,3170,3165,3170,5,Published total differs from sum of published grade counts,Reported,735,Reported,775,Reported,750,Reported,905,Reported,3170,Reported
+B67156,Niagara CDSB,2019-2020,1535,1550,1560,1995,6640,6640,6640,0,,Reported,1535,Reported,1550,Reported,1560,Reported,1995,Reported,6640,Reported
+B29017,Nipissing-Parry Sound CDSB,2019-2020,230,205,205,230,865,870,865,-5,Published total differs from sum of published grade counts,Reported,230,Reported,205,Reported,205,Reported,230,Reported,865,Reported
+B29009,Northeastern CDSB,2019-2020,90,80,100,130,400,400,400,0,,Reported,90,Reported,80,Reported,100,Reported,130,Reported,400,Reported
+B67180,Ottawa CSB,2019-2020,3330,3495,3470,3935,14230,14230,14230,0,,Reported,3330,Reported,3495,Reported,3470,Reported,3935,Reported,14230,Reported
+B66184,Ottawa-Carleton DSB,2019-2020,5295,5660,5790,8135,24880,24880,24880,0,,Reported,5295,Reported,5660,Reported,5790,Reported,8135,Reported,24880,Reported
+B66125,Peel DSB,2019-2020,10395,10090,10060,12125,42670,42670,42670,0,,Reported,10395,Reported,10090,Reported,10060,Reported,12125,Reported,42670,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2019-2020,1140,1145,1150,1205,4645,4640,4645,5,Published total differs from sum of published grade counts,Reported,1140,Reported,1145,Reported,1150,Reported,1205,Reported,4645,Reported
+B28029,Rainbow DSB,2019-2020,990,1005,1015,1475,4490,4485,4490,5,Published total differs from sum of published grade counts,Reported,990,Reported,1005,Reported,1015,Reported,1475,Reported,4490,Reported
+B28053,Rainy River DSB,2019-2020,240,240,200,245,925,925,925,0,,Reported,240,Reported,240,Reported,200,Reported,245,Reported,925,Reported
+B67199,Renfrew County CDSB,2019-2020,280,270,265,335,1145,1150,1145,-5,Published total differs from sum of published grade counts,Reported,280,Reported,270,Reported,265,Reported,335,Reported,1145,Reported
+B66214,Renfrew County DSB,2019-2020,650,715,745,960,3070,3070,3070,0,,Reported,650,Reported,715,Reported,745,Reported,960,Reported,3070,Reported
+B66109,Simcoe County DSB,2019-2020,3775,3810,3840,4345,15765,15770,15765,-5,Published total differs from sum of published grade counts,Reported,3775,Reported,3810,Reported,3840,Reported,4345,Reported,15765,Reported
+B67091,Simcoe Muskoka CDSB,2019-2020,1725,1710,1690,1875,7000,7000,7000,0,,Reported,1725,Reported,1710,Reported,1690,Reported,1875,Reported,7000,Reported
+B67040,St Clair CDSB,2019-2020,630,625,650,750,2660,2655,2660,5,Published total differs from sum of published grade counts,Reported,630,Reported,625,Reported,650,Reported,750,Reported,2660,Reported
+B29033,Sudbury CDSB,2019-2020,475,390,415,540,1815,1820,1815,-5,Published total differs from sum of published grade counts,Reported,475,Reported,390,Reported,415,Reported,540,Reported,1815,Reported
+B28070,Superior-Greenstone DSB,2019-2020,160,160,150,200,670,670,670,0,,Reported,160,Reported,160,Reported,150,Reported,200,Reported,670,Reported
+B66044,Thames Valley DSB,2019-2020,5360,5540,5450,7605,23955,23955,23955,0,,Reported,5360,Reported,5540,Reported,5450,Reported,7605,Reported,23955,Reported
+B29068,Thunder Bay CDSB,2019-2020,570,515,530,630,2245,2245,2245,0,,Reported,570,Reported,515,Reported,530,Reported,630,Reported,2245,Reported
+B67059,Toronto CDSB,2019-2020,6570,6685,6815,8445,28515,28515,28515,0,,Reported,6570,Reported,6685,Reported,6815,Reported,8445,Reported,28515,Reported
+B66052,Toronto DSB,2019-2020,16450,16765,16755,22560,72535,72530,72535,5,Published total differs from sum of published grade counts,Reported,16450,Reported,16765,Reported,16755,Reported,22560,Reported,72535,Reported
+B66087,Trillium Lakelands DSB,2019-2020,1300,1330,1305,1695,5630,5630,5630,0,,Reported,1300,Reported,1330,Reported,1305,Reported,1695,Reported,5630,Reported
+B66192,Upper Canada DSB,2019-2020,1910,2045,2110,2900,8965,8965,8965,0,,Reported,1910,Reported,2045,Reported,2110,Reported,2900,Reported,8965,Reported
+B66117,Upper Grand DSB,2019-2020,2580,2620,2680,3495,11375,11375,11375,0,,Reported,2580,Reported,2620,Reported,2680,Reported,3495,Reported,11375,Reported
+B67148,Waterloo CDSB,2019-2020,1715,1685,1695,2115,7215,7210,7215,5,Published total differs from sum of published grade counts,Reported,1715,Reported,1685,Reported,1695,Reported,2115,Reported,7215,Reported
+B66176,Waterloo Region DSB,2019-2020,4730,4780,4685,6130,20325,20325,20325,0,,Reported,4730,Reported,4780,Reported,4685,Reported,6130,Reported,20325,Reported
+B67130,Wellington CDSB,2019-2020,540,525,560,745,2370,2370,2370,0,,Reported,540,Reported,525,Reported,560,Reported,745,Reported,2370,Reported
+B67024,Windsor-Essex CDSB,2019-2020,1910,1755,1725,2245,7640,7635,7640,5,Published total differs from sum of published grade counts,Reported,1910,Reported,1755,Reported,1725,Reported,2245,Reported,7640,Reported
+B67075,York CDSB,2019-2020,4540,4430,4310,4825,18100,18105,18100,-5,Published total differs from sum of published grade counts,Reported,4540,Reported,4430,Reported,4310,Reported,4825,Reported,18100,Reported
+B66095,York Region DSB,2019-2020,9515,10050,10045,11565,41170,41175,41170,-5,Published total differs from sum of published grade counts,Reported,9515,Reported,10050,Reported,10045,Reported,11565,Reported,41170,Reported
+N/A,Provincial Total,2019-2020,147945,149310,148775,184880,630915,630910,630915,5,Published total differs from sum of published grade counts,Reported,147945,Reported,149310,Reported,148775,Reported,184880,Reported,630915,Reported
+B28010,Algoma DSB,2020-2021,840,770,750,935,3295,3295,3295,0,,Reported,840,Reported,770,Reported,750,Reported,935,Reported,3295,Reported
+B67202,Algonquin and Lakeshore CDSB,2020-2021,860,850,1025,1165,3900,3900,3900,0,,Reported,860,Reported,850,Reported,1025,Reported,1165,Reported,3900,Reported
+B66010,Avon Maitland DSB,2020-2021,1090,1120,1125,1560,4895,4895,4895,0,,Reported,1090,Reported,1120,Reported,1125,Reported,1560,Reported,4895,Reported
+B66001,Bluewater DSB,2020-2021,1085,1090,1015,1320,4510,4510,4510,0,,Reported,1085,Reported,1090,Reported,1015,Reported,1320,Reported,4510,Reported
+B67164,Brant Haldimand Norfolk CDSB,2020-2021,960,870,910,1065,3805,3805,3805,0,,Reported,960,Reported,870,Reported,910,Reported,1065,Reported,3805,Reported
+B67008,Bruce-Grey CDSB,2020-2021,325,370,400,515,1610,1610,1610,0,,Reported,325,Reported,370,Reported,400,Reported,515,Reported,1610,Reported
+B67172,CDSB of Eastern Ontario,2020-2021,970,990,915,1060,3935,3935,3935,0,,Reported,970,Reported,990,Reported,915,Reported,1060,Reported,3935,Reported
+B66303,CS Viamonde,2020-2021,665,600,555,550,2365,2370,2365,-5,Published total differs from sum of published grade counts,Reported,665,Reported,600,Reported,555,Reported,550,Reported,2365,Reported
+B67318,CS catholique MonAvenir,2020-2021,1050,1050,855,855,3810,3810,3810,0,,Reported,1050,Reported,1050,Reported,855,Reported,855,Reported,3810,Reported
+B28118,CS public du Grand Nord de l'Ontario,2020-2021,190,145,160,210,710,705,710,5,Published total differs from sum of published grade counts,Reported,190,Reported,145,Reported,160,Reported,210,Reported,710,Reported
+B28100,CS public du Nord-Est de l'Ontario,2020-2021,100,90,80,120,390,390,390,0,,Reported,100,Reported,90,Reported,80,Reported,120,Reported,390,Reported
+B29114,CSDC Franco-Nord,2020-2021,200,175,190,175,745,740,745,5,Published total differs from sum of published grade counts,Reported,200,Reported,175,Reported,190,Reported,175,Reported,745,Reported
+B67326,CSDC de l'Est ontarien,2020-2021,690,665,640,655,2645,2650,2645,-5,Published total differs from sum of published grade counts,Reported,690,Reported,665,Reported,640,Reported,655,Reported,2645,Reported
+B29130,CSDC des Aurores boréales,2020-2021,40,40,30,30,135,140,135,-5,Published total differs from sum of published grade counts,Reported,40,Reported,40,Reported,30,Reported,30,Reported,135,Reported
+B29106,CSDC des Grandes Rivières,2020-2021,395,370,355,480,1605,1600,1605,5,Published total differs from sum of published grade counts,Reported,395,Reported,370,Reported,355,Reported,480,Reported,1605,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2020-2021,1730,1620,1560,1450,6355,6360,6355,-5,Published total differs from sum of published grade counts,Reported,1730,Reported,1620,Reported,1560,Reported,1450,Reported,6355,Reported
+B29122,CSDC du Nouvel-Ontario,2020-2021,425,395,430,425,1675,1675,1675,0,,Reported,425,Reported,395,Reported,430,Reported,425,Reported,1675,Reported
+B67300,Conseil scolaire catholique Providence,2020-2021,500,540,500,500,2040,2040,2040,0,,Reported,500,Reported,540,Reported,500,Reported,500,Reported,2040,Reported
+B66311,CÉP de l'Est de l'Ontario,2020-2021,1075,1065,945,1025,4115,4110,4115,5,Published total differs from sum of published grade counts,Reported,1075,Reported,1065,Reported,945,Reported,1025,Reported,4115,Reported
+B66150,DSB Niagara,2020-2021,2910,2775,2930,3600,12215,12215,12215,0,,Reported,2910,Reported,2775,Reported,2930,Reported,3600,Reported,12215,Reported
+B28002,DSB Ontario North East,2020-2021,590,555,560,765,2470,2470,2470,0,,Reported,590,Reported,555,Reported,560,Reported,765,Reported,2470,Reported
+B67083,Dufferin-Peel CDSB,2020-2021,7360,7475,7750,8120,30700,30705,30700,-5,Published total differs from sum of published grade counts,Reported,7360,Reported,7475,Reported,7750,Reported,8120,Reported,30700,Reported
+B67105,Durham CDSB,2020-2021,1515,1655,1605,1720,6495,6495,6495,0,,Reported,1515,Reported,1655,Reported,1605,Reported,1720,Reported,6495,Reported
+B66060,Durham DSB,2020-2021,5390,5300,5235,5870,21790,21795,21790,-5,Published total differs from sum of published grade counts,Reported,5390,Reported,5300,Reported,5235,Reported,5870,Reported,21790,Reported
+B66168,Grand Erie DSB,2020-2021,1765,1795,1820,2710,8090,8090,8090,0,,Reported,1765,Reported,1795,Reported,1820,Reported,2710,Reported,8090,Reported
+B66028,Greater Essex County DSB,2020-2021,2755,2790,2740,3330,11615,11615,11615,0,,Reported,2755,Reported,2790,Reported,2740,Reported,3330,Reported,11615,Reported
+B67113,Halton CDSB,2020-2021,3145,3325,3295,3620,13385,13385,13385,0,,Reported,3145,Reported,3325,Reported,3295,Reported,3620,Reported,13385,Reported
+B66133,Halton DSB,2020-2021,4865,4630,4760,5880,20135,20135,20135,0,,Reported,4865,Reported,4630,Reported,4760,Reported,5880,Reported,20135,Reported
+B67121,Hamilton-Wentworth CDSB,2020-2021,2395,2505,2505,3500,10905,10905,10905,0,,Reported,2395,Reported,2505,Reported,2505,Reported,3500,Reported,10905,Reported
+B66141,Hamilton-Wentworth DSB,2020-2021,3275,3155,3210,4220,13860,13860,13860,0,,Reported,3275,Reported,3155,Reported,3210,Reported,4220,Reported,13860,Reported
+B66222,Hastings & Prince Edward DSB,2020-2021,1070,1070,1130,1165,4435,4435,4435,0,,Reported,1070,Reported,1070,Reported,1130,Reported,1165,Reported,4435,Reported
+B67016,Huron Perth CDSB,2020-2021,370,325,345,365,1410,1405,1410,5,Published total differs from sum of published grade counts,Reported,370,Reported,325,Reported,345,Reported,365,Reported,1410,Reported
+B29025,Huron-Superior CDSB,2020-2021,220,190,190,310,915,910,915,5,Published total differs from sum of published grade counts,Reported,220,Reported,190,Reported,190,Reported,310,Reported,915,Reported
+B15148,James Bay Lowlands SSB,2020-2021,60,50,45,55,210,210,210,0,,Reported,60,Reported,50,Reported,45,Reported,55,Reported,210,Reported
+B66079,Kawartha Pine Ridge DSB,2020-2021,2265,2200,2170,2725,9355,9360,9355,-5,Published total differs from sum of published grade counts,Reported,2265,Reported,2200,Reported,2170,Reported,2725,Reported,9355,Reported
+B28045,Keewatin-Patricia DSB,2020-2021,420,435,410,580,1845,1845,1845,0,,Reported,420,Reported,435,Reported,410,Reported,580,Reported,1845,Reported
+B29050,Kenora CDSB,2020-2021,90,85,85,75,335,335,335,0,,Reported,90,Reported,85,Reported,85,Reported,75,Reported,335,Reported
+B28061,Lakehead DSB,2020-2021,560,635,595,755,2550,2545,2550,5,Published total differs from sum of published grade counts,Reported,560,Reported,635,Reported,595,Reported,755,Reported,2550,Reported
+B66036,Lambton Kent DSB,2020-2021,1630,1630,1700,2120,7085,7080,7085,5,Published total differs from sum of published grade counts,Reported,1630,Reported,1630,Reported,1700,Reported,2120,Reported,7085,Reported
+B66206,Limestone DSB,2020-2021,1400,1370,1385,2135,6290,6290,6290,0,,Reported,1400,Reported,1370,Reported,1385,Reported,2135,Reported,6290,Reported
+B67032,London District Catholic School Board,2020-2021,1900,1815,1725,2135,7580,7575,7580,5,Published total differs from sum of published grade counts,Reported,1900,Reported,1815,Reported,1725,Reported,2135,Reported,7580,Reported
+B28037,Near North DSB,2020-2021,685,725,750,915,3075,3075,3075,0,,Reported,685,Reported,725,Reported,750,Reported,915,Reported,3075,Reported
+B67156,Niagara CDSB,2020-2021,1470,1545,1555,1945,6515,6515,6515,0,,Reported,1470,Reported,1545,Reported,1555,Reported,1945,Reported,6515,Reported
+B29017,Nipissing-Parry Sound CDSB,2020-2021,205,220,210,245,880,880,880,0,,Reported,205,Reported,220,Reported,210,Reported,245,Reported,880,Reported
+B29009,Northeastern CDSB,2020-2021,90,85,75,130,380,380,380,0,,Reported,90,Reported,85,Reported,75,Reported,130,Reported,380,Reported
+B67180,Ottawa CSB,2020-2021,3370,3645,3475,4200,14695,14690,14695,5,Published total differs from sum of published grade counts,Reported,3370,Reported,3645,Reported,3475,Reported,4200,Reported,14695,Reported
+B66184,Ottawa-Carleton DSB,2020-2021,5410,5400,5670,8075,24560,24555,24560,5,Published total differs from sum of published grade counts,Reported,5410,Reported,5400,Reported,5670,Reported,8075,Reported,24560,Reported
+B66125,Peel DSB,2020-2021,10420,10355,10130,12195,43105,43100,43105,5,Published total differs from sum of published grade counts,Reported,10420,Reported,10355,Reported,10130,Reported,12195,Reported,43105,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2020-2021,1150,1120,1140,1235,4645,4645,4645,0,,Reported,1150,Reported,1120,Reported,1140,Reported,1235,Reported,4645,Reported
+B28029,Rainbow DSB,2020-2021,1015,1005,980,1515,4515,4515,4515,0,,Reported,1015,Reported,1005,Reported,980,Reported,1515,Reported,4515,Reported
+B28053,Rainy River DSB,2020-2021,245,240,230,225,940,940,940,0,,Reported,245,Reported,240,Reported,230,Reported,225,Reported,940,Reported
+B67199,Renfrew County CDSB,2020-2021,270,265,260,335,1135,1130,1135,5,Published total differs from sum of published grade counts,Reported,270,Reported,265,Reported,260,Reported,335,Reported,1135,Reported
+B66214,Renfrew County DSB,2020-2021,700,660,715,980,3050,3055,3050,-5,Published total differs from sum of published grade counts,Reported,700,Reported,660,Reported,715,Reported,980,Reported,3050,Reported
+B66109,Simcoe County DSB,2020-2021,3810,3820,3815,4515,15960,15960,15960,0,,Reported,3810,Reported,3820,Reported,3815,Reported,4515,Reported,15960,Reported
+B67091,Simcoe Muskoka CDSB,2020-2021,1755,1730,1700,1825,7015,7010,7015,5,Published total differs from sum of published grade counts,Reported,1755,Reported,1730,Reported,1700,Reported,1825,Reported,7015,Reported
+B67040,St Clair CDSB,2020-2021,635,625,610,780,2650,2650,2650,0,,Reported,635,Reported,625,Reported,610,Reported,780,Reported,2650,Reported
+B29033,Sudbury CDSB,2020-2021,490,455,405,500,1845,1850,1845,-5,Published total differs from sum of published grade counts,Reported,490,Reported,455,Reported,405,Reported,500,Reported,1845,Reported
+B28070,Superior-Greenstone DSB,2020-2021,170,160,160,205,700,695,700,5,Published total differs from sum of published grade counts,Reported,170,Reported,160,Reported,160,Reported,205,Reported,700,Reported
+B66044,Thames Valley DSB,2020-2021,5625,5370,5560,7535,24085,24090,24085,-5,Published total differs from sum of published grade counts,Reported,5625,Reported,5370,Reported,5560,Reported,7535,Reported,24085,Reported
+B29068,Thunder Bay CDSB,2020-2021,525,540,495,605,2165,2165,2165,0,,Reported,525,Reported,540,Reported,495,Reported,605,Reported,2165,Reported
+B67059,Toronto CDSB,2020-2021,6430,6525,6615,8315,27885,27885,27885,0,,Reported,6430,Reported,6525,Reported,6615,Reported,8315,Reported,27885,Reported
+B66052,Toronto DSB,2020-2021,16475,16630,16840,22595,72545,72540,72545,5,Published total differs from sum of published grade counts,Reported,16475,Reported,16630,Reported,16840,Reported,22595,Reported,72545,Reported
+B66087,Trillium Lakelands DSB,2020-2021,1270,1355,1320,1705,5650,5650,5650,0,,Reported,1270,Reported,1355,Reported,1320,Reported,1705,Reported,5650,Reported
+B66192,Upper Canada DSB,2020-2021,2015,1925,2035,2720,8695,8695,8695,0,,Reported,2015,Reported,1925,Reported,2035,Reported,2720,Reported,8695,Reported
+B66117,Upper Grand DSB,2020-2021,2695,2585,2620,3365,11270,11265,11270,5,Published total differs from sum of published grade counts,Reported,2695,Reported,2585,Reported,2620,Reported,3365,Reported,11270,Reported
+B67148,Waterloo CDSB,2020-2021,1810,1760,1710,2140,7415,7420,7415,-5,Published total differs from sum of published grade counts,Reported,1810,Reported,1760,Reported,1710,Reported,2140,Reported,7415,Reported
+B66176,Waterloo Region DSB,2020-2021,4845,4755,4825,6145,20570,20570,20570,0,,Reported,4845,Reported,4755,Reported,4825,Reported,6145,Reported,20570,Reported
+B67130,Wellington CDSB,2020-2021,530,560,540,755,2390,2385,2390,5,Published total differs from sum of published grade counts,Reported,530,Reported,560,Reported,540,Reported,755,Reported,2390,Reported
+B67024,Windsor-Essex CDSB,2020-2021,1855,1900,1710,2265,7730,7730,7730,0,,Reported,1855,Reported,1900,Reported,1710,Reported,2265,Reported,7730,Reported
+B67075,York CDSB,2020-2021,4710,4595,4450,4480,18235,18235,18235,0,,Reported,4710,Reported,4595,Reported,4450,Reported,4480,Reported,18235,Reported
+B66095,York Region DSB,2020-2021,9450,9665,10165,11445,40725,40725,40725,0,,Reported,9450,Reported,9665,Reported,10165,Reported,11445,Reported,40725,Reported
+N/A,Provincial Total,2020-2021,149295,148790,149390,183745,631220,631220,631220,0,,Reported,149295,Reported,148790,Reported,149390,Reported,183745,Reported,631220,Reported
+B28010,Algoma DSB,2021-2022,905,850,770,1000,3525,3525,3525,0,,Reported,905,Reported,850,Reported,770,Reported,1000,Reported,3525,Reported
+B67202,Algonquin and Lakeshore CDSB,2021-2022,860,885,990,1200,3935,3935,3935,0,,Reported,860,Reported,885,Reported,990,Reported,1200,Reported,3935,Reported
+B66010,Avon Maitland DSB,2021-2022,1165,1105,1160,1465,4895,4895,4895,0,,Reported,1165,Reported,1105,Reported,1160,Reported,1465,Reported,4895,Reported
+B66001,Bluewater DSB,2021-2022,1140,1085,1105,1395,4725,4725,4725,0,,Reported,1140,Reported,1085,Reported,1105,Reported,1395,Reported,4725,Reported
+B67164,Brant Haldimand Norfolk CDSB,2021-2022,950,975,890,1130,3945,3945,3945,0,,Reported,950,Reported,975,Reported,890,Reported,1130,Reported,3945,Reported
+B67008,Bruce-Grey CDSB,2021-2022,405,340,390,565,1700,1700,1700,0,,Reported,405,Reported,340,Reported,390,Reported,565,Reported,1700,Reported
+B67172,CDSB of Eastern Ontario,2021-2022,985,965,985,1040,3970,3975,3970,-5,Published total differs from sum of published grade counts,Reported,985,Reported,965,Reported,985,Reported,1040,Reported,3970,Reported
+B66303,CS Viamonde,2021-2022,680,645,565,565,2455,2455,2455,0,,Reported,680,Reported,645,Reported,565,Reported,565,Reported,2455,Reported
+B67318,CS catholique MonAvenir,2021-2022,1090,985,1010,870,3955,3955,3955,0,,Reported,1090,Reported,985,Reported,1010,Reported,870,Reported,3955,Reported
+B28118,CS public du Grand Nord de l'Ontario,2021-2022,190,180,145,200,710,715,710,-5,Published total differs from sum of published grade counts,Reported,190,Reported,180,Reported,145,Reported,200,Reported,710,Reported
+B28100,CS public du Nord-Est de l'Ontario,2021-2022,100,95,85,100,380,380,380,0,,Reported,100,Reported,95,Reported,85,Reported,100,Reported,380,Reported
+B29114,CSDC Franco-Nord,2021-2022,195,195,170,205,765,765,765,0,,Reported,195,Reported,195,Reported,170,Reported,205,Reported,765,Reported
+B67326,CSDC de l'Est ontarien,2021-2022,750,670,635,675,2735,2730,2735,5,Published total differs from sum of published grade counts,Reported,750,Reported,670,Reported,635,Reported,675,Reported,2735,Reported
+B29130,CSDC des Aurores boréales,2021-2022,35,40,35,25,135,135,135,0,,Reported,35,Reported,40,Reported,35,Reported,25,Reported,135,Reported
+B29106,CSDC des Grandes Rivières,2021-2022,400,395,360,460,1620,1615,1620,5,Published total differs from sum of published grade counts,Reported,400,Reported,395,Reported,360,Reported,460,Reported,1620,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2021-2022,1755,1685,1570,1590,6600,6600,6600,0,,Reported,1755,Reported,1685,Reported,1570,Reported,1590,Reported,6600,Reported
+B29122,CSDC du Nouvel-Ontario,2021-2022,405,405,380,420,1610,1610,1610,0,,Reported,405,Reported,405,Reported,380,Reported,420,Reported,1610,Reported
+B67300,Conseil scolaire catholique Providence,2021-2022,480,485,520,535,2020,2020,2020,0,,Reported,480,Reported,485,Reported,520,Reported,535,Reported,2020,Reported
+B66311,CÉP de l'Est de l'Ontario,2021-2022,1120,1110,1100,1035,4365,4365,4365,0,,Reported,1120,Reported,1110,Reported,1100,Reported,1035,Reported,4365,Reported
+B66150,DSB Niagara,2021-2022,3050,2955,2805,3730,12540,12540,12540,0,,Reported,3050,Reported,2955,Reported,2805,Reported,3730,Reported,12540,Reported
+B28002,DSB Ontario North East,2021-2022,615,605,570,765,2560,2555,2560,5,Published total differs from sum of published grade counts,Reported,615,Reported,605,Reported,570,Reported,765,Reported,2560,Reported
+B67083,Dufferin-Peel CDSB,2021-2022,7180,7325,7355,8365,30225,30225,30225,0,,Reported,7180,Reported,7325,Reported,7355,Reported,8365,Reported,30225,Reported
+B67105,Durham CDSB,2021-2022,1685,1510,1620,1690,6505,6505,6505,0,,Reported,1685,Reported,1510,Reported,1620,Reported,1690,Reported,6505,Reported
+B66060,Durham DSB,2021-2022,5460,5425,5305,5895,22090,22085,22090,5,Published total differs from sum of published grade counts,Reported,5460,Reported,5425,Reported,5305,Reported,5895,Reported,22090,Reported
+B66168,Grand Erie DSB,2021-2022,1815,1795,1820,2730,8160,8160,8160,0,,Reported,1815,Reported,1795,Reported,1820,Reported,2730,Reported,8160,Reported
+B66028,Greater Essex County DSB,2021-2022,2960,2640,2775,3285,11665,11660,11665,5,Published total differs from sum of published grade counts,Reported,2960,Reported,2640,Reported,2775,Reported,3285,Reported,11665,Reported
+B67113,Halton CDSB,2021-2022,3270,3170,3260,3715,13410,13415,13410,-5,Published total differs from sum of published grade counts,Reported,3270,Reported,3170,Reported,3260,Reported,3715,Reported,13410,Reported
+B66133,Halton DSB,2021-2022,5185,4975,4740,5825,20725,20725,20725,0,,Reported,5185,Reported,4975,Reported,4740,Reported,5825,Reported,20725,Reported
+B67121,Hamilton-Wentworth CDSB,2021-2022,2415,2420,2570,3510,10910,10915,10910,-5,Published total differs from sum of published grade counts,Reported,2415,Reported,2420,Reported,2570,Reported,3510,Reported,10910,Reported
+B66141,Hamilton-Wentworth DSB,2021-2022,3435,3280,3170,4410,14290,14295,14290,-5,Published total differs from sum of published grade counts,Reported,3435,Reported,3280,Reported,3170,Reported,4410,Reported,14290,Reported
+B66222,Hastings & Prince Edward DSB,2021-2022,1180,1120,1090,1280,4675,4670,4675,5,Published total differs from sum of published grade counts,Reported,1180,Reported,1120,Reported,1090,Reported,1280,Reported,4675,Reported
+B67016,Huron Perth CDSB,2021-2022,325,370,320,420,1435,1435,1435,0,,Reported,325,Reported,370,Reported,320,Reported,420,Reported,1435,Reported
+B29025,Huron-Superior CDSB,2021-2022,255,170,190,245,860,860,860,0,,Reported,255,Reported,170,Reported,190,Reported,245,Reported,860,Reported
+B15148,James Bay Lowlands SSB,2021-2022,45,55,45,65,210,210,210,0,,Reported,45,Reported,55,Reported,45,Reported,65,Reported,210,Reported
+B66079,Kawartha Pine Ridge DSB,2021-2022,2475,2340,2265,2840,9920,9920,9920,0,,Reported,2475,Reported,2340,Reported,2265,Reported,2840,Reported,9920,Reported
+B28045,Keewatin-Patricia DSB,2021-2022,445,410,455,590,1895,1900,1895,-5,Published total differs from sum of published grade counts,Reported,445,Reported,410,Reported,455,Reported,590,Reported,1895,Reported
+B29050,Kenora CDSB,2021-2022,105,90,80,90,370,365,370,5,Published total differs from sum of published grade counts,Reported,105,Reported,90,Reported,80,Reported,90,Reported,370,Reported
+B28061,Lakehead DSB,2021-2022,610,580,660,760,2610,2610,2610,0,,Reported,610,Reported,580,Reported,660,Reported,760,Reported,2610,Reported
+B66036,Lambton Kent DSB,2021-2022,1705,1655,1660,2195,7215,7215,7215,0,,Reported,1705,Reported,1655,Reported,1660,Reported,2195,Reported,7215,Reported
+B66206,Limestone DSB,2021-2022,1525,1450,1410,2125,6515,6510,6515,5,Published total differs from sum of published grade counts,Reported,1525,Reported,1450,Reported,1410,Reported,2125,Reported,6515,Reported
+B67032,London District Catholic School Board,2021-2022,2035,1925,1890,2160,8015,8010,8015,5,Published total differs from sum of published grade counts,Reported,2035,Reported,1925,Reported,1890,Reported,2160,Reported,8015,Reported
+B28037,Near North DSB,2021-2022,720,715,755,960,3150,3150,3150,0,,Reported,720,Reported,715,Reported,755,Reported,960,Reported,3150,Reported
+B67156,Niagara CDSB,2021-2022,1450,1505,1585,1950,6495,6490,6495,5,Published total differs from sum of published grade counts,Reported,1450,Reported,1505,Reported,1585,Reported,1950,Reported,6495,Reported
+B29017,Nipissing-Parry Sound CDSB,2021-2022,250,205,230,245,930,930,930,0,,Reported,250,Reported,205,Reported,230,Reported,245,Reported,930,Reported
+B29009,Northeastern CDSB,2021-2022,75,85,75,110,345,345,345,0,,Reported,75,Reported,85,Reported,75,Reported,110,Reported,345,Reported
+B67180,Ottawa CSB,2021-2022,3460,3615,3585,4215,14870,14875,14870,-5,Published total differs from sum of published grade counts,Reported,3460,Reported,3615,Reported,3585,Reported,4215,Reported,14870,Reported
+B66184,Ottawa-Carleton DSB,2021-2022,5440,5615,5625,8140,24820,24820,24820,0,,Reported,5440,Reported,5615,Reported,5625,Reported,8140,Reported,24820,Reported
+B66125,Peel DSB,2021-2022,10025,10275,10245,12055,42600,42600,42600,0,,Reported,10025,Reported,10275,Reported,10245,Reported,12055,Reported,42600,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2021-2022,1075,1160,1130,1225,4590,4590,4590,0,,Reported,1075,Reported,1160,Reported,1130,Reported,1225,Reported,4590,Reported
+B28029,Rainbow DSB,2021-2022,1005,1030,1015,1515,4565,4565,4565,0,,Reported,1005,Reported,1030,Reported,1015,Reported,1515,Reported,4565,Reported
+B28053,Rainy River DSB,2021-2022,215,225,220,265,925,925,925,0,,Reported,215,Reported,225,Reported,220,Reported,265,Reported,925,Reported
+B67199,Renfrew County CDSB,2021-2022,305,270,270,325,1165,1170,1165,-5,Published total differs from sum of published grade counts,Reported,305,Reported,270,Reported,270,Reported,325,Reported,1165,Reported
+B66214,Renfrew County DSB,2021-2022,695,710,655,970,3035,3030,3035,5,Published total differs from sum of published grade counts,Reported,695,Reported,710,Reported,655,Reported,970,Reported,3035,Reported
+B66109,Simcoe County DSB,2021-2022,4175,3980,3890,4575,16620,16620,16620,0,,Reported,4175,Reported,3980,Reported,3890,Reported,4575,Reported,16620,Reported
+B67091,Simcoe Muskoka CDSB,2021-2022,1590,1685,1700,1810,6785,6785,6785,0,,Reported,1590,Reported,1685,Reported,1700,Reported,1810,Reported,6785,Reported
+B67040,St Clair CDSB,2021-2022,585,630,615,735,2570,2565,2570,5,Published total differs from sum of published grade counts,Reported,585,Reported,630,Reported,615,Reported,735,Reported,2570,Reported
+B29033,Sudbury CDSB,2021-2022,520,470,470,485,1945,1945,1945,0,,Reported,520,Reported,470,Reported,470,Reported,485,Reported,1945,Reported
+B28070,Superior-Greenstone DSB,2021-2022,170,160,155,185,675,670,675,5,Published total differs from sum of published grade counts,Reported,170,Reported,160,Reported,155,Reported,185,Reported,675,Reported
+B66044,Thames Valley DSB,2021-2022,5780,5735,5465,7705,24685,24685,24685,0,,Reported,5780,Reported,5735,Reported,5465,Reported,7705,Reported,24685,Reported
+B29068,Thunder Bay CDSB,2021-2022,540,500,520,565,2130,2125,2130,5,Published total differs from sum of published grade counts,Reported,540,Reported,500,Reported,520,Reported,565,Reported,2130,Reported
+B67059,Toronto CDSB,2021-2022,6415,6285,6425,7855,26975,26980,26975,-5,Published total differs from sum of published grade counts,Reported,6415,Reported,6285,Reported,6425,Reported,7855,Reported,26975,Reported
+B66052,Toronto DSB,2021-2022,16625,16400,16705,21230,70960,70960,70960,0,,Reported,16625,Reported,16400,Reported,16705,Reported,21230,Reported,70960,Reported
+B66087,Trillium Lakelands DSB,2021-2022,1390,1320,1375,1785,5875,5870,5875,5,Published total differs from sum of published grade counts,Reported,1390,Reported,1320,Reported,1375,Reported,1785,Reported,5875,Reported
+B66192,Upper Canada DSB,2021-2022,2095,2080,1995,2855,9025,9025,9025,0,,Reported,2095,Reported,2080,Reported,1995,Reported,2855,Reported,9025,Reported
+B66117,Upper Grand DSB,2021-2022,2615,2765,2640,3435,11460,11455,11460,5,Published total differs from sum of published grade counts,Reported,2615,Reported,2765,Reported,2640,Reported,3435,Reported,11460,Reported
+B67148,Waterloo CDSB,2021-2022,1760,1825,1800,2175,7560,7560,7560,0,,Reported,1760,Reported,1825,Reported,1800,Reported,2175,Reported,7560,Reported
+B66176,Waterloo Region DSB,2021-2022,4975,4865,4770,6125,20740,20735,20740,5,Published total differs from sum of published grade counts,Reported,4975,Reported,4865,Reported,4770,Reported,6125,Reported,20740,Reported
+B67130,Wellington CDSB,2021-2022,565,540,550,725,2380,2380,2380,0,,Reported,565,Reported,540,Reported,550,Reported,725,Reported,2380,Reported
+B67024,Windsor-Essex CDSB,2021-2022,1785,1855,1840,2360,7845,7840,7845,5,Published total differs from sum of published grade counts,Reported,1785,Reported,1855,Reported,1840,Reported,2360,Reported,7845,Reported
+B67075,York CDSB,2021-2022,4620,4660,4540,4595,18415,18415,18415,0,,Reported,4620,Reported,4660,Reported,4540,Reported,4595,Reported,18415,Reported
+B66095,York Region DSB,2021-2022,10150,9685,9820,11505,41160,41160,41160,0,,Reported,10150,Reported,9685,Reported,9820,Reported,11505,Reported,41160,Reported
+,Provincial Total,2021-2022,152450,150215,149595,183870,636130,636130,636130,0,,Reported,152450,Reported,150215,Reported,149595,Reported,183870,Reported,636130,Reported
+B28010,Algoma DSB,2022-2023,890,870,865,1005,3630,3630,3630,0,,Reported,890,Reported,870,Reported,865,Reported,1005,Reported,3630,Reported
+B66010,Avon Maitland DSB,2022-2023,1190,1200,1160,1425,4975,4975,4975,0,,Reported,1190,Reported,1200,Reported,1160,Reported,1425,Reported,4975,Reported
+B66001,Bluewater DSB,2022-2023,1230,1145,1110,1475,4955,4960,4955,-5,Published total differs from sum of published grade counts,Reported,1230,Reported,1145,Reported,1110,Reported,1475,Reported,4955,Reported
+B66303,CS Viamonde,2022-2023,680,610,585,565,2440,2440,2440,0,,Reported,680,Reported,610,Reported,585,Reported,565,Reported,2440,Reported
+B28118,CS public du Grand Nord de l'Ontario,2022-2023,165,175,180,180,705,700,705,5,Published total differs from sum of published grade counts,Reported,165,Reported,175,Reported,180,Reported,180,Reported,705,Reported
+B28100,CS public du Nord-Est de l'Ontario,2022-2023,95,100,85,95,375,375,375,0,,Reported,95,Reported,100,Reported,85,Reported,95,Reported,375,Reported
+B66311,CÉP de l'Est de l'Ontario,2022-2023,1160,1190,1115,1275,4735,4740,4735,-5,Published total differs from sum of published grade counts,Reported,1160,Reported,1190,Reported,1115,Reported,1275,Reported,4735,Reported
+B66150,DSB Niagara,2022-2023,3085,3075,3000,3600,12755,12760,12755,-5,Published total differs from sum of published grade counts,Reported,3085,Reported,3075,Reported,3000,Reported,3600,Reported,12755,Reported
+B28002,DSB Ontario North East,2022-2023,640,630,630,775,2670,2675,2670,-5,Published total differs from sum of published grade counts,Reported,640,Reported,630,Reported,630,Reported,775,Reported,2670,Reported
+B66060,Durham DSB,2022-2023,5570,5550,5510,5940,22565,22570,22565,-5,Published total differs from sum of published grade counts,Reported,5570,Reported,5550,Reported,5510,Reported,5940,Reported,22565,Reported
+B66168,Grand Erie DSB,2022-2023,2020,1845,1805,2640,8315,8310,8315,5,Published total differs from sum of published grade counts,Reported,2020,Reported,1845,Reported,1805,Reported,2640,Reported,8315,Reported
+B66028,Greater Essex County DSB,2022-2023,2900,2790,2720,3395,11810,11805,11810,5,Published total differs from sum of published grade counts,Reported,2900,Reported,2790,Reported,2720,Reported,3395,Reported,11810,Reported
+B66133,Halton DSB,2022-2023,5130,5275,5100,5795,21300,21300,21300,0,,Reported,5130,Reported,5275,Reported,5100,Reported,5795,Reported,21300,Reported
+B66141,Hamilton-Wentworth DSB,2022-2023,3420,3415,3325,4425,14580,14585,14580,-5,Published total differs from sum of published grade counts,Reported,3420,Reported,3415,Reported,3325,Reported,4425,Reported,14580,Reported
+B66222,Hastings & Prince Edward DSB,2022-2023,1190,1180,1100,1175,4640,4645,4640,-5,Published total differs from sum of published grade counts,Reported,1190,Reported,1180,Reported,1100,Reported,1175,Reported,4640,Reported
+B15148,James Bay Lowlands SSB,2022-2023,40,40,50,70,205,200,205,5,Published total differs from sum of published grade counts,Reported,40,Reported,40,Reported,50,Reported,70,Reported,205,Reported
+B66079,Kawartha Pine Ridge DSB,2022-2023,2545,2470,2365,2855,10235,10235,10235,0,,Reported,2545,Reported,2470,Reported,2365,Reported,2855,Reported,10235,Reported
+B28045,Keewatin-Patricia DSB,2022-2023,435,430,420,595,1880,1880,1880,0,,Reported,435,Reported,430,Reported,420,Reported,595,Reported,1880,Reported
+B28061,Lakehead DSB,2022-2023,785,645,590,755,2775,2775,2775,0,,Reported,785,Reported,645,Reported,590,Reported,755,Reported,2775,Reported
+B66036,Lambton Kent DSB,2022-2023,1745,1740,1720,2150,7360,7355,7360,5,Published total differs from sum of published grade counts,Reported,1745,Reported,1740,Reported,1720,Reported,2150,Reported,7360,Reported
+B66206,Limestone DSB,2022-2023,1575,1540,1470,2125,6715,6710,6715,5,Published total differs from sum of published grade counts,Reported,1575,Reported,1540,Reported,1470,Reported,2125,Reported,6715,Reported
+B28037,Near North DSB,2022-2023,760,725,745,900,3130,3130,3130,0,,Reported,760,Reported,725,Reported,745,Reported,900,Reported,3130,Reported
+B66184,Ottawa-Carleton DSB,2022-2023,5790,5820,5945,8025,25580,25580,25580,0,,Reported,5790,Reported,5820,Reported,5945,Reported,8025,Reported,25580,Reported
+B66125,Peel DSB,2022-2023,10100,10105,10380,12270,42855,42855,42855,0,,Reported,10100,Reported,10105,Reported,10380,Reported,12270,Reported,42855,Reported
+B28029,Rainbow DSB,2022-2023,1120,1035,1055,1595,4810,4805,4810,5,Published total differs from sum of published grade counts,Reported,1120,Reported,1035,Reported,1055,Reported,1595,Reported,4810,Reported
+B28053,Rainy River DSB,2022-2023,230,210,220,250,905,910,905,-5,Published total differs from sum of published grade counts,Reported,230,Reported,210,Reported,220,Reported,250,Reported,905,Reported
+B66214,Renfrew County DSB,2022-2023,725,705,720,900,3050,3050,3050,0,,Reported,725,Reported,705,Reported,720,Reported,900,Reported,3050,Reported
+B66109,Simcoe County DSB,2022-2023,4155,4230,3985,4660,17030,17030,17030,0,,Reported,4155,Reported,4230,Reported,3985,Reported,4660,Reported,17030,Reported
+B28070,Superior-Greenstone DSB,2022-2023,195,165,150,175,680,685,680,-5,Published total differs from sum of published grade counts,Reported,195,Reported,165,Reported,150,Reported,175,Reported,680,Reported
+B66044,Thames Valley DSB,2022-2023,5840,5845,5820,7555,25060,25060,25060,0,,Reported,5840,Reported,5845,Reported,5820,Reported,7555,Reported,25060,Reported
+B66052,Toronto DSB,2022-2023,16640,17220,16950,21365,72170,72175,72170,-5,Published total differs from sum of published grade counts,Reported,16640,Reported,17220,Reported,16950,Reported,21365,Reported,72170,Reported
+B66087,Trillium Lakelands DSB,2022-2023,1410,1380,1310,1735,5835,5835,5835,0,,Reported,1410,Reported,1380,Reported,1310,Reported,1735,Reported,5835,Reported
+B66192,Upper Canada DSB,2022-2023,2090,2145,2135,2605,8975,8975,8975,0,,Reported,2090,Reported,2145,Reported,2135,Reported,2605,Reported,8975,Reported
+B66117,Upper Grand DSB,2022-2023,2785,2665,2770,3255,11475,11475,11475,0,,Reported,2785,Reported,2665,Reported,2770,Reported,3255,Reported,11475,Reported
+B66176,Waterloo Region DSB,2022-2023,4900,4980,4920,6000,20800,20800,20800,0,,Reported,4900,Reported,4980,Reported,4920,Reported,6000,Reported,20800,Reported
+B66095,York Region DSB,2022-2023,10010,10585,10100,11305,42000,42000,42000,0,,Reported,10010,Reported,10585,Reported,10100,Reported,11305,Reported,42000,Reported
+B67202,Algonquin and Lakeshore CDSB,2022-2023,875,885,975,1265,4000,4000,4000,0,,Reported,875,Reported,885,Reported,975,Reported,1265,Reported,4000,Reported
+B67164,Brant Haldimand Norfolk CDSB,2022-2023,940,975,1000,1145,4060,4060,4060,0,,Reported,940,Reported,975,Reported,1000,Reported,1145,Reported,4060,Reported
+B67008,Bruce-Grey CDSB,2022-2023,385,410,350,560,1705,1705,1705,0,,Reported,385,Reported,410,Reported,350,Reported,560,Reported,1705,Reported
+B67172,CDSB of Eastern Ontario,2022-2023,1025,985,985,1100,4095,4095,4095,0,,Reported,1025,Reported,985,Reported,985,Reported,1100,Reported,4095,Reported
+B67318,CS catholique MonAvenir,2022-2023,1140,1040,935,1040,4150,4155,4150,-5,Published total differs from sum of published grade counts,Reported,1140,Reported,1040,Reported,935,Reported,1040,Reported,4150,Reported
+B29114,CSDC Franco-Nord,2022-2023,200,195,190,205,785,790,785,-5,Published total differs from sum of published grade counts,Reported,200,Reported,195,Reported,190,Reported,205,Reported,785,Reported
+B67326,CSDC de l'Est ontarien,2022-2023,740,730,675,665,2810,2810,2810,0,,Reported,740,Reported,730,Reported,675,Reported,665,Reported,2810,Reported
+B29130,CSDC des Aurores boréales,2022-2023,35,30,35,30,130,130,130,0,,Reported,35,Reported,30,Reported,35,Reported,30,Reported,130,Reported
+B29106,CSDC des Grandes Rivières,2022-2023,375,385,385,445,1595,1590,1595,5,Published total differs from sum of published grade counts,Reported,375,Reported,385,Reported,385,Reported,445,Reported,1595,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2022-2023,1800,1735,1665,1585,6785,6785,6785,0,,Reported,1800,Reported,1735,Reported,1665,Reported,1585,Reported,6785,Reported
+B29122,CSDC du Nouvel-Ontario,2022-2023,375,385,390,375,1520,1525,1520,-5,Published total differs from sum of published grade counts,Reported,375,Reported,385,Reported,390,Reported,375,Reported,1520,Reported
+B67300,Conseil scolaire catholique Providence,2022-2023,475,445,465,540,1925,1925,1925,0,,Reported,475,Reported,445,Reported,465,Reported,540,Reported,1925,Reported
+B67083,Dufferin-Peel CDSB,2022-2023,7205,7260,7330,7925,29720,29720,29720,0,,Reported,7205,Reported,7260,Reported,7330,Reported,7925,Reported,29720,Reported
+B67105,Durham CDSB,2022-2023,1640,1720,1555,1700,6615,6615,6615,0,,Reported,1640,Reported,1720,Reported,1555,Reported,1700,Reported,6615,Reported
+B67113,Halton CDSB,2022-2023,3210,3300,3170,3765,13440,13445,13440,-5,Published total differs from sum of published grade counts,Reported,3210,Reported,3300,Reported,3170,Reported,3765,Reported,13440,Reported
+B67121,Hamilton-Wentworth CDSB,2022-2023,2480,2445,2450,3695,11075,11070,11075,5,Published total differs from sum of published grade counts,Reported,2480,Reported,2445,Reported,2450,Reported,3695,Reported,11075,Reported
+B67016,Huron Perth CDSB,2022-2023,320,335,360,390,1405,1405,1405,0,,Reported,320,Reported,335,Reported,360,Reported,390,Reported,1405,Reported
+B29025,Huron-Superior CDSB,2022-2023,235,190,160,245,835,830,835,5,Published total differs from sum of published grade counts,Reported,235,Reported,190,Reported,160,Reported,245,Reported,835,Reported
+B29050,Kenora CDSB,2022-2023,115,100,80,85,385,380,385,5,Published total differs from sum of published grade counts,Reported,115,Reported,100,Reported,80,Reported,85,Reported,385,Reported
+B67032,London District Catholic School Board,2022-2023,2175,2140,2000,2345,8655,8660,8655,-5,Published total differs from sum of published grade counts,Reported,2175,Reported,2140,Reported,2000,Reported,2345,Reported,8655,Reported
+B67156,Niagara CDSB,2022-2023,1615,1490,1500,1980,6585,6585,6585,0,,Reported,1615,Reported,1490,Reported,1500,Reported,1980,Reported,6585,Reported
+B29017,Nipissing-Parry Sound CDSB,2022-2023,270,255,215,260,995,1000,995,-5,Published total differs from sum of published grade counts,Reported,270,Reported,255,Reported,215,Reported,260,Reported,995,Reported
+B29009,Northeastern CDSB,2022-2023,110,75,85,110,380,380,380,0,,Reported,110,Reported,75,Reported,85,Reported,110,Reported,380,Reported
+B67180,Ottawa CSB,2022-2023,3680,3725,3555,4165,15130,15125,15130,5,Published total differs from sum of published grade counts,Reported,3680,Reported,3725,Reported,3555,Reported,4165,Reported,15130,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2022-2023,1170,1110,1165,1215,4660,4660,4660,0,,Reported,1170,Reported,1110,Reported,1165,Reported,1215,Reported,4660,Reported
+B67199,Renfrew County CDSB,2022-2023,290,290,275,320,1175,1175,1175,0,,Reported,290,Reported,290,Reported,275,Reported,320,Reported,1175,Reported
+B67091,Simcoe Muskoka CDSB,2022-2023,1740,1615,1685,1845,6885,6885,6885,0,,Reported,1740,Reported,1615,Reported,1685,Reported,1845,Reported,6885,Reported
+B67040,St Clair CDSB,2022-2023,610,575,615,770,2570,2570,2570,0,,Reported,610,Reported,575,Reported,615,Reported,770,Reported,2570,Reported
+B29033,Sudbury CDSB,2022-2023,525,510,475,530,2045,2040,2045,5,Published total differs from sum of published grade counts,Reported,525,Reported,510,Reported,475,Reported,530,Reported,2045,Reported
+B29068,Thunder Bay CDSB,2022-2023,520,530,485,600,2135,2135,2135,0,,Reported,520,Reported,530,Reported,485,Reported,600,Reported,2135,Reported
+B67059,Toronto CDSB,2022-2023,6265,6450,6270,7660,26645,26645,26645,0,,Reported,6265,Reported,6450,Reported,6270,Reported,7660,Reported,26645,Reported
+B67148,Waterloo CDSB,2022-2023,1795,1855,1855,2230,7735,7735,7735,0,,Reported,1795,Reported,1855,Reported,1855,Reported,2230,Reported,7735,Reported
+B67130,Wellington CDSB,2022-2023,570,550,540,700,2360,2360,2360,0,,Reported,570,Reported,550,Reported,540,Reported,700,Reported,2360,Reported
+B67024,Windsor-Essex CDSB,2022-2023,1980,1855,1865,2600,8305,8300,8305,5,Published total differs from sum of published grade counts,Reported,1980,Reported,1855,Reported,1865,Reported,2600,Reported,8305,Reported
+B67075,York CDSB,2022-2023,4615,4700,4635,4700,18655,18650,18655,5,Published total differs from sum of published grade counts,Reported,4615,Reported,4700,Reported,4635,Reported,4700,Reported,18655,Reported
+N/A,Provincial Total,2022-2023,154750,155005,152480,183705,645945,645940,645945,5,Published total differs from sum of published grade counts,Reported,154750,Reported,155005,Reported,152480,Reported,183705,Reported,645945,Reported
+B28010,Algoma DSB,2023-2024,875,895,880,1095,3740,3745,3740,-5,Published total differs from sum of published grade counts,Reported,875,Reported,895,Reported,880,Reported,1095,Reported,3740,Reported
+B66010,Avon Maitland DSB,2023-2024,1195,1235,1205,1430,5065,5065,5065,0,,Reported,1195,Reported,1235,Reported,1205,Reported,1430,Reported,5065,Reported
+B66001,Bluewater DSB,2023-2024,1200,1210,1120,1520,5050,5050,5050,0,,Reported,1200,Reported,1210,Reported,1120,Reported,1520,Reported,5050,Reported
+B66303,CS Viamonde,2023-2024,715,635,560,585,2495,2495,2495,0,,Reported,715,Reported,635,Reported,560,Reported,585,Reported,2495,Reported
+B28118,CS public du Grand Nord de l'Ontario,2023-2024,155,165,170,195,690,685,690,5,Published total differs from sum of published grade counts,Reported,155,Reported,165,Reported,170,Reported,195,Reported,690,Reported
+B28100,CS public du Nord-Est de l'Ontario,2023-2024,85,85,105,105,380,380,380,0,,Reported,85,Reported,85,Reported,105,Reported,105,Reported,380,Reported
+B66311,CÉP de l'Est de l'Ontario,2023-2024,1095,1150,1135,1475,4850,4855,4850,-5,Published total differs from sum of published grade counts,Reported,1095,Reported,1150,Reported,1135,Reported,1475,Reported,4850,Reported
+B66150,DSB Niagara,2023-2024,3315,3170,3165,3755,13405,13405,13405,0,,Reported,3315,Reported,3170,Reported,3165,Reported,3755,Reported,13405,Reported
+B28002,DSB Ontario North East,2023-2024,645,645,630,865,2780,2785,2780,-5,Published total differs from sum of published grade counts,Reported,645,Reported,645,Reported,630,Reported,865,Reported,2780,Reported
+B66060,Durham DSB,2023-2024,5855,5670,5680,6235,23440,23440,23440,0,,Reported,5855,Reported,5670,Reported,5680,Reported,6235,Reported,23440,Reported
+B66168,Grand Erie DSB,2023-2024,1985,2040,1845,2625,8495,8495,8495,0,,Reported,1985,Reported,2040,Reported,1845,Reported,2625,Reported,8495,Reported
+B66028,Greater Essex County DSB,2023-2024,2920,2665,2840,3300,11725,11725,11725,0,,Reported,2920,Reported,2665,Reported,2840,Reported,3300,Reported,11725,Reported
+B66133,Halton DSB,2023-2024,4925,5140,5390,6100,21555,21555,21555,0,,Reported,4925,Reported,5140,Reported,5390,Reported,6100,Reported,21555,Reported
+B66141,Hamilton-Wentworth DSB,2023-2024,3380,3475,3450,4595,14900,14900,14900,0,,Reported,3380,Reported,3475,Reported,3450,Reported,4595,Reported,14900,Reported
+B66222,Hastings & Prince Edward DSB,2023-2024,1160,1210,1170,1190,4725,4730,4725,-5,Published total differs from sum of published grade counts,Reported,1160,Reported,1210,Reported,1170,Reported,1190,Reported,4725,Reported
+B15148,James Bay Lowlands SSB,2023-2024,40,40,40,85,205,205,205,0,,Reported,40,Reported,40,Reported,40,Reported,85,Reported,205,Reported
+B66079,Kawartha Pine Ridge DSB,2023-2024,2460,2475,2450,3030,10410,10415,10410,-5,Published total differs from sum of published grade counts,Reported,2460,Reported,2475,Reported,2450,Reported,3030,Reported,10410,Reported
+B28045,Keewatin-Patricia DSB,2023-2024,475,470,440,585,1970,1970,1970,0,,Reported,475,Reported,470,Reported,440,Reported,585,Reported,1970,Reported
+B28061,Lakehead DSB,2023-2024,675,665,650,700,2695,2690,2695,5,Published total differs from sum of published grade counts,Reported,675,Reported,665,Reported,650,Reported,700,Reported,2695,Reported
+B66036,Lambton Kent DSB,2023-2024,1650,1775,1745,2225,7395,7395,7395,0,,Reported,1650,Reported,1775,Reported,1745,Reported,2225,Reported,7395,Reported
+B66206,Limestone DSB,2023-2024,1530,1600,1560,2205,6895,6895,6895,0,,Reported,1530,Reported,1600,Reported,1560,Reported,2205,Reported,6895,Reported
+B28037,Near North DSB,2023-2024,725,750,760,920,3155,3155,3155,0,,Reported,725,Reported,750,Reported,760,Reported,920,Reported,3155,Reported
+B66184,Ottawa-Carleton DSB,2023-2024,5760,6070,6065,8450,26345,26345,26345,0,,Reported,5760,Reported,6070,Reported,6065,Reported,8450,Reported,26345,Reported
+B66125,Peel DSB,2023-2024,9390,10230,10220,12550,42385,42390,42385,-5,Published total differs from sum of published grade counts,Reported,9390,Reported,10230,Reported,10220,Reported,12550,Reported,42385,Reported
+B28029,Rainbow DSB,2023-2024,1130,1135,1060,1655,4985,4980,4985,5,Published total differs from sum of published grade counts,Reported,1130,Reported,1135,Reported,1060,Reported,1655,Reported,4985,Reported
+B28053,Rainy River DSB,2023-2024,225,220,205,235,880,885,880,-5,Published total differs from sum of published grade counts,Reported,225,Reported,220,Reported,205,Reported,235,Reported,880,Reported
+B66214,Renfrew County DSB,2023-2024,730,740,725,1005,3200,3200,3200,0,,Reported,730,Reported,740,Reported,725,Reported,1005,Reported,3200,Reported
+B66109,Simcoe County DSB,2023-2024,4215,4160,4260,4595,17230,17230,17230,0,,Reported,4215,Reported,4160,Reported,4260,Reported,4595,Reported,17230,Reported
+B28070,Superior-Greenstone DSB,2023-2024,185,185,160,180,710,710,710,0,,Reported,185,Reported,185,Reported,160,Reported,180,Reported,710,Reported
+B66044,Thames Valley DSB,2023-2024,5780,5870,5885,7940,25475,25475,25475,0,,Reported,5780,Reported,5870,Reported,5885,Reported,7940,Reported,25475,Reported
+B66052,Toronto DSB,2023-2024,16530,17310,17880,22190,73910,73910,73910,0,,Reported,16530,Reported,17310,Reported,17880,Reported,22190,Reported,73910,Reported
+B66087,Trillium Lakelands DSB,2023-2024,1435,1445,1370,1665,5915,5915,5915,0,,Reported,1435,Reported,1445,Reported,1370,Reported,1665,Reported,5915,Reported
+B66192,Upper Canada DSB,2023-2024,2175,2180,2205,2660,9220,9220,9220,0,,Reported,2175,Reported,2180,Reported,2205,Reported,2660,Reported,9220,Reported
+B66117,Upper Grand DSB,2023-2024,2770,2780,2675,3445,11675,11670,11675,5,Published total differs from sum of published grade counts,Reported,2770,Reported,2780,Reported,2675,Reported,3445,Reported,11675,Reported
+B66176,Waterloo Region DSB,2023-2024,4900,4990,5010,6195,21095,21095,21095,0,,Reported,4900,Reported,4990,Reported,5010,Reported,6195,Reported,21095,Reported
+B66095,York Region DSB,2023-2024,10175,10600,11080,11775,43625,43630,43625,-5,Published total differs from sum of published grade counts,Reported,10175,Reported,10600,Reported,11080,Reported,11775,Reported,43625,Reported
+B67202,Algonquin and Lakeshore CDSB,2023-2024,860,920,1005,1315,4100,4100,4100,0,,Reported,860,Reported,920,Reported,1005,Reported,1315,Reported,4100,Reported
+B67164,Brant Haldimand Norfolk CDSB,2023-2024,1030,985,985,1280,4285,4280,4285,5,Published total differs from sum of published grade counts,Reported,1030,Reported,985,Reported,985,Reported,1280,Reported,4285,Reported
+B67008,Bruce-Grey CDSB,2023-2024,400,375,440,500,1710,1715,1710,-5,Published total differs from sum of published grade counts,Reported,400,Reported,375,Reported,440,Reported,500,Reported,1710,Reported
+B67172,CDSB of Eastern Ontario,2023-2024,995,1030,985,1030,4045,4040,4045,5,Published total differs from sum of published grade counts,Reported,995,Reported,1030,Reported,985,Reported,1030,Reported,4045,Reported
+B67318,CS catholique MonAvenir,2023-2024,1030,1115,1010,970,4125,4125,4125,0,,Reported,1030,Reported,1115,Reported,1010,Reported,970,Reported,4125,Reported
+B29114,CSDC Franco-Nord,2023-2024,200,200,180,205,790,785,790,5,Published total differs from sum of published grade counts,Reported,200,Reported,200,Reported,180,Reported,205,Reported,790,Reported
+B67326,CSDC de l'Est ontarien,2023-2024,780,730,730,685,2925,2925,2925,0,,Reported,780,Reported,730,Reported,730,Reported,685,Reported,2925,Reported
+B29130,CSDC des Aurores boréales,2023-2024,35,30,30,30,130,125,130,5,Published total differs from sum of published grade counts,Reported,35,Reported,30,Reported,30,Reported,30,Reported,130,Reported
+B29106,CSDC des Grandes Rivières,2023-2024,425,375,375,490,1665,1665,1665,0,,Reported,425,Reported,375,Reported,375,Reported,490,Reported,1665,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2023-2024,1855,1795,1715,1700,7065,7065,7065,0,,Reported,1855,Reported,1795,Reported,1715,Reported,1700,Reported,7065,Reported
+B29122,CSDC du Nouvel-Ontario,2023-2024,365,365,375,400,1505,1505,1505,0,,Reported,365,Reported,365,Reported,375,Reported,400,Reported,1505,Reported
+B67300,Conseil scolaire catholique Providence,2023-2024,460,455,430,530,1875,1875,1875,0,,Reported,460,Reported,455,Reported,430,Reported,530,Reported,1875,Reported
+B67083,Dufferin-Peel CDSB,2023-2024,7275,7365,7325,7975,29940,29940,29940,0,,Reported,7275,Reported,7365,Reported,7325,Reported,7975,Reported,29940,Reported
+B67105,Durham CDSB,2023-2024,1815,1670,1730,1640,6865,6855,6865,10,Published total differs from sum of published grade counts,Reported,1815,Reported,1670,Reported,1730,Reported,1640,Reported,6865,Reported
+B67113,Halton CDSB,2023-2024,3580,3380,3380,3755,14090,14095,14090,-5,Published total differs from sum of published grade counts,Reported,3580,Reported,3380,Reported,3380,Reported,3755,Reported,14090,Reported
+B67121,Hamilton-Wentworth CDSB,2023-2024,2600,2525,2495,3715,11335,11335,11335,0,,Reported,2600,Reported,2525,Reported,2495,Reported,3715,Reported,11335,Reported
+B67016,Huron Perth CDSB,2023-2024,290,315,315,425,1345,1345,1345,0,,Reported,290,Reported,315,Reported,315,Reported,425,Reported,1345,Reported
+B29025,Huron-Superior CDSB,2023-2024,290,165,195,215,865,865,865,0,,Reported,290,Reported,165,Reported,195,Reported,215,Reported,865,Reported
+B29050,Kenora CDSB,2023-2024,90,105,90,85,370,370,370,0,,Reported,90,Reported,105,Reported,90,Reported,85,Reported,370,Reported
+B67032,London District Catholic School Board,2023-2024,2365,2295,2190,2440,9290,9290,9290,0,,Reported,2365,Reported,2295,Reported,2190,Reported,2440,Reported,9290,Reported
+B67156,Niagara CDSB,2023-2024,1625,1660,1535,1940,6755,6760,6755,-5,Published total differs from sum of published grade counts,Reported,1625,Reported,1660,Reported,1535,Reported,1940,Reported,6755,Reported
+B29017,Nipissing-Parry Sound CDSB,2023-2024,315,285,255,275,1130,1130,1130,0,,Reported,315,Reported,285,Reported,255,Reported,275,Reported,1130,Reported
+B29009,Northeastern CDSB,2023-2024,100,110,75,100,385,385,385,0,,Reported,100,Reported,110,Reported,75,Reported,100,Reported,385,Reported
+B67180,Ottawa CSB,2023-2024,3905,4030,3740,4245,15920,15920,15920,0,,Reported,3905,Reported,4030,Reported,3740,Reported,4245,Reported,15920,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2023-2024,1190,1195,1095,1270,4745,4750,4745,-5,Published total differs from sum of published grade counts,Reported,1190,Reported,1195,Reported,1095,Reported,1270,Reported,4745,Reported
+B67199,Renfrew County CDSB,2023-2024,295,290,290,340,1205,1215,1205,-10,Published total differs from sum of published grade counts,Reported,295,Reported,290,Reported,290,Reported,340,Reported,1205,Reported
+B67091,Simcoe Muskoka CDSB,2023-2024,1945,1805,1645,1850,7245,7245,7245,0,,Reported,1945,Reported,1805,Reported,1645,Reported,1850,Reported,7245,Reported
+B67040,St Clair CDSB,2023-2024,715,620,570,765,2670,2670,2670,0,,Reported,715,Reported,620,Reported,570,Reported,765,Reported,2670,Reported
+B29033,Sudbury CDSB,2023-2024,540,530,505,535,2110,2110,2110,0,,Reported,540,Reported,530,Reported,505,Reported,535,Reported,2110,Reported
+B29068,Thunder Bay CDSB,2023-2024,510,505,490,570,2075,2075,2075,0,,Reported,510,Reported,505,Reported,490,Reported,570,Reported,2075,Reported
+B67059,Toronto CDSB,2023-2024,6600,6395,6665,7680,27335,27340,27335,-5,Published total differs from sum of published grade counts,Reported,6600,Reported,6395,Reported,6665,Reported,7680,Reported,27335,Reported
+B67148,Waterloo CDSB,2023-2024,1930,1855,1915,2295,7995,7995,7995,0,,Reported,1930,Reported,1855,Reported,1915,Reported,2295,Reported,7995,Reported
+B67130,Wellington CDSB,2023-2024,580,580,575,745,2485,2480,2485,5,Published total differs from sum of published grade counts,Reported,580,Reported,580,Reported,575,Reported,745,Reported,2485,Reported
+B67024,Windsor-Essex CDSB,2023-2024,1985,2055,1895,2880,8815,8815,8815,0,,Reported,1985,Reported,2055,Reported,1895,Reported,2880,Reported,8815,Reported
+B67075,York CDSB,2023-2024,4790,4705,4690,4795,18980,18980,18980,0,,Reported,4790,Reported,4705,Reported,4690,Reported,4795,Reported,18980,Reported
+N/A,Provincial Total,2023-2024,156230,157895,157710,189015,660845,660850,660845,-5,Published total differs from sum of published grade counts,Reported,156230,Reported,157895,Reported,157710,Reported,189015,Reported,660845,Reported
+B28010,Algoma DSB,2024-2025,875,860,900,1085,3720,3720,3720,0,,Reported,875,Reported,860,Reported,900,Reported,1085,Reported,3720,Reported
+B66010,Avon Maitland DSB,2024-2025,1160,1240,1255,1405,5060,5060,5060,0,,Reported,1160,Reported,1240,Reported,1255,Reported,1405,Reported,5060,Reported
+B66001,Bluewater DSB,2024-2025,1285,1210,1230,1455,5180,5180,5180,0,,Reported,1285,Reported,1210,Reported,1230,Reported,1455,Reported,5180,Reported
+B66303,CS Viamonde,2024-2025,725,645,630,590,2595,2590,2595,5,Published total differs from sum of published grade counts,Reported,725,Reported,645,Reported,630,Reported,590,Reported,2595,Reported
+B28118,CS public du Grand Nord de l'Ontario,2024-2025,160,165,165,195,685,685,685,0,,Reported,160,Reported,165,Reported,165,Reported,195,Reported,685,Reported
+B28100,CS public du Nord-Est de l'Ontario,2024-2025,95,85,90,110,380,380,380,0,,Reported,95,Reported,85,Reported,90,Reported,110,Reported,380,Reported
+B66311,CÉP de l'Est de l'Ontario,2024-2025,1220,1120,1175,1605,5120,5120,5120,0,,Reported,1220,Reported,1120,Reported,1175,Reported,1605,Reported,5120,Reported
+B66150,DSB Niagara,2024-2025,3085,3380,3180,3900,13545,13545,13545,0,,Reported,3085,Reported,3380,Reported,3180,Reported,3900,Reported,13545,Reported
+B28002,DSB Ontario North East,2024-2025,690,650,655,855,2850,2850,2850,0,,Reported,690,Reported,650,Reported,655,Reported,855,Reported,2850,Reported
+B66060,Durham DSB,2024-2025,5800,5925,5690,6535,23955,23950,23955,5,Published total differs from sum of published grade counts,Reported,5800,Reported,5925,Reported,5690,Reported,6535,Reported,23955,Reported
+B66168,Grand Erie DSB,2024-2025,1935,2020,2060,2685,8700,8700,8700,0,,Reported,1935,Reported,2020,Reported,2060,Reported,2685,Reported,8700,Reported
+B66028,Greater Essex County DSB,2024-2025,2815,2670,2695,3450,11625,11630,11625,-5,Published total differs from sum of published grade counts,Reported,2815,Reported,2670,Reported,2695,Reported,3450,Reported,11625,Reported
+B66133,Halton DSB,2024-2025,4445,4985,5245,6455,21135,21130,21135,5,Published total differs from sum of published grade counts,Reported,4445,Reported,4985,Reported,5245,Reported,6455,Reported,21135,Reported
+B66141,Hamilton-Wentworth DSB,2024-2025,3205,3415,3505,4600,14735,14725,14735,10,Published total differs from sum of published grade counts,Reported,3205,Reported,3415,Reported,3505,Reported,4600,Reported,14735,Reported
+B66222,Hastings & Prince Edward DSB,2024-2025,1170,1165,1200,1220,4755,4755,4755,0,,Reported,1170,Reported,1165,Reported,1200,Reported,1220,Reported,4755,Reported
+B15148,James Bay Lowlands SSB,2024-2025,40,40,40,65,185,185,185,0,,Reported,40,Reported,40,Reported,40,Reported,65,Reported,185,Reported
+B66079,Kawartha Pine Ridge DSB,2024-2025,2285,2430,2455,3090,10265,10260,10265,5,Published total differs from sum of published grade counts,Reported,2285,Reported,2430,Reported,2455,Reported,3090,Reported,10265,Reported
+B28045,Keewatin-Patricia DSB,2024-2025,435,475,455,585,1950,1950,1950,0,,Reported,435,Reported,475,Reported,455,Reported,585,Reported,1950,Reported
+B28061,Lakehead DSB,2024-2025,645,695,665,750,2755,2755,2755,0,,Reported,645,Reported,695,Reported,665,Reported,750,Reported,2755,Reported
+B66036,Lambton Kent DSB,2024-2025,1605,1685,1805,2265,7360,7360,7360,0,,Reported,1605,Reported,1685,Reported,1805,Reported,2265,Reported,7360,Reported
+B66206,Limestone DSB,2024-2025,1535,1580,1620,2200,6930,6935,6930,-5,Published total differs from sum of published grade counts,Reported,1535,Reported,1580,Reported,1620,Reported,2200,Reported,6930,Reported
+B28037,Near North DSB,2024-2025,715,725,755,900,3100,3095,3100,5,Published total differs from sum of published grade counts,Reported,715,Reported,725,Reported,755,Reported,900,Reported,3100,Reported
+B66184,Ottawa-Carleton DSB,2024-2025,5715,5995,6285,8735,26730,26730,26730,0,,Reported,5715,Reported,5995,Reported,6285,Reported,8735,Reported,26730,Reported
+B66125,Peel DSB,2024-2025,9325,9580,10545,12460,41905,41910,41905,-5,Published total differs from sum of published grade counts,Reported,9325,Reported,9580,Reported,10545,Reported,12460,Reported,41905,Reported
+B28029,Rainbow DSB,2024-2025,1080,1145,1165,1650,5040,5040,5040,0,,Reported,1080,Reported,1145,Reported,1165,Reported,1650,Reported,5040,Reported
+B28053,Rainy River DSB,2024-2025,235,215,200,255,910,905,910,5,Published total differs from sum of published grade counts,Reported,235,Reported,215,Reported,200,Reported,255,Reported,910,Reported
+B66214,Renfrew County DSB,2024-2025,765,735,730,1025,3255,3255,3255,0,,Reported,765,Reported,735,Reported,730,Reported,1025,Reported,3255,Reported
+B66109,Simcoe County DSB,2024-2025,4075,4260,4160,4945,17440,17440,17440,0,,Reported,4075,Reported,4260,Reported,4160,Reported,4945,Reported,17440,Reported
+B28070,Superior-Greenstone DSB,2024-2025,190,175,185,185,735,735,735,0,,Reported,190,Reported,175,Reported,185,Reported,185,Reported,735,Reported
+B66044,Thames Valley DSB,2024-2025,5635,5835,5855,7985,25315,25310,25315,5,Published total differs from sum of published grade counts,Reported,5635,Reported,5835,Reported,5855,Reported,7985,Reported,25315,Reported
+B66052,Toronto DSB,2024-2025,16460,17080,17895,23530,74960,74965,74960,-5,Published total differs from sum of published grade counts,Reported,16460,Reported,17080,Reported,17895,Reported,23530,Reported,74960,Reported
+B66087,Trillium Lakelands DSB,2024-2025,1450,1435,1435,1735,6050,6055,6050,-5,Published total differs from sum of published grade counts,Reported,1450,Reported,1435,Reported,1435,Reported,1735,Reported,6050,Reported
+B66192,Upper Canada DSB,2024-2025,2115,2215,2220,2710,9255,9260,9255,-5,Published total differs from sum of published grade counts,Reported,2115,Reported,2215,Reported,2220,Reported,2710,Reported,9255,Reported
+B66117,Upper Grand DSB,2024-2025,2670,2775,2800,3270,11515,11515,11515,0,,Reported,2670,Reported,2775,Reported,2800,Reported,3270,Reported,11515,Reported
+B66176,Waterloo Region DSB,2024-2025,4800,4935,5025,6275,21040,21035,21040,5,Published total differs from sum of published grade counts,Reported,4800,Reported,4935,Reported,5025,Reported,6275,Reported,21040,Reported
+B66095,York Region DSB,2024-2025,9925,10620,10880,12855,44280,44280,44280,0,,Reported,9925,Reported,10620,Reported,10880,Reported,12855,Reported,44280,Reported
+B67202,Algonquin and Lakeshore CDSB,2024-2025,945,905,1145,1240,4235,4235,4235,0,,Reported,945,Reported,905,Reported,1145,Reported,1240,Reported,4235,Reported
+B67164,Brant Haldimand Norfolk CDSB,2024-2025,1105,1045,960,1275,4385,4385,4385,0,,Reported,1105,Reported,1045,Reported,960,Reported,1275,Reported,4385,Reported
+B67008,Bruce-Grey CDSB,2024-2025,420,405,385,595,1805,1805,1805,0,,Reported,420,Reported,405,Reported,385,Reported,595,Reported,1805,Reported
+B67172,CDSB of Eastern Ontario,2024-2025,1000,1020,1050,1030,4105,4100,4105,5,Published total differs from sum of published grade counts,Reported,1000,Reported,1020,Reported,1050,Reported,1030,Reported,4105,Reported
+B67318,CS catholique MonAvenir,2024-2025,1090,1025,1080,1045,4245,4240,4245,5,Published total differs from sum of published grade counts,Reported,1090,Reported,1025,Reported,1080,Reported,1045,Reported,4245,Reported
+B29114,CSDC Franco-Nord,2024-2025,230,200,200,210,840,840,840,0,,Reported,230,Reported,200,Reported,200,Reported,210,Reported,840,Reported
+B67326,CSDC de l'Est ontarien,2024-2025,780,770,720,755,3030,3025,3030,5,Published total differs from sum of published grade counts,Reported,780,Reported,770,Reported,720,Reported,755,Reported,3030,Reported
+B29130,CSDC des Aurores boréales,2024-2025,40,35,30,35,140,140,140,0,,Reported,40,Reported,35,Reported,30,Reported,35,Reported,140,Reported
+B29106,CSDC des Grandes Rivières,2024-2025,365,405,365,470,1600,1605,1600,-5,Published total differs from sum of published grade counts,Reported,365,Reported,405,Reported,365,Reported,470,Reported,1600,Reported
+B67334,CSDC du Centre-Est de l'Ontario,2024-2025,1930,1885,1820,1800,7440,7435,7440,5,Published total differs from sum of published grade counts,Reported,1930,Reported,1885,Reported,1820,Reported,1800,Reported,7440,Reported
+B29122,CSDC du Nouvel-Ontario,2024-2025,365,350,350,365,1430,1430,1430,0,,Reported,365,Reported,350,Reported,350,Reported,365,Reported,1430,Reported
+B67300,Conseil scolaire catholique Providence,2024-2025,435,450,445,480,1810,1810,1810,0,,Reported,435,Reported,450,Reported,445,Reported,480,Reported,1810,Reported
+B67083,Dufferin-Peel CDSB,2024-2025,7385,7385,7445,7980,30195,30195,30195,0,,Reported,7385,Reported,7385,Reported,7445,Reported,7980,Reported,30195,Reported
+B67105,Durham CDSB,2024-2025,1860,1845,1700,1785,7190,7190,7190,0,,Reported,1860,Reported,1845,Reported,1700,Reported,1785,Reported,7190,Reported
+B67113,Halton CDSB,2024-2025,3785,3640,3415,3830,14665,14670,14665,-5,Published total differs from sum of published grade counts,Reported,3785,Reported,3640,Reported,3415,Reported,3830,Reported,14665,Reported
+B67121,Hamilton-Wentworth CDSB,2024-2025,2715,2625,2580,3510,11430,11430,11430,0,,Reported,2715,Reported,2625,Reported,2580,Reported,3510,Reported,11430,Reported
+B67016,Huron Perth CDSB,2024-2025,310,290,295,390,1280,1285,1280,-5,Published total differs from sum of published grade counts,Reported,310,Reported,290,Reported,295,Reported,390,Reported,1280,Reported
+B29025,Huron-Superior CDSB,2024-2025,305,230,160,245,940,940,940,0,,Reported,305,Reported,230,Reported,160,Reported,245,Reported,940,Reported
+B29050,Kenora CDSB,2024-2025,90,75,105,95,365,365,365,0,,Reported,90,Reported,75,Reported,105,Reported,95,Reported,365,Reported
+B67032,London District Catholic School Board,2024-2025,2430,2395,2365,2600,9785,9790,9785,-5,Published total differs from sum of published grade counts,Reported,2430,Reported,2395,Reported,2365,Reported,2600,Reported,9785,Reported
+B67156,Niagara CDSB,2024-2025,1740,1685,1755,1985,7165,7165,7165,0,,Reported,1740,Reported,1685,Reported,1755,Reported,1985,Reported,7165,Reported
+B29017,Nipissing-Parry Sound CDSB,2024-2025,245,335,280,300,1160,1160,1160,0,,Reported,245,Reported,335,Reported,280,Reported,300,Reported,1160,Reported
+B29009,Northeastern CDSB,2024-2025,60,105,100,110,370,375,370,-5,Published total differs from sum of published grade counts,Reported,60,Reported,105,Reported,100,Reported,110,Reported,370,Reported
+B67180,Ottawa CSB,2024-2025,4260,4150,3955,4335,16700,16700,16700,0,,Reported,4260,Reported,4150,Reported,3955,Reported,4335,Reported,16700,Reported
+B67067,Peterborough Victoria Northumberland and Clarington CDSB,2024-2025,1405,1220,1205,1200,5030,5030,5030,0,,Reported,1405,Reported,1220,Reported,1205,Reported,1200,Reported,5030,Reported
+B67199,Renfrew County CDSB,2024-2025,295,275,290,345,1205,1205,1205,0,,Reported,295,Reported,275,Reported,290,Reported,345,Reported,1205,Reported
+B67091,Simcoe Muskoka CDSB,2024-2025,2045,1980,1860,1795,7680,7680,7680,0,,Reported,2045,Reported,1980,Reported,1860,Reported,1795,Reported,7680,Reported
+B67040,St Clair CDSB,2024-2025,765,720,600,730,2815,2815,2815,0,,Reported,765,Reported,720,Reported,600,Reported,730,Reported,2815,Reported
+B29033,Sudbury CDSB,2024-2025,540,535,525,585,2185,2185,2185,0,,Reported,540,Reported,535,Reported,525,Reported,585,Reported,2185,Reported
+B29068,Thunder Bay CDSB,2024-2025,505,495,480,595,2075,2075,2075,0,,Reported,505,Reported,495,Reported,480,Reported,595,Reported,2075,Reported
+B67059,Toronto CDSB,2024-2025,6815,6735,6535,8135,28215,28220,28215,-5,Published total differs from sum of published grade counts,Reported,6815,Reported,6735,Reported,6535,Reported,8135,Reported,28215,Reported
+B67148,Waterloo CDSB,2024-2025,2030,2010,1915,2360,8310,8315,8310,-5,Published total differs from sum of published grade counts,Reported,2030,Reported,2010,Reported,1915,Reported,2360,Reported,8310,Reported
+B67130,Wellington CDSB,2024-2025,555,605,610,730,2500,2500,2500,0,,Reported,555,Reported,605,Reported,610,Reported,730,Reported,2500,Reported
+B67024,Windsor-Essex CDSB,2024-2025,2110,2045,2050,3005,9210,9210,9210,0,,Reported,2110,Reported,2045,Reported,2050,Reported,3005,Reported,9210,Reported
+B67075,York CDSB,2024-2025,4805,4845,4735,4875,19265,19260,19265,5,Published total differs from sum of published grade counts,Reported,4805,Reported,4845,Reported,4735,Reported,4875,Reported,19265,Reported
+N/A,Provincial Total,2024-2025,156120,158880,160350,194445,669795,669795,669795,0,,Reported,156120,Reported,158880,Reported,160350,Reported,194445,Reported,669795,Reported
