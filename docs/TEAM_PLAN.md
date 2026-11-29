@@ -1,6 +1,7 @@
 # Ontario School Explorer：最终版分工与 Agent Prompts
 
-> 最后更新：2026-11-28。审核人：Xinyao（B 组）。模块已认领，Step 0 已合并（PR #4）：clone 仓库后按本文件直接开工。
+> 最后更新：2026-11-29。审核人：Xinyao（B 组）。Step 0 已合并（PR #4），Module A 数据已合并（PR #6）。
+> **最终结构已定稿：开始页（三个问题）→ Q1 Explore → Q2·Q3 Compare，详见 `docs/DESIGN_DIRECTION.md` §00。** 概念实验室（公开）：<https://xinyao-xu.shinyapps.io/ontario-school-lab/>。
 > 用法：先读第 1–6 节，认领模块并确认第 6 节的决定，然后把第 8 节的 prompt 交给你自己的 agent。
 > **视觉和交互标准见 `docs/DESIGN_DIRECTION.md`**（2026-11-28 新增，对标案例、配色验证结果、版式、优先级）。两者冲突时以 DESIGN_DIRECTION 为准。
 
@@ -28,16 +29,17 @@
 | Q2 | **每所学校是什么样的学校？**（规模、增长或收缩、学生群体，放在全市背景里看） | 只看成绩无法了解学校 |
 | Q3 | **学业结果放在本地和全省背景下怎么样，是否稳定？** | 一个百分比本身没有参照，读不出意义 |
 
-Compare 页把三个问题汇总起来，最后输出一份可打印的"开放日要问的问题"清单，帮家长决定下一步怎么做。全程**不排名、不推荐**。
+app 的开始页直接列出这三个问题；**Q1 在 Explore 回答，Q2 和 Q3 在 Compare 回答**，每个部分的标题都带对应的 Q 徽章。Compare 最后给出"下一步"：相似学校入口和可打印的"开放日要问的问题"清单。全程**不排名、不推荐**。
 
 ## 3. 模块与认领
 
 | 模块 | 负责的问题 | 主要内容 | 对应 rubric | 认领人 |
 |---|---|---|---|---|
 | **Step 0 地基** | — | 把代码按模块拆开，建立共享配色 token 和测试框架。**已完成，2026-11-28 合并（PR #4）** | 统一、可协作 | Xinyao |
-| **A 数据与背景层** | 为 Q1–Q3 供数 | 学生群体 8 列；每校历年规模；本地分布；EQAO 全省参考值；**老师给的另两个文件：教育局 9–12 年级注册人数、全省课程注册人数**；SHSM；联系方式；教育局边界 GeoJSON。分两批交付 | 分析深度、外部数据、严谨 | ______ |
-| **B Explore 页重构** | Q1、Q2 的发现 | 新布局；设置"我家"位置并计算距离；悬停卡片；教育局边界层；地图按属性着色；SHSM 筛选；详情卡片 | 交互、自解释、创意 | Xinyao |
-| **C Compare 页重构** | Q2、Q3 与汇总 | 身份色；"学校画像矩阵"主视觉；趋势小多图；"要问的问题"清单和打印版 | 创意、编码、受众价值 | ______ |
+| **开始页** | 三个问题 | 三张问题卡片（随城市变化的真实例子）、"不评分不排名"说明、"Start with question 1" | 自解释、受众价值 | Xinyao（集成） |
+| **A 数据与背景层** | 为 Q1–Q3 供数 | 学生群体 8 列；每校历年规模；本地分布；EQAO 全省参考值；**老师给的另两个文件：教育局 9–12 年级注册人数、全省课程注册人数**；SHSM；联系方式；教育局边界 GeoJSON。**已交付，2026-11-28 合并（PR #6）** | 分析深度、外部数据、严谨 | Yiheng |
+| **B Explore 页重构** | **Q1** | 新布局、悬停卡片、"我家"距离、身份色、按属性着色（含变化类 + 播放年份）**（PR 1 / 1b 已完成，待合并）**；下一步 PR 2：**邻里探针**、SHSM 标签和筛选、联系方式、教育局背景、边界图层、换用 A 的学生群体数据、Q1 徽章 | 交互、自解释、创意 | Xinyao |
+| **C Compare 页重构** | **Q2、Q3** | 身份色；"学校画像矩阵"主视觉（含全省参考）；趋势小多图 + "为什么从 2021–22 开始"讲解链接；**下一步**：相似学校入口、开放日问题清单和打印版；Q2·Q3 徽章 | 创意、编码、受众价值 | ______ |
 | 视频 | — | 10 分钟 demo，结构按 video rubric 的 4 部分 | Demo video 10% | ______ |
 
 ## 4. 文件归属（Step 0 完成后生效）
@@ -172,7 +174,9 @@ B4. Board boundaries layer (Module A drop 2): pale outlines, hover shows board n
 B5. "Colour markers by" (default none; build behind a flag until the group confirms): enrolment, enrolment change, math, OSSLT, a student-population measure. One sequential hue, legend with N/A count and hollow style for missing, "not a rating" note; markers stay equal size.
 B6. SHSM sector filter; program chips, contact links and an enrolment sparkline in the details card.
 B7. Board context in the details card (Module A's A8): "<Board name>: Grade 9 enrolment across all its schools", a small sparkline from 2011–12 to the selected year with the latest value. Label it as board-wide, never as the school's own figure; boards without figures show the status text.
-Until Module A's drops land, build against the current data and stub the new fields (clearly marked, never shown as real values).
+B8 (Must, added 2026-11-29). Neighbourhood probe: once a home pin is set, a panel under the map with radius pills (2/5/10 km), "N schools within R km of your home pin", counts for the four systems, where nearby schools' enrolment and Grade 9 math sit within the city, nearby-vs-city median enrolment over the years, and a scrollable list of ALL nearby schools with distance and "+ Compare". Caption: a summary of the actual nearby schools, not an estimate for the address; admission depends on board boundaries. Reference: lab/R/tab_probe.R.
+B9 (Must). Question badges: "Q1 · Which schools are realistic options?" on the map, "Q1 · Around your home" on the probe (DESIGN_DIRECTION §00).
+Module A's data is merged (PR #6): use the helpers in R/data_external.R (shsm_context, school_contacts, board_context) and data$population instead of stubs.
 For each new interaction, name the task it supports (select, navigate, filter, change mapping, details-on-demand, linked views).
 ```
 
@@ -187,10 +191,12 @@ C3. Trends: small multiples (enrolment, math, OSSLT) with identity colours, prov
 C4. Shortlist summary: per school, a short neutral data-triggered "Questions to ask" list (e.g. results not reported → ask for recent results; enrolment changing quickly → ask about classes/programs; SHSM sectors → ask about entry). Rules in commented code; no recommendations. Print-friendly layout (print CSS + Print button) for open houses.
 C5. Keep linked hover across all charts; labels readable at 1366px. Row labels describe position with distribution language ("middle half / lower quarter of Toronto schools"), never a rank number.
 C6. "Profile / Table" toggle: the same numbers as an accessible table (value + status, period, source).
-C7 (Should, behind a flag until the group decides). "Context lens": scatter of a result (y) against % of school-aged children in low-income households (x); all Ontario schools light grey, the three schools in identity colours. No fitted line, no residuals, no "above expected" wording; use the caption in DESIGN_DIRECTION §3.3 and Module A's verified definition.
+C7 (dropped on 2026-11-29, see DESIGN_DIRECTION §00). The "context lens" scatter is not in the final app.
 C8 (Could). On hover in the profile matrix, a thin "fingerprint" line joining the hovered school's markers across rows.
-C9 (Must). "Why the math trend starts in 2021–22" explainer beside the math trend (Module A's A9): a small stacked bar per year of province-wide Grade 9 math course enrolment, with Academic (MPM1D) and Applied (MFM1P) up to 2020–21 and destreamed MTH1W from 2021–22. Example: 114,475 + 35,300 in 2020–21, then 154,360 in MTH1W in 2021–22. Use neutral greys (not identity colours) and show "<10" as "fewer than 10 (not published)". Add one sentence linking it to the trend note. Show it in the About-the-data panel too if integration agrees.
-Until Module A's drops land, build against the current data and stub the new fields (clearly marked, never shown as real values).
+C9 (Must). "Why the math trend starts in 2021–22" explainer beside the math trend (Module A's A9): a small stacked bar per year of province-wide Grade 9 math course enrolment, with Academic (MPM1D) and Applied (MFM1P) up to 2020–21 and destreamed MTH1W from 2021–22. Example: 114,475 + 35,300 in 2020–21, then 154,360 in MTH1W in 2021–22. Use neutral greys (not identity colours) and show "<10" as "fewer than 10 (not published)". Add one sentence linking it to the trend note. Show it in the About-the-data panel too if integration agrees. Since 2026-11-29 this explainer opens from a link beside the trends titled "Why do math trends start in 2021–22?". It runs as three short steps (two courses become one → the results distribution changes track → so trends start here), then returns to Compare. Reference: lab/R/tab_story.R.
+C10 (Must, added 2026-11-29). "Next step · schools with a profile like <school>": pick one of the selected schools, list the 5 most similar schools in the city (standardised distance over enrolment (log), change since 2019–20, the 4 student-population measures, math and OSSLT; only schools with every measure), each with distance and "+ Compare" (swaps in for school 3 if the tray is full). Caption: similar is not better or worse. Reference: lab/R/tab_similar.R.
+C11 (Must). Question badges: "Q2 · Q3" on the profile matrix, "Q3 · Are results steady over time?" on the trends, "Next step" on the similar-schools entry and the open-house questions (DESIGN_DIRECTION §00).
+Module A's data is merged (PR #6): the Ontario reference comes from provincial_reference() in R/data_external.R (language + assessment period + measure; label it "Ontario, English-language schools" etc.). Student-population values come from data$population.
 ```
 
 ### 8.5 Step 0：地基（已完成，2026-11-28 合并为 PR #4）
