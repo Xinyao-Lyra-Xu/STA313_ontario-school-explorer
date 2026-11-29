@@ -10,6 +10,8 @@ An R Shiny app for parents and guardians of students about to start Grade 9 in O
 - **Around your home (Q1):** choose 2, 5 or 10 km to list every eligible school with a recorded location in that radius, including neighbouring municipalities. School-system counts, enrolment and math distributions, and enrolment histories compare nearby schools with the full city. Rail filters do not shrink this panel. SHSM sectors, contact links and board-wide Grade 9 enrolment appear under a school's More details; optional historical board outlines and SHSM filtering are in the rail below the comparison tray.
 - **Compare:** add 2–3 schools and compare their size, Grade 9 mathematics results, Grade 10 literacy (OSSLT) results, and how those results change over time.
 
+In Compare, selection order assigns each school a blue circle (1), orange square (2), or purple diamond (3). These identities stay consistent across the school names, size and result charts, and trends. Hover a mark or hover/Tab to a school name to follow that school across charts. Colours identify schools; they do not indicate quality. Equal-size schools keep their true enrolment position and separate vertically; a focused trend moves to the foreground without moving its values. The accessible exact-value table is planned in the next Module C batch.
+
 The app explains itself, so no report is needed to use it:
 - A **How to use** line at the top gives the three steps and opens to the full strip, which also says who the tool is for.
 - The **Explore / Select / Compare** pill shows the current step and moves between steps.
@@ -17,6 +19,7 @@ The app explains itself, so no report is needed to use it:
 - An **About the data** window, linked from both footers, covers the source, the licence, which schools are included, rounding, enrolment that is not published or unavailable, missing values, the 2021–22 assessment change and the 2019–21 gap.
 
 The app does **not** rank, score or recommend schools. Colour only tells schools apart: on the map view, schools 1, 2 and 3 in the comparison are a blue circle, an orange square and a purple diamond, each with its number, and a dark ring marks the school whose details are open. No colour means "better".
+Compare also preserves those identity colours during focus and uses emphasis to help follow a school across charts.
 
 STA313 group project ("A Plus Please"). The design follows the group report in `docs/report.pdf`, and the build specification is `docs/CODER_BRIEF.md`.
 
@@ -85,7 +88,7 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 
 ## Testing
 
-[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The 2026-11-29 local run passed 150 of 150 checks; a focused SHSM, source-link and desktop-layout run also passed 9 of 9, including the sticky rail and app log.
+[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The Module B 2026-11-29 local run passed 150 of 150 checks; a focused SHSM, source-link and desktop-layout run also passed 9 of 9, including the sticky rail and app log. The Module C identity update and its separate verification are recorded there; these earlier runs do not replace testing the combined version.
 
 The automated tests (dev only; the browser tests need the `chromote` package and Chrome or Edge):
 

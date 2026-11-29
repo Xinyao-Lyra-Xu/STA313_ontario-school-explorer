@@ -1,5 +1,19 @@
 # Testing
 
+## Module C: school identity and linked focus (2026-11-29)
+
+Compare now uses selection-order colour, shape and number in its header and all charts. T11 retains its hover/clear/mark-hover checks but expects identity colours to remain unchanged instead of turning teal. All 26 earlier Compare checks remain; 17 C1/C5 checks add coverage for numeric text contrast, alphanumeric IDs, equal values, true zero, missing values and empty trends, keyboard Tab/focus/blur, trace order, outline/opacity restoration, removal/reselection and historical Academic/Applied identities.
+
+Additional real-browser review covers equal-enrolment schools at 1366×768 and 1440×900, label/leader geometry, grayscale readability, overlapping OSSLT values, mixed mouse/keyboard focus and uncaught exceptions in those paths. Number-to-fill contrast is 5.19:1 (blue), 6.54:1 (orange) and 4.81:1 (purple). Tracks are behind numbered marks; focus brings an overlapping trend to the foreground without moving its data coordinates.
+
+Local evidence and failed-then-fixed iterations are retained in the ignored `courses/module_c_review/batch1/` folder. The initial clean-code baseline was 80/81: E10 detected package build-version warnings. The affected noncompiled packages were rebuilt from the same official CRAN source versions using R 4.6.1; E10 was neither removed nor weakened. No global locale or library configuration was changed.
+
+**Final C verification:** `Rscript scripts/run_tests.R --only=compare [output_dir]` passed **45/45** (43 Compare checks, S1 and E10), exit 0, in R 4.6.1 and headless Edge. The preceding whole-app run passed all 9 token/data and 45 Explore checks; its one C failure was repaired and covered by this final C rerun. Supplemental focus checks passed 9/9 and two-viewport geometry checks passed 5/5, each including S1. Final screenshots are in `batch1/final_verified/`; geometry and grayscale evidence is in `batch1/geometry_review/`. The complete final source was not rerun as one combined all-module invocation after these C-only fixes.
+
+This batch does not complete the Profile/Table mode or a full screen-reader audit. Explore identity styling remains a cross-module dependency. The Step 0 results below are historical, including their references to teal hover.
+
+## Module B verification and earlier test history
+
 **Date tested:** 2026-11-29 (branch `codex/mod-b-context`, local run; main's Module A data plus B PR 1/1b and PR 2)
 **Environment:** Windows 11, R 4.6.2, Microsoft Edge (headless, Chromium), 1600 × 1400 window (plus resizes to 800, 1024, 1280, 1366 and 1440 px wide)
 **Packages:** shiny 1.15.0, bslib 0.12.0, leaflet 2.2.3, plotly 4.12.1, dplyr 1.2.1, tidyr 1.3.2, readr 2.2.0

@@ -27,7 +27,7 @@ compare_view <- function() {
           div(class = "compare-selected",
               div(class = "section-mini", `data-section` = "2a", "Selected schools"),
               uiOutput("compare_selected")),
-          div(class = "hint", "Hover a school to highlight it across all charts")),
+          div(class = "hint", "Colours, shapes and numbers identify schools. Hover or Tab to a school name to follow it across charts.")),
 
       div(class = "compare-block",
           section_title("2b", "School size", textOutput("size_subtitle", inline = TRUE),

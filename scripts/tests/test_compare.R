@@ -4,6 +4,45 @@
 # ties, 2b labels. Sourced by scripts/run_tests.R, which starts the app and the browser
 # and defines the helpers. IDs match docs/TESTING.md.
 
+# Synthetic edge cases only in tests: equal values, string IDs and true zero.
+source("R/charts.R")
+edge_selected <- data.frame(school_id = c("SC001", "000002", "A3"),
+  school_name = c("Test One", "Test Two", "Test Three"), num = as.character(1:3), enrolment_value = 100)
+edge_context <- data.frame(school_id = c("SC004", "000005"), school_name = c("Other A", "Other B"), enrolment_value = c(50, 200))
+edge_size <- plotly_build(size_plot(edge_context, edge_selected))$x$data
+edge_sel <- Filter(function(t) identical(as.character(unlist(t$meta))[1], "sel"), edge_size)[[1]]
+edge_ctx <- Filter(function(t) identical(as.character(unlist(t$meta))[1], "ctx"), edge_size)[[1]]
+check("C1", "equal size markers keep true x but separate vertically; alphanumeric context IDs stay finite",
+      all(edge_sel$x == 100) && length(unique(edge_sel$y)) == 3 && all(is.finite(edge_ctx$y)))
+edge_rows <- transform(edge_selected, label = school_name, label_suffix = "", value = c(0, NA, 100),
+                       status = c(STATUS_REPORTED, STATUS_NOT_REPORTED, STATUS_REPORTED))
+edge_dot <- plotly_build(dot_plot(edge_rows, "test"))
+edge_marks <- Filter(function(t) identical(as.character(unlist(t$meta))[1], "sel"), edge_dot$x$data)[[1]]
+check("C1", "true zero is plotted; missing is omitted; tracks stay behind numbered marks",
+      identical(as.numeric(edge_marks$x), c(0, 100)) &&
+      all(vapply(edge_dot$x$layout$shapes, function(x) identical(x$layer, "below"), TRUE)))
+edge_tr <- data.frame(school_id = rep(c("SC001", "000002"), each = 2),
+  num = rep(c("1", "2"), each = 2), school_name = rep(c("Missing", "Reported"), each = 2),
+  x = rep(1:2, 2), value = c(NA, NA, 0, 50))
+edge_traces <- plotly_build(trend_plot(edge_tr, c("2021–22", "2022–23"),
+  data.frame(x0 = numeric(), x1 = numeric(), label = character()), c(0, 100), "test"))$x$data
+withCallingHandlers(
+  invisible(plotly_build(trend_plot(edge_tr[1:2, ], c("2021–22", "2022–23"),
+    data.frame(x0 = numeric(), x1 = numeric(), label = character()), c(0, 100), "empty-test"))),
+  warning = function(w) stop(w))
+check("C1", "all-missing school has no phantom trend trace; reported zero retains school identity",
+      length(edge_traces) == 1 && all(edge_traces[[1]]$customdata == "000002") &&
+      identical(as.numeric(edge_traces[[1]]$y), c(0, 50)))
+luminance <- function(hex) {
+  rgb <- grDevices::col2rgb(hex) / 255
+  z <- ifelse(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055)^2.4)
+  as.numeric(c(.2126, .7152, .0722) %*% z)
+}
+fg <- luminance(identity_text(1:3)); bg <- luminance(id_colour(1:3))
+ratios <- (pmax(fg,bg)+.05)/(pmin(fg,bg)+.05)
+check("C1", "number text contrasts at least 4.5:1 against all identity fills", all(ratios >= 4.5),
+      paste(round(ratios, 2), collapse = "/"))
+
 fresh_start()
 for (id in c("729019", "949353", "895407")) add(id)   # Madonna, Victoria Park, Bloor
 
@@ -14,17 +53,44 @@ check("E7", "comparison shows 2a + 5 charts", js("$('.view-compare .js-plotly-pl
 # T11 hover: 2a item and a chart mark (real mouse events)
 pos <- el_center("#compare_selected .selected-item:nth-child(2)"); mouse_to(pos[[1]], pos[[2]])
 hl <- js("String(window.oseHighlight)")
-check("T11", "hovering a 2a name highlights it in every chart (teal), others fade",
+check("T11", "hovering a 2a name keeps identity colours in every chart, others fade",
       hl == "949353" && all(vapply(c("size_plot", "math_plot", "osslt_plot"), function(p) {
-        cl <- sel_colors(p); sum(cl == "#0F8A7E") == 1 }, TRUE)) &&
+        cl <- sel_colors(p); identical(tolower(cl), tolower(id_colour(1:3))) }, TRUE)) &&
         isTRUE(js("$('#compare_selected .selected-list.has-hl .selected-item:not(.is-hl)').length === 2")))
-shot("T11_hover_teal.png")
+shot("T11_hover_identity.png")
 mouse_to(5, 5); Sys.sleep(0.4)
 check("T11", "moving away restores the default", identical(js("String(window.oseHighlight)"), "null") &&
-        all(sel_colors("math_plot") == "#FFFFFF"))
+        identical(tolower(sel_colors("math_plot")), tolower(id_colour(1:3))))
 pt <- plot_point("math_plot", "sel", "729019"); mouse_to(pt[[1]], pt[[2]])
 check("T11", "hovering a 2c marker highlights that school", identical(js("String(window.oseHighlight)"), "729019"))
 mouse_to(5, 5)
+# Batch 1 identity: check bindings against selection order, not trace order.
+identity_issues <- function() unlist(js("(function(){var errors=[], root=getComputedStyle(document.documentElement), ids={};
+ document.querySelectorAll('#compare_selected .selected-item').forEach(function(el,i){ids[el.dataset.id]=i+1;});
+ var asArray=function(v,n){return Array.isArray(v)?v:Array(n).fill(v);};
+ document.querySelectorAll('.view-compare .js-plotly-plot').forEach(function(gd){gd.data.forEach(function(t){
+ var m=window.oseMetaOf(t); if(m!=='sel' && m!=='line')return;
+ var keys=asArray(t.customdata,t.x.length), cs=asArray(t.marker.color,keys.length), ss=asArray(t.marker.symbol,keys.length), ns=asArray(t.text,keys.length);
+ keys.forEach(function(id,k){if(id==null && !Number.isFinite(t.y[k]))return; var n=ids[id]; if(!n || cs[k].toLowerCase()!==root.getPropertyValue('--id-'+n).trim().toLowerCase() || ss[k]!==['circle','square','diamond'][n-1])errors.push(gd.id+': identity '+id);
+ if(Number.isFinite(t.y[k]) && String(ns[k])!==String(n))errors.push(gd.id+': number '+id);});
+ if(m==='line' && t.line.color.toLowerCase()!==root.getPropertyValue('--id-'+ids[keys[0]]).trim().toLowerCase())errors.push(gd.id+': line colour');
+ });}); return errors;})()"))
+check("C1", "selection-order colour/shape/number on every C chart and trend", length(identity_issues()) == 0, paste(identity_issues(), collapse = "; "))
+# Real Tab moves between focusable school identities and must match hover behaviour.
+mouse_to(5, 5)
+js("document.querySelector('#compare_selected .selected-item').focus(); null")
+b$Input$dispatchKeyEvent(type = "keyDown", key = "Tab", code = "Tab", windowsVirtualKeyCode = 9)
+b$Input$dispatchKeyEvent(type = "keyUp", key = "Tab", code = "Tab", windowsVirtualKeyCode = 9)
+Sys.sleep(.4)
+check("C5", "Tab focuses school 2 and keeps identity colours", identical(js("String(window.oseHighlight)"), "949353") && length(identity_issues()) == 0)
+js("document.querySelector('#compare_selected .selected-item').focus();null"); Sys.sleep(.4)
+check("C5", "focused trend is on top at unchanged quantitative coordinates", isTRUE(js("['trend_math','trend_osslt'].every(function(id){var d=document.getElementById(id).data;return [].concat(d[d.length-1].customdata)[0]==='729019';})")))
+shot("C5_keyboard_focus.png")
+js("document.activeElement.blur(); null"); Sys.sleep(.4)
+check("C5", "blur clears emphasis with no stale identity", identical(js("String(window.oseHighlight)"), "null") && length(identity_issues()) == 0)
+
+check("C1", "default outlines use the shared 1.5px token", isTRUE(js("(function(){return ['size_plot','math_plot','osslt_plot','trend_math','trend_osslt'].every(function(id){return document.getElementById(id).data.filter(function(t){return ['sel','line'].indexOf(window.oseMetaOf(t))>=0;}).every(function(t){return [].concat(t.marker.line.width).every(function(w){return w===1.5;});});});})()")))
+check("C5", "blur restores actual opacity, outline widths and trend trace order", isTRUE(js("(function(){return ['size_plot','math_plot','osslt_plot','trend_math','trend_osslt'].every(function(id){var gd=document.getElementById(id);return gd.data.every(function(t){var m=window.oseMetaOf(t); if(m==='sel')return [].concat(t.marker.opacity).every(function(o){return o===1;}); if(m==='line'||m==='ctx')return t.opacity===1;return true;}) && (!gd._oseLineOrder || JSON.stringify(gd.data.map(function(t){return [].concat(t.customdata)[0];}))===JSON.stringify(gd._oseLineOrder));});})()")))
 # D2: both trends start at the first comparable EQAO year (2021-22, ministry glossary).
 yrs <- sort(unique(S$year))
 want_x <- year_label(yrs[yrs >= EQAO_COMPARABLE_START])
@@ -85,6 +151,7 @@ check("T12", "schools without a published enrolment are left out of 2b (no dot, 
         var xs=[].concat(ctx.x, sel.x); return [].concat(ctx.x).length === %d && JSON.stringify([].concat(sel.customdata)) === '[\"729019\"]' &&
           xs.every(function(v){return v !== null && v >= 50;});})()", n_num))),
       sprintf("(%d other schools plotted; %d SP + %d NA left out)", n_num, n_sp, n_na))
+check("C1", "missing-result schools keep header identity and valid remaining chart bindings", length(identity_issues()) == 0 && js("document.querySelectorAll('#compare_selected .compare-badge').length") == 3)
 shot("T12_missing_values.png")
 full_page("D4_compare_sp_na_1440.png"); reset_view()
 # Restore a tray that exists in 2019-20 for E5 (Caring and Safe School 3 has no 2019-20 record).
@@ -98,6 +165,7 @@ set_sel("f_year", "2019-2020"); idle(1)
 check("E5", "2019-20: Academic/Applied rows and the 2018-19 reference period",
       any(grepl("Academic", dot_labels("math_plot"))) && any(grepl("Applied", dot_labels("math_plot"))) &&
         grepl("2018\u201319 assessment", js("$('#math_period').text()")))
+check("C1", "historical Academic/Applied rows retain school identity", length(identity_issues()) == 0)
 shot("E5_2019_academic_applied.png")
 set_sel("f_year", "2024-2025")
 
@@ -159,6 +227,32 @@ check("B1", "long names (up to 67 characters) wrap inside 2c instead of being cu
 probs <- size_label_problems()
 check("B3", "2b labels readable for the two long-named schools", length(probs) == 0, paste(probs, collapse = "; "))
 shot("B1_long_names.png")
+js("$('#back_to_map').click(); null"); idle(1)
+
+# Re-selection: remove a middle school, retain others, then append it again.
+set_muni("Toronto"); clear_tray()
+for (id in c("895407", "729019", "949353")) add(id)
+js("$('.js-go-compare').click(); null"); idle(2)
+check("C1", "nonalphabetical selection order maps to every chart", length(identity_issues()) == 0)
+js("$('#back_to_map').click(); null"); idle(1)
+js("Shiny.setInputValue('tray_remove', '729019', {priority:'event'}); null"); idle(1)
+js("$('.js-go-compare').click(); null"); idle(2)
+check("C1", "two-school removal renumbers shapes and colours", length(identity_issues()) == 0 && js("$('#compare_selected .selected-item').length") == 2)
+js("$('#back_to_map').click(); null"); idle(1); add("729019")
+js("$('.js-go-compare').click(); null"); idle(2)
+check("C1", "re-added school gets new selection-order identity without stale focus", length(identity_issues()) == 0 && identical(js("String(window.oseHighlight)"), "null"))
+js("$('#back_to_map').click(); null"); idle(1)
+
+# Real equal-enrolment schools: no quantitative displacement or clipping.
+same <- s25t[!is.na(s25t$enrolment_value), ]
+counts <- table(same$enrolment_value)
+v <- as.numeric(names(counts)[which(counts >= 3)[1]])
+same <- same[same$enrolment_value == v, ][1:3, ]
+clear_tray(); for (id in same$school_id) add_any(id)
+js("$('.js-go-compare').click(); null"); idle(2)
+check("C1", "real equal-size trio remains identifiable without shifting enrolment", length(identity_issues()) == 0 && isTRUE(js("(function(){var gd=document.getElementById('size_plot'),t=gd.data.filter(function(t){return window.oseMetaOf(t)==='sel';})[0]; return new Set(t.x).size===1 && new Set(t.y).size===3;})()")))
+check("C1", "equal-size numbered markers fit fully inside the plot", isTRUE(js("(function(){var gd=document.getElementById('size_plot'),r=gd.getBoundingClientRect(),fl=gd._fullLayout;return Array.from(gd.querySelectorAll('.scatterlayer .trace:last-child .point')).every(function(p){var b=p.getBoundingClientRect();return b.top>=r.top+fl._size.t && b.bottom<=r.top+fl._size.t+fl._size.h;});})()")))
+shot("C1_equal_size.png")
 js("$('#back_to_map').click(); null"); idle(1)
 
 cat("\n== Screenshots (View 2) ==\n")
