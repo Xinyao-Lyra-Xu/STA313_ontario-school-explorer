@@ -7,6 +7,9 @@
   --id-1: #0072B2;
   --id-2: #E69F00;
   --id-3: #CC79A7;
+  --id-ink-1: #FFFFFF;
+  --id-ink-2: #1D2A30;
+  --id-ink-3: #1D2A30;
   --id-outline: #1D2A30;
   --id-outline-width: 1.5px;
 
@@ -17,6 +20,11 @@
   --ramp-3: #818A8F;
   --ramp-4: #4F5A5F;
   --ramp-5: #1D2A30;
+  --div-neg: #B35806;
+  --div-neg-light: #F1A340;
+  --div-mid: #D5DBDE;
+  --div-pos-light: #998EC3;
+  --div-pos: #542788;
   --reference: #66757D;
   --viewing: #1D2A30;
 

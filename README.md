@@ -6,16 +6,17 @@
 
 An R Shiny app for parents and guardians of students about to start Grade 9 in Ontario. It helps them **explore and compare** the secondary schools in a municipality.
 
-- **Explore:** filter by municipality, school type, language and data year; see the schools on a map and in a list with enrolment; open a school's details.
+- **Explore:** a one-sentence summary of the municipality and year (how many schools, their size range, the range of results); filter by municipality, school type, language and data year; see the schools on a map and in a list with enrolment and an enrolment trend since 2017–18; hover a marker for a summary card; drop a home pin to sort by straight-line distance; colour the markers by one measure or by its change since 2017–18 (enrolment) or 2021–22 (Grade 9 math), and play the map's colours through the years; open a school's details on the map.
+- **Around your home (Q1):** choose 2, 5 or 10 km to list every eligible school with a recorded location in that radius, including neighbouring municipalities. School-system counts, enrolment and math distributions, and enrolment histories compare nearby schools with the full city. Rail filters do not shrink this panel. SHSM sectors, contact links and board-wide Grade 9 enrolment appear under a school's More details; optional historical board outlines and SHSM filtering are in the rail below the comparison tray.
 - **Compare:** add 2–3 schools and compare their size, Grade 9 mathematics results, Grade 10 literacy (OSSLT) results, and how those results change over time.
 
 The app explains itself, so no report is needed to use it:
-- A **How to use** strip at the top says who the tool is for and gives three steps.
+- A **How to use** line at the top gives the three steps and opens to the full strip, which also says who the tool is for.
 - The **Explore / Select / Compare** pill shows the current step and moves between steps.
 - **ⓘ tooltips** explain the data year, total enrolment, "meeting the provincial standard" and the OSSLT first-attempt pass rate. The wording follows the Ministry of Education's School Information Finder glossary and EQAO's Explanation of terms.
 - An **About the data** window, linked from both footers, covers the source, the licence, which schools are included, rounding, enrolment that is not published or unavailable, missing values, the 2021–22 assessment change and the 2019–21 gap.
 
-The app does **not** rank, score or recommend schools. Teal marks the school you are focused on or have selected, never a "better" school.
+The app does **not** rank, score or recommend schools. Colour only tells schools apart: on the map view, schools 1, 2 and 3 in the comparison are a blue circle, an orange square and a purple diamond, each with its number, and a dark ring marks the school whose details are open. No colour means "better".
 
 STA313 group project ("A Plus Please"). The design follows the group report in `docs/report.pdf`, and the build specification is `docs/CODER_BRIEF.md`.
 
@@ -74,11 +75,17 @@ Full detail, with counts, is in [docs/DATA_NOTES.md](docs/DATA_NOTES.md) §0 and
 - A few cells can't be resolved (D1). 51 school-year rows (after the D6 exclusion) have no municipality in the source, so they never appear under a municipality filter.
 - Schools that share an address share one map position, so their markers overlap. Use the list to pick between them.
 - The school-size chart (2b) places its name labels for a desktop-width chart. On a phone-width screen, long labels can still crowd each other.
+- **Distances are straight-line, not travel time.** The home pin is never stored or looked up: it resets when the page reloads or the municipality changes.
+- **"Colour markers by" shows one measure at a time** on one slate scale, with missing values drawn hollow. It is not a rating. Grade 9 math can't colour the map before 2021-22 (Academic and Applied were separate). Population options use Module A's `population` values: low-income context, first language other than English, new to Canada from non-English-speaking countries, and special education. The legend's expandable definition gives the ministry definition, limitations and source. Low-income context is weighted from pupils' home postal-code neighbourhoods, not an observation of individual families or of the area around the school building.
+- **Neighbourhood scope:** nearby schools are selected province-wide by distance in the data year, independent of the city, type, language and SHSM filters. City context includes all eligible city schools, including those without coordinates when they report a value. History follows the two selected-year school sets back; the table shows how many published figures contribute each year. Missing periods remain gaps. Toronto's 2020-21 enrolment dip is flagged wherever that cohort contributes.
+- **Cross-municipality comparison remains an integration dependency.** All nearby schools are listed, but Compare currently supports one municipality. Out-of-city actions are disabled with an explanation; select the school's municipality to compare it there. Same-city schools hidden by other filters can be added from the neighbourhood list. No shared state or Compare-module file was changed for this feature.
+- **Dated context:** SHSM is the 2024-25 list only (multi-select uses any selected sector); dated sector counts appear in the list and hover card, and another data year clears/disables the filter. An unlisted school may still offer programs. Contacts are a November 2026 snapshot, with school/board links labelled separately. Boundary outlines show one English/French × Public/Catholic system at a time and date from 2015-16; they are not catchments or admission eligibility. Board enrolment covers all the board's schools from 2011-12 to the selected year, not this school's enrolment. Optional missing sources produce an explanatory state.
+- **Colour over time** changes only the map's colours: Play never changes the data-year filter, the list, the summary or the tray. Each scale is fixed across the years it can show. A change needs a published figure in both the base year and the shown year; otherwise the school is drawn hollow (N/A), and no other base year is used. Grade 9 math change starts in 2022-23. The source's 2020-21 enrolment figures are unusually low and it gives no reason, so the map says so.
 - **This is not a school ranking.** Results describe one assessment each and are not an overall rating of a school. Confirm admission requirements with the school board.
 
 ## Testing
 
-[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The latest local run passed 81 of 81 checks.
+[docs/TESTING.md](docs/TESTING.md) has the checklist of every interaction, with results. The 2026-11-29 local run passed 150 of 150 checks; a focused SHSM, source-link and desktop-layout run also passed 9 of 9, including the sticky rail and app log.
 
 The automated tests (dev only; the browser tests need the `chromote` package and Chrome or Edge):
 
