@@ -67,11 +67,159 @@
   }
   window.oseApplyPendingFit = function () { if (pendingFit) applyFit(pendingFit); };
 
+  // ---- Keep the inspected school visible (task: never lose the school being read).
+  // If its marker sits under the docked details card, pan the map just enough to move
+  // the marker clear of the card (to the right of it, or above it, whichever is the
+  // smaller move). Runs when a school is inspected and when the card re-renders; the
+  // filter refit rules are unchanged.
+  function keepInspectedClear() {
+    var m = getMap(), card = document.getElementById("details"), el = document.getElementById("map");
+    if (!m || !card || !el || inspectedId === null || !card.firstElementChild || card.offsetParent === null) return;
+    var l = m.layerManager && m.layerManager.getLayer("marker", inspectedId);
+    if (!l || !l.getLatLng) return;
+    var mr = el.getBoundingClientRect(), cr = card.getBoundingClientRect(), pad = 24;
+    var p = m.latLngToContainerPoint(l.getLatLng());
+    var box = { l: cr.left - mr.left - pad, r: cr.right - mr.left + pad,
+                t: cr.top - mr.top - pad, b: cr.bottom - mr.top + pad };
+    if (p.x < box.l || p.x > box.r || p.y < box.t || p.y > box.b) return;   // already clear
+    var right = box.r - p.x, up = p.y - box.t;
+    var fitsRight = box.r < el.clientWidth - pad;
+    if (fitsRight && right <= up) m.panBy([-right, 0], { animate: false });
+    else m.panBy([0, up], { animate: false });
+  }
+  window.oseKeepInspectedClear = keepInspectedClear;
+  $(document).on("shiny:value", function (e) {
+    if (e.name === "details") setTimeout(keepInspectedClear, 80);
+  });
+
+  // ---- Linked hover between map and list (task: see where a listed school is, and
+  // which row a marker belongs to). Hover only highlights; clicking still inspects.
+  function rowOf(id) { return document.querySelector('.school-row[data-id="' + id + '"]'); }
+  function markerIds(l) {
+    var id = l && l.options && l.options.layerId;
+    if (id === undefined || id === null) return null;
+    id = String(id);
+    if (id === "ring" || id === "home") return null;
+    return id.replace(/^sel_/, "");
+  }
+  function bindLayer(l) {
+    var id = markerIds(l);
+    if (id === null || l._oseHover) return;
+    l._oseHover = true;
+    // While a hover card is open, the docked cards fade so they never cover it.
+    l.on("mouseover", function () {
+      var r = rowOf(id); if (r) r.classList.add("is-hover");
+      var w = document.querySelector(".view-explore .map-wrap"); if (w) w.classList.add("is-hovering");
+    });
+    l.on("mouseout", function () {
+      var r = rowOf(id); if (r) r.classList.remove("is-hover");
+      var w = document.querySelector(".view-explore .map-wrap"); if (w) w.classList.remove("is-hovering");
+    });
+  }
+  function bindMap(m) {
+    if (m._oseBound) return;
+    m._oseBound = true;
+    m.eachLayer(bindLayer);
+    m.on("layeradd", function (e) { bindLayer(e.layer); });
+  }
+  function highlightMarker(id, on) {
+    var m = getMap();
+    if (!m || !m.layerManager) return;
+    var base = m.layerManager.getLayer("marker", id);
+    if (base && base.setStyle) {
+      if (on) {
+        if (!base._oseStyle) base._oseStyle = { weight: base.options.weight, color: base.options.color, radius: base.getRadius() };
+        base.setStyle({ weight: 3, color: getComputedStyle(document.documentElement).getPropertyValue("--viewing").trim() });
+        base.setRadius(9);
+        base.bringToFront();
+      } else if (base._oseStyle) {
+        base.setStyle({ weight: base._oseStyle.weight, color: base._oseStyle.color });
+        base.setRadius(base._oseStyle.radius);
+        base._oseStyle = null;
+      }
+    }
+    var sel = m.layerManager.getLayer("marker", "sel_" + id);
+    if (sel && sel._icon) sel._icon.classList.toggle("is-hover", on);
+  }
+  $(document).on("mouseenter", ".school-row", function () { highlightMarker(this.getAttribute("data-id"), true); });
+  $(document).on("mouseleave", ".school-row", function () { highlightMarker(this.getAttribute("data-id"), false); });
+
+  // ---- Map/List toggle below 900px (task: switch between where and what on a phone).
+  function showPanel(which) {
+    var grid = document.querySelector(".view-explore .main-grid");
+    if (!grid) return;
+    grid.classList.toggle("show-list", which === "list");
+    document.querySelectorAll(".view-toggle .toggle-btn").forEach(function (b) {
+      var on = b.getAttribute("data-show") === which;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    setTimeout(function () {
+      if (which === "map") { var m = getMap(); if (m) m.invalidateSize(false); window.oseApplyPendingFit(); }
+      else updateFooter();
+    }, 0);
+  }
+  $(document).on("click", ".view-toggle .toggle-btn", function () { showPanel(this.getAttribute("data-show")); });
+
+  // ---- Docked details card: close it (task: see the whole map again), and add or remove
+  // the school (task: build the shortlist without going back to the list).
+  $(document).on("click", ".details-close", function () { send("details_close", Date.now()); });
+  $(document).on("click", ".btn-dock-compare", function () {
+    if (!this.disabled) send("compare_click", this.getAttribute("data-id"));
+  });
+
+  // ---- Play years (task: change over time = change mapping + navigation in time).
+  // The server steps the map's colouring year; this keeps the Play/Pause button's label,
+  // aria-pressed and visibility in step, and wires the badge's "Back to" button.
+  function setMapTime(m) {
+    var box = document.querySelector(".view-explore .map-time"), btn = document.getElementById("map_play");
+    if (!box || !btn) return;
+    box.hidden = !m.enabled;
+    btn.disabled = !m.enabled;
+    btn.setAttribute("aria-pressed", m.playing ? "true" : "false");
+    btn.textContent = m.playing ? "❚❚ Pause" : "▶ Play years";
+    btn.setAttribute("aria-label", m.playing ? "Pause the map's years"
+      : "Play the map's colours through the years " + m.from + " to " + m.to);
+  }
+  $(document).on("click", ".js-map-back", function () { send("map_back", Date.now()); });
+  $(document).on("click", ".js-probe-compare", function () {
+    if (!this.disabled) send("probe_compare", this.getAttribute("data-id"));
+  });
+
   $(document).on("shiny:connected", function () {
+    Shiny.addCustomMessageHandler("explore-sector", function (msg) {
+      var el = document.getElementById("f_sector");
+      if (!el) return;
+      if (el.selectize) { if (msg.enabled) el.selectize.enable(); else el.selectize.disable(); }
+      else el.disabled = !msg.enabled;
+    });
+    Shiny.addCustomMessageHandler("explore-boundaries", function (msg) {
+      var m = getMap();
+      if (!m) return;
+      if (m._oseBoundaries) { m.removeLayer(m._oseBoundaries); m._oseBoundaries = null; }
+      if (!msg.geojson) return;
+      m._oseBoundaries = L.geoJSON(msg.geojson, {
+        pane: "boundaries",
+        style: {color: msg.colour, weight: 1.2, opacity: 0.55, fill: false},
+        onEachFeature: function (feature, layer) {
+          var label = document.createElement("span");
+          label.textContent = feature.properties.board_name + " · boundaries from 2015–16";
+          layer.bindTooltip(label);
+        }
+      }).addTo(m);
+    });
+    Shiny.addCustomMessageHandler("map-time", setMapTime);
+    // Bind the hover link as soon as the Leaflet map exists (markers arrive later).
+    var tries = 0, t = setInterval(function () {
+      var m = getMap();
+      if (m) { clearInterval(t); bindMap(m); } else if (++tries > 150) clearInterval(t);
+    }, 200);
     Shiny.addCustomMessageHandler("fit-map", applyFit);
     Shiny.addCustomMessageHandler("inspect-row", function (m) {
       inspectedId = (m && m.id !== null && m.id !== undefined) ? String(m.id) : null;
       applyInspect(!!(m && m.scroll));
+      // The same school clicked again does not re-render the card, so check here too.
+      if (inspectedId !== null) setTimeout(keepInspectedClear, 150);
     });
   });
 
