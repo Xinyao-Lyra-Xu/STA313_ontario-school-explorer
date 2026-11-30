@@ -122,7 +122,7 @@ idle <- function(extra = 1) {
 shot <- function(name, selector = "body", region = "content", expand = NULL)
   b$screenshot(file.path(out_dir, name), selector = selector, region = region, expand = expand, wait_ = TRUE)
 q <- function(x) jsonlite::toJSON(x, auto_unbox = TRUE)
-set_muni <- function(m) { js(sprintf("$('#f_muni')[0].selectize.setValue(%s); null", q(m))); idle(2) }
+set_muni <- function(m) { js(sprintf("var e=$('#f_muni')[0]; if(e.selectize)e.selectize.setValue(%s);else $(e).val(%s).trigger('change'); null", q(m), q(m))); idle(2) }
 set_sel  <- function(id, v) { js(sprintf("$('#%s').val(%s).trigger('change'); null", id, q(v))); idle(2) }
 # Wait for a JS condition instead of a fixed delay (a deployed app adds network latency).
 wait_js <- function(cond, timeout = 10) {
