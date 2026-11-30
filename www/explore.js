@@ -225,6 +225,7 @@
       else updateFooter();
     }, 0);
   }
+  window.ose.showExplorePanel = showPanel;
   $(document).on("click", ".view-toggle .toggle-btn", function () { showPanel(this.getAttribute("data-show")); });
 
   // ---- Docked details card: close it (task: see the whole map again), and add or remove
@@ -283,6 +284,15 @@
     Shiny.addCustomMessageHandler("fit-map", applyFit);
     Shiny.addCustomMessageHandler("inspect-row", function (m) {
       inspectedId = (m && m.id !== null && m.id !== undefined) ? String(m.id) : null;
+      // List inspection opens details in the map panel. On narrow screens that
+      // panel is otherwise display:none, so reveal it for mouse and keyboard users.
+      // Map-originated inspection (scroll:true) must not switch to the list.
+      if (inspectedId !== null && m && !m.scroll &&
+          window.matchMedia("(max-width: 899.98px)").matches) {
+        showPanel("map");
+        var panel = document.querySelector(".view-explore .panel-map");
+        if (panel) panel.scrollIntoView({behavior: "smooth", block: "start"});
+      }
       applyInspect(!!(m && m.scroll));
       // The same school clicked again does not re-render the card, so check here too.
       if (inspectedId !== null) setTimeout(keepInspectedClear, 150);

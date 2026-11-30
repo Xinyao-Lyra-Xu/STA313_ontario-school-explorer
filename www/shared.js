@@ -30,6 +30,10 @@
   function scrollToTarget() {
     var el = scrollTarget && document.getElementById(scrollTarget);
     scrollTarget = null;
+    // A hidden mobile panel cannot be scrolled into view. Reveal it first.
+    if (el && ose.showExplorePanel) {
+      ose.showExplorePanel(el.id === "explore-list" ? "list" : "map");
+    }
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
