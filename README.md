@@ -1,6 +1,6 @@
 # Ontario School Explorer
 
-**Live app:** <https://xinyao-xu.shinyapps.io/ontario-school-explorer/> (shinyapps.io). The live deployment is separate from this repository: feature-branch changes appear there only after integration and redeployment.
+**Live app:** <https://ruirax.shinyapps.io/ontario-school-explorer/> (shinyapps.io account: `ruirax`). The live deployment is separate from this repository: feature-branch changes appear there only after integration and redeployment.
 
 **Working on the final version?** Start with [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md) (modules, file ownership, timeline, task briefs) and [docs/DESIGN_DIRECTION.md](docs/DESIGN_DIRECTION.md) (visual and interaction standard).
 
@@ -95,7 +95,7 @@ The automated tests (dev only; the browser tests need the `chromote` package and
 ```sh
 Rscript scripts/run_tests.R [output_dir]                      # all tests; starts the app locally
 Rscript scripts/run_tests.R --only=data,explore [output_dir]  # some test files only
-Rscript scripts/run_tests.R --url=https://xinyao-xu.shinyapps.io/ontario-school-explorer/   # live app
+Rscript scripts/run_tests.R --url=https://ruirax.shinyapps.io/ontario-school-explorer/   # live app
 ```
 
 `scripts/run_tests.R` checks the design tokens, then runs `scripts/tests/test_data.R` (data contract, no browser), `test_explore.R` (View 1) and `test_compare.R` (View 2).
@@ -105,12 +105,17 @@ Rscript scripts/run_tests.R --url=https://xinyao-xu.shinyapps.io/ontario-school-
 The app is deployed to shinyapps.io from the repository root:
 
 ```r
-rsconnect::deployApp(appName = "ontario-school-explorer")
+rsconnect::deployApp(
+  appDir = ".",
+  appName = "ontario-school-explorer",
+  account = "ruirax",
+  server = "shinyapps.io"
+)
 ```
 
 **shinyapps.io does not update itself from GitHub.** The live app only changes when someone runs `deployApp()` again. After a pull request is merged into `main`, check out the updated `main` and redeploy with the command above. It updates the existing app at the same URL.
 
-`.rscignore` and `data/.rscignore` keep `scripts/`, `docs/`, `report.pdf`, the unused data files and the local course folders (`courses/`, `rubrics/`, `submitted files/`) out of the upload, which is 24 files. rsconnect applies each `.rscignore` only to its own folder. Deployment credentials live in your local rsconnect configuration and are never committed (`rsconnect/` is in `.gitignore`).
+`.rscignore` and `data/.rscignore` keep `scripts/`, `docs/`, `report.pdf`, the unused data files and the local course folders (`courses/`, `rubrics/`, `submitted files/`) out of the upload. Check the current upload list with `rsconnect::listDeploymentFiles(".")`; its size changes as app assets are added. rsconnect applies each `.rscignore` only to its own folder. Deployment credentials live in your local rsconnect configuration and are never committed (`rsconnect/` is in `.gitignore`).
 
 ## Project structure
 
