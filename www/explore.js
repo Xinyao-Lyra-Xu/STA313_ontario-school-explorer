@@ -143,6 +143,28 @@
   }
   $(document).on("mouseenter", ".school-row", function () { highlightMarker(this.getAttribute("data-id"), true); });
   $(document).on("mouseleave", ".school-row", function () { highlightMarker(this.getAttribute("data-id"), false); });
+  var probeHover = null, probeFocus = null, probeActive = null;
+  function previewProbe() {
+    var next = probeFocus || probeHover;
+    if(probeActive && probeActive.dataset.id) highlightMarker(probeActive.dataset.id,false);
+    $('.probe-row').removeClass('is-hover');
+    probeActive = next;
+    $('.probe-hover-value').text(next ? next.dataset.label : 'Hover or Tab to a dot for its school, value and year.');
+    if(next && next.dataset.id) {
+      highlightMarker(next.dataset.id,true);
+      $('.probe-row').each((i,e)=>e.classList.toggle('is-hover',e.dataset.id===next.dataset.id));
+    }
+  }
+  $(document).on('mouseenter','.probe-data-point',function(){probeHover=this;previewProbe();});
+  $(document).on('mouseleave','.probe-data-point',function(){if(probeHover===this)probeHover=null;previewProbe();});
+  $(document).on('focusin','.probe-data-point',function(){probeFocus=this;previewProbe();});
+  $(document).on('focusout','.probe-data-point',function(){if(probeFocus===this)probeFocus=null;previewProbe();});
+  $(document).on('keydown','.probe-data-point',function(e){if(e.key==='Escape'){probeHover=null;probeFocus=null;this.blur();previewProbe();}});
+  $(document).on('shiny:value',function(e){if(e.name==='probe_panel'){probeHover=null;probeFocus=null;previewProbe();}});
+  function syncListType() { $('#list_type').val($('#f_type').val()); }
+  $(document).on('change','#f_type',syncListType);
+  $(document).on('change','#list_type',function(){ $('#f_type').val(this.value).trigger('change'); });
+  $(document).on('shiny:connected shiny:value',function(){setTimeout(syncListType,0);});
 
   // ---- Map/List toggle below 900px (task: switch between where and what on a phone).
   function showPanel(which) {
