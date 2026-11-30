@@ -13,7 +13,9 @@ explore_static <- function(data) {
     enrol[cbind(match(s$school_id, ids), match(s$year, years_asc))] <- s$enrolment_value
     defs <- "data/population_definitions.csv"
     boundary <- data$external$board_boundaries
+    fi_file <- "data/french_immersion_verified.csv"
     list(years_asc = years_asc, enrol = enrol, population = data$population,
+         immersion = if(file.exists(fi_file)) readr::read_csv(fi_file,col_types=readr::cols(.default=readr::col_character()),show_col_types=FALSE) else NULL,
          definitions = if (file.exists(defs)) readr::read_csv(defs, show_col_types = FALSE, progress = FALSE) else NULL,
          shsm = data$external$shsm,
          shsm_listing = shsm_context(s, data$external$shsm, data$years[1]),
@@ -46,19 +48,20 @@ explore_server <- function(input, output, session, state, data, scope) {
   # Municipality choices depend on the record year; keep the current choice if it
   # still exists in the new year.
   observeEvent(input$f_year, {
-    munis <- municipality_choices(schools, input$f_year)
+    munis <- explore_city_choices(schools, input$f_year)
     keep <- if (isTruthy(input$f_muni) && input$f_muni %in% munis) input$f_muni else
       if (DEFAULT_MUNICIPALITY %in% munis) DEFAULT_MUNICIPALITY else munis[1]
-    updateSelectizeInput(session, "f_muni", choices = munis, selected = keep)
+    updateSelectInput(session, "f_muni", choices = munis, selected = keep)
   }, ignoreInit = TRUE)
 
   reset_filters <- function() {
     updateSelectInput(session, "f_year", selected = data$years[1])
-    updateSelectizeInput(session, "f_muni",
-                         choices = municipality_choices(schools, data$years[1]),
+    updateSelectInput(session, "f_muni",
+                         choices = explore_city_choices(schools, data$years[1]),
                          selected = DEFAULT_MUNICIPALITY)
     updateSelectInput(session, "f_type", selected = "All")
     updateSelectInput(session, "f_lang", selected = "All")
+    updateTextInput(session, "school_query", value = "")
     updateSelectizeInput(session, "f_sector", selected = character())
   }
   observeEvent(input$reset_filters, reset_filters())
@@ -69,13 +72,27 @@ explore_server <- function(input, output, session, state, data, scope) {
     req(input$f_year, input$f_muni)
     d <- schools[schools$year == input$f_year & schools$municipality %in% input$f_muni, ]
     if (!identical(input$f_type, "All")) d <- d[d$school_type == input$f_type, ]
-    if (!identical(input$f_lang, "All")) d <- d[d$school_language %in% input$f_lang, ]
+    if (!identical(input$f_lang, "All")) {
+      matches <- d$school_language %in% input$f_lang
+      if(identical(input$f_lang,"French") && identical(input$f_year,data$years[1]) && !is.null(st$immersion))
+        matches <- matches | d$school_id %in% st$immersion$school_id
+      d <- d[matches, ]
+    }
     if (isTRUE(shsm_available()) && length(input$f_sector)) {
       sh <- st$shsm
       ids <- unique(sh$school_id[sh$source_period == input$f_year & sh$sector %in% input$f_sector])
       d <- d[d$school_id %in% ids, ]
     }
     d
+  })
+
+  output$language_scope <- renderUI({
+    if(identical(input$f_year,data$years[1])) div(class="probe-note",
+      tags$details(tags$summary("French includes immersion · coverage"),
+        p("English/French match the main teaching language. French also includes verified current French Immersion listings (2026–27). Coverage is partial: Toronto DSB and York Region DSB only; unlisted does not mean unavailable. Ordinary Core French is excluded."),
+        if(!is.null(st$immersion)) lapply(unique(st$immersion$source_url),function(url)
+          p(tags$a(href=url,target="_blank",rel="noopener","Official board list")," · checked 30 Nov 2026. Current programs do not establish historical availability. Confirm pathways and admission with the board."))))
+    else p(class="probe-note","Historical language filters use the source's main teaching language only. Current immersion listings are not evidence of past programs.")
   })
 
   # The inspected school clears if it leaves the filtered set (any filter).
@@ -86,7 +103,8 @@ explore_server <- function(input, output, session, state, data, scope) {
   })
 
   output$match_count <- renderText({
-    n <- length(unique(filtered()$school_id))
+    d <- filtered()
+    n <- sum(school_name_matches(d$school_name, input$school_query))
     sprintf("%d %s match your filters", n, if (n == 1) "school" else "schools")
   })
 
@@ -123,6 +141,21 @@ explore_server <- function(input, output, session, state, data, scope) {
     if (!is.null(c0)) home(list(lat = c0$lat, lng = c0$lng))
   })
   observeEvent(input$home_clear, home(NULL))
+  observeEvent(input$home_lookup_result, {
+    r <- input$home_lookup_result
+    lat <- suppressWarnings(as.numeric(r$lat)); lng <- suppressWarnings(as.numeric(r$lng))
+    if(length(lat)!=1 || length(lng)!=1 || !is.finite(lat) || !is.finite(lng) ||
+       lat < 41 || lat > 57 || lng < -96 || lng > -74) {
+      showNotification("That location is outside the Ontario search area. The home pin was not changed.",type="warning")
+      return()
+    }
+    bounds <- input$map_bounds
+    outside <- !is.null(bounds) && (lat < bounds$south || lat > bounds$north || lng < bounds$west || lng > bounds$east)
+    if(isTRUE(outside)) showNotification(paste("This location is outside the current map area for",input$f_muni,
+      ". Your City selection is unchanged. Check the address and choose another City if needed."),type="warning",duration=12)
+    home(list(lat=lat,lng=lng,approximate=isTRUE(r$approximate)))
+    leaflet::leafletProxy("map",session) |> leaflet::setView(lng=lng,lat=lat,zoom=13)
+  })
   # Another municipality is another search area, so the pin is cleared.
   observeEvent(input$f_muni, home(NULL), ignoreInit = TRUE)
 
@@ -151,6 +184,7 @@ explore_server <- function(input, output, session, state, data, scope) {
   # The home hint lives in the legend line above the map, so no card can cover it.
   output$home_hint <- renderUI({
     if (is.null(home())) "Click the map to set your home"
+    else if(isTRUE(home()$approximate)) "Approximate postal-area pin · click the map to move it to your home"
     else "Home set · click the map to move it · straight-line distances"
   })
   output$list_note <- renderUI({
@@ -252,11 +286,12 @@ explore_server <- function(input, output, session, state, data, scope) {
   # ---- 1c List ---------------------------------------------------------------
   output$school_list <- renderUI({
     d <- filtered()
+    d <- d[school_name_matches(d$school_name, input$school_query), ]
     sel <- state$selected_ids
     insp <- isolate(state$inspected_id)   # inspect toggles the row class in JS
-    dk <- dist_km()
+    dk <- dist_km()[d$school_id]
     key <- div(class = "list-key", `data-key` = paste(input$f_year, input$f_muni,
-                         input$f_type, input$f_lang, paste(sort(input$f_sector), collapse = ","), sep = "|"))
+                         input$f_type, input$f_lang, paste(sort(input$f_sector), collapse = ","), input$school_query, sep = "|"))
     if (!nrow(d)) {
       return(tagList(key, div(
         class = "empty-state",
@@ -289,7 +324,9 @@ explore_server <- function(input, output, session, state, data, scope) {
                  inspected = identical(d$school_id[i], insp),
                  added = !is.na(num[i]), tray_full = full,
                  dist_km = dk[[i]], spark = spark(d$school_id[i], 64, 18, "spark spark-row"),
-                 shsm = explore_shsm_label(d$school_id[i], input$f_year, st$shsm))
+                 shsm = explore_shsm_label(d$school_id[i], input$f_year, st$shsm),
+                 language_program = if(identical(input$f_year,data$years[1]) && d$school_id[i] %in% st$immersion$school_id)
+                   "French Immersion · current board listing (2026–27)" else "")
     })
     tagList(key, rows)
   })

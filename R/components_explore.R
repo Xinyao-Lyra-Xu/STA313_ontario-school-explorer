@@ -5,6 +5,21 @@
 
 # "Colour markers by" (B5). The group can switch the whole control off here.
 COLOUR_BY_ENABLED <- TRUE
+
+# Deliberate city scope: all ten have at least eight eligible schools in every
+# source year. This is navigation, not a change to A's eligibility/population.
+EXPLORE_CITIES <- c("Toronto", "Ottawa", "Mississauga", "Brampton", "Hamilton",
+                    "London", "Markham", "Vaughan", "Richmond Hill", "Windsor")
+explore_city_choices <- function(schools, year) {
+  EXPLORE_CITIES[EXPLORE_CITIES %in% schools$municipality[schools$year == year]]
+}
+school_name_matches <- function(names, query) {
+  query <- trimws(if(is.null(query)) "" else query)
+  if(!nzchar(query)) return(rep(TRUE,length(names)))
+  fold <- function(x) tolower(iconv(x,to="ASCII//TRANSLIT",sub=""))
+  words <- strsplit(fold(query), "[[:space:]]+")[[1]]
+  Reduce(`&`, lapply(words,function(w)grepl(w,fold(names),fixed=TRUE)))
+}
 COLOUR_BY_CHOICES <- list(
   "None" = "none",
   "Level in the shown year" = c("Grade 9 math" = "math", "Grade 10 literacy (OSSLT)" = "osslt",
@@ -156,7 +171,7 @@ hover_card_html <- function(s, lines, spark, years, dist_km = NA, change = "", s
 # `bar_pct`: enrolment as % of the largest school in the list (neutral bar; NA = no bar).
 # `spark`: SVG string from enrol_sparkline(); `dist_km`: NA until a home pin is set.
 school_row <- function(s, bar_pct, badge = NULL, inspected = FALSE, added = FALSE,
-                       tray_full = FALSE, dist_km = NA, spark = "", shsm = "") {
+                       tray_full = FALSE, dist_km = NA, spark = "", shsm = "", language_program = "") {
   meta <- c(s$school_type, s$school_language)
   meta <- paste(c(meta[!is.na(meta)], if (!is.na(dist_km)) fmt_km(dist_km)), collapse = " · ")
   enrol <- if (is.na(s$enrolment_value)) {
@@ -178,6 +193,7 @@ school_row <- function(s, bar_pct, badge = NULL, inspected = FALSE, added = FALS
     div(class = "col-badge", if (!is.null(badge)) id_badge(badge)),
     div(class = "col-name",
         div(class = "school-name", s$school_name),
+        if(nzchar(language_program)) div(class="school-language-program",language_program),
         div(class = "school-meta", meta),
         if (nzchar(shsm)) div(class = "school-shsm", shsm)),
     div(class = "row-size",
