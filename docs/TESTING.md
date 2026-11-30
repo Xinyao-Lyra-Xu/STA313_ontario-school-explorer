@@ -1,6 +1,10 @@
+# Current verification status
+
+The first combined run for the profile/nearby update passed 189/192 checks. Three C assertions required correction (empty references and Plotly gap coordinates); the coordinator follow-up passed 65/67 with only the two gap assertions remaining. Actual gaps were verified in the built trace and the revised assertions are checked separately. See the current delivery report for final evidence and limitations. Earlier dated results below describe historical versions.
+
 # Testing
 
-## Module C: school identity and linked focus (2026-11-29)
+## Historical batch 1: school identity and linked focus (2026-11-29)
 
 Compare now uses selection-order colour, shape and number in its header and all charts. T11 retains its hover/clear/mark-hover checks but expects identity colours to remain unchanged instead of turning teal. All 26 earlier Compare checks remain; 17 C1/C5 checks add coverage for numeric text contrast, alphanumeric IDs, equal values, true zero, missing values and empty trends, keyboard Tab/focus/blur, trace order, outline/opacity restoration, removal/reselection and historical Academic/Applied identities.
 
@@ -200,3 +204,16 @@ Added 2026-11-28. Toronto 2024–25 has 17 schools with enrolment code `SP` and 
 - B3 estimates 2b label widths for a plot at least 1,000px wide. It was checked at 1600px and 1440px. On a phone-width screen, long labels can still crowd each other.
 - Only Chromium (Edge) was tested. Firefox and Safari were not.
 - There is no screen-reader test beyond the aria labels on rows, buttons and 2a items.
+
+### Current Compare profile regression (C2–C11)
+
+The profile matrix replaces legacy size/math/literacy DOM. E7 now checks grouped rows and three temporal panels; D4/T12 check distinct SP/NA and omission of missing numeric marks; E5 checks both historical streams and actual carried assessment period. B1/B3 now protect full identity labels and nonquantitative separation of ties. A3 definitions are persistent details rather than old tooltips. T11/C5 retain identity, opacity/outline and focus restoration protection; D2/T13 retain comparable start and gap protection.
+
+Additional checks independently reconstruct city denominators/medians, exact table values, language/period references and eight-input similarity distances. Similarity includes invalid candidate events, replacement, missing and historical anchors, zero-variance dimensions and deterministic string-ID ties. Browser checks cover real hover, Tab, modal return focus, shared Explore selection, rendered label font size and page overflow at 1440, 1366 and 390px. Actual print PDFs and story viewport screenshots are reviewed separately; a generated artifact is not automatically a visual pass.
+
+The user-authorized nearby update changes the former EX10 expectation: school type now filters nearby membership/history and candidates, while the full-city reference remains all eligible. Language and SHSM semantics stay unchanged. Both type controls use the same f_type state, and stale nearby compare events are rejected.
+
+Current focused acceptance: 32/32 direct Compare checks pass (exit 0), including corrected Plotly gap assertions. Supplemental real mouse/keyboard and similarity append/anchor-replacement checks pass 8/8 (exit 0). Print acceptance passes 10/10 (exit 0); four actual scenarios produce populated one-page A4 PDFs. Whole-run record remains 189/192 and the coordinator browser follow-up 65/67, with the two gap assertions subsequently passing the direct check; these are separate runs, not a claimed new all-module pass. No live deployment or assistive-technology certification is implied.
+
+The final print-position regression also passed 10/10 with exit 0 and E10 clean. Four populated, rendered PDFs (normal, missing, historical, long names) each fit one A4 page; titles, identity shapes, questions and caveats were visually checked. Final artifacts are local ignored `courses/module_c_review/batch2/print_final/`.
+Print-only headings use a system font to avoid unreliable embedded serif heading paint in PDF renderers. The affected long-name final print check passed 4/4, exit 0, with a visually verified complete title and one A4 page.
