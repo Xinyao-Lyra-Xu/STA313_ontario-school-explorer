@@ -16,8 +16,8 @@
 #   div_*        One diverging scale for change over time (orange = decline/down, grey =
 #                about the same, purple = growth/up; PuOr-like, colour-blind safe). Never
 #                red/green, teal or an identity colour.
-#   teal         UI accent only: links, step navigation, focus rings. Never on data marks
-#                (its chroma is too low and it is too close to id_1).
+#   teal         Legacy name for the ink-blue UI accent: links, navigation and focus.
+#                Never use the interface accent as a data encoding.
 #   btn          Button background: a darker teal so white text passes 4.5:1.
 #   viewing      The "viewing details" ring and outline (replaces the old teal ring).
 #   reference    Median (dashed) and provincial (solid) reference marks.
@@ -41,20 +41,20 @@ THEME <- list(
   reference = "#66757D",
   viewing = "#1D2A30",
 
-  # UI.
-  teal = "#0F8A7E",
-  teal_tint = "#E6F2F0",
-  btn = "#0B7268",
-  btn_disabled = "#B8D6D2",
+  # UI: ink-blue accent. Legacy teal names remain for compatibility.
+  teal = "#315A75",
+  teal_tint = "#E8EDF0",
+  btn = "#263F50",
+  btn_disabled = "#C7D0D7",
 
   # Surfaces and text.
-  page = "#FAFAF8",
+  page = "#F7F5F0",
   card = "#FFFFFF",
   card_border = "#E6E8EA",
-  panel = "#F3F6F6",
-  ink = "#23313A",
-  muted = "#66757D",
-  faint = "#8E9A9F",
+  panel = "#F0F2F2",
+  ink = "#24313D",
+  muted = "#596874",
+  faint = "#637078",
 
   # Shape, type, spacing, motion.
   radius = 12,            # cards

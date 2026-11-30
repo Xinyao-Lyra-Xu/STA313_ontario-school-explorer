@@ -477,17 +477,25 @@ explore_server <- function(input, output, session, state, data, scope) {
   })
   # Task: return the map to the data year (the last frame stays until the user asks).
   observeEvent(input$map_back, stop_time())
+  # Seeking is a map-only preview. Accept actual eligible frames, pause playback,
+  # and preserve the snapshot year, comparison selection and map extent.
+  observeEvent(input$map_seek, {
+    y <- input$map_seek
+    if(length(y)!=1 || !is.character(y) || !y %in% frames()) return()
+    playing(FALSE); skip_tick <<- FALSE; map_year(y)
+  })
   observe({
     fr <- frames()
     session$sendCustomMessage("map-time", list(
       enabled = length(fr) >= 2, playing = playing(),
+      years = as.list(fr), labels = as.list(year_label(fr)), current = shown_year(),
       from = if (length(fr)) year_label(fr[1]) else "", to = year_label(input$f_year)))
   })
   output$map_badge <- renderUI({
-    y <- map_year()
-    if (is.null(y)) return(NULL)
+    if(length(frames())<2) return(NULL)
+    y <- shown_year()
     tagList(div(class = "map-badge-year", paste("Map showing", year_label(y))),
-            div(class = "map-badge-sub", paste0("data year ", year_label(input$f_year), " · "),
+            div(class = "map-badge-sub", paste0("School profiles: ", year_label(input$f_year), " · "),
                 tags$button(type = "button", class = "map-back js-map-back",
                             paste("Back to", year_label(input$f_year)))))
   })

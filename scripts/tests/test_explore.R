@@ -579,7 +579,7 @@ check("EX8", "Play steps the badge year (2017–18 on); pausing keeps the frame;
       length(seen) >= 3 && identical(seen[1:3], year_label(yrs_all[1:3])) && nzchar(paused_on) && identical(before_v, after_v),
       sprintf("(frames %s; paused on %s)", paste(seen, collapse = ", "), paused_on))
 js("$('#map_badge .js-map-back').click(); null"); idle(1)
-back_ok <- !nzchar(badge_year()) && grepl("2024–25", js("$('#colour_legend .legend-period').text()"), fixed = TRUE)
+back_ok <- identical(badge_year(), "2024–25") && grepl("2024–25", js("$('#colour_legend .legend-period').text()"), fixed = TRUE)
 # Math change: disabled before 2022-23 with its reason.
 set_sel("colour_by", "math_change"); set_sel("f_year", "2021-2022"); idle(1)
 leg <- legend_text()
@@ -595,6 +595,20 @@ leg <- legend_text()
 check("EX8", "when the map shows 2020–21 with an enrolment measure, the legend notes the unusually low source figures (no cause given)",
       grepl("2020–21 figures are unusually low in the source; the reason isn't stated.", leg, fixed = TRUE))
 shot("EX8_note_2020.png", ".panel-map", region = "border")
+# Map-only native timeline: seeking cannot change the school snapshot.
+set_sel("colour_by","enrol_change")
+profile_year <- js("$('#f_year').val()")
+js("let r=document.getElementById('map_timeline');r.value=2;r.dispatchEvent(new Event('input',{bubbles:true}));null");idle(.5)
+check("TIME1","dragging seeks a real year and pauses, retaining the snapshot year",
+ identical(badge_year(),"2019–20") && identical(js("$('#f_year').val()"),profile_year) && identical(js("$('#map_play').attr('aria-pressed')"),"false"))
+js("document.getElementById('map_timeline').focus();null")
+b$Input$dispatchKeyEvent(type="keyDown",key="ArrowRight",code="ArrowRight",windowsVirtualKeyCode=39)
+b$Input$dispatchKeyEvent(type="keyUp",key="ArrowRight",code="ArrowRight",windowsVirtualKeyCode=39);idle(.5)
+check("TIME2","keyboard seeks the next school year",identical(badge_year(),"2020–21"))
+js("Shiny.setInputValue('map_seek','2099-2100',{priority:'event'});null");idle(.3)
+check("TIME3","invalid frame cannot enter timeline",identical(badge_year(),"2020–21"))
+js("$('.js-map-back').click();null");idle(.5)
+check("TIME4","return restores displayed snapshot and slider",identical(badge_year(),"2024–25") && js("document.getElementById('map_timeline').value")=="7")
 # 1366 x 768: change legend and compact card together, never overlapping.
 set_sel("f_year", "2024-2025"); set_sel("colour_by", "enrol_change"); idle(1)
 b$Emulation$setDeviceMetricsOverride(width = 1366, height = 768, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1.5)
