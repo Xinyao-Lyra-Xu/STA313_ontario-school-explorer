@@ -767,11 +767,19 @@ explore_server <- function(input, output, session, state, data, scope) {
     tagList(
       div(class = "tray-title",
           h3(class = "section-title", `data-section` = "1e",
-             sprintf("Comparison tray (%d/%d)", n, MAX_SELECTED)),
-          if (n < 2) p(class = "section-subtitle", "Add 2–3 schools with “+ Compare”")),
+             sprintf("Selected schools (%d/%d)", n, MAX_SELECTED)),
+          p(id = "selection_hint", class = "section-subtitle", `aria-live` = "polite", selection_hint(n))),
       div(class = "tray-slots", slots),
-      tags$button(type = "button", class = "btn-compare-go js-go-compare",
-                  disabled = if (n < 2) NA,
-                  if (n >= 2) sprintf("Compare %d schools", n) else "Compare schools"))
+      comparison_button(n, "desktop-compare-action", "selection_hint"))
   })
+
+  output$mobile_compare <- renderUI({
+    n <- length(state$selected_ids)
+    tagList(
+      div(class = "mobile-selection-status", `aria-live` = "polite",
+          strong(sprintf("%d %s selected", n, if (n == 1) "school" else "schools")),
+          span(id = "mobile_selection_hint", selection_hint(n))),
+      comparison_button(n, description_id = "mobile_selection_hint"))
+  })
+
 }
