@@ -550,6 +550,9 @@ for (k in seq_len(length(yrs_all) - 1)) {
 }
 before_v <- view_state()
 js("$('#map_play').click(); null")
+# The badge now always shows the snapshot while idle. Wait for the first server
+# playback frame before sampling, rather than counting that old idle badge.
+wait_js(sprintf("$('#map_badge .map-badge-year').text() === %s", q(paste("Map showing", year_label(yrs_all[1])))))
 seen <- character(0); fills <- list(); ends <- list(); t0 <- Sys.time()
 while (as.numeric(difftime(Sys.time(), t0, units = "secs")) < 25) {
   y <- badge_year()
@@ -573,7 +576,7 @@ check("EX8", "Play steps the badge year (2017–18 on); pausing keeps the frame;
       length(seen) >= 3 && identical(seen[1:3], year_label(yrs_all[1:3])) && nzchar(paused_on) && identical(before_v, after_v),
       sprintf("(frames %s; paused on %s)", paste(seen, collapse = ", "), paused_on))
 js("$('#map_badge .js-map-back').click(); null"); idle(1)
-back_ok <- !nzchar(badge_year()) && grepl("2024–25", js("$('#colour_legend .legend-period').text()"), fixed = TRUE)
+back_ok <- identical(badge_year(), "2024–25") && grepl("2024–25", js("$('#colour_legend .legend-period').text()"), fixed = TRUE)
 # Math change: disabled before 2022-23 with its reason.
 set_sel("colour_by", "math_change"); set_sel("f_year", "2021-2022"); idle(1)
 leg <- legend_text()
@@ -589,6 +592,22 @@ leg <- legend_text()
 check("EX8", "when the map shows 2020–21 with an enrolment measure, the legend notes the unusually low source figures (no cause given)",
       grepl("2020–21 figures are unusually low in the source; the reason isn't stated.", leg, fixed = TRUE))
 shot("EX8_note_2020.png", ".panel-map", region = "border")
+# Map-only native timeline: seeking cannot change the school snapshot.
+set_sel("colour_by","enrol_change")
+profile_year <- js("$('#f_year').val()")
+js("let r=document.getElementById('map_timeline');r.value=2;r.dispatchEvent(new Event('input',{bubbles:true}));null");idle(.5)
+check("TIME1","dragging seeks a real year and pauses, retaining the snapshot year",
+ identical(badge_year(),"2019–20") && identical(js("$('#f_year').val()"),profile_year) && identical(js("$('#map_play').attr('aria-pressed')"),"false"))
+js("document.getElementById('map_timeline').focus();null")
+b$Input$dispatchKeyEvent(type="keyDown",key="ArrowRight",code="ArrowRight",windowsVirtualKeyCode=39)
+b$Input$dispatchKeyEvent(type="keyUp",key="ArrowRight",code="ArrowRight",windowsVirtualKeyCode=39);idle(.5)
+check("TIME2","keyboard seeks the next school year",identical(badge_year(),"2020–21"))
+js("Shiny.setInputValue('map_seek','2099-2100',{priority:'event'});null");idle(.3)
+check("TIME3","invalid frame cannot enter timeline",identical(badge_year(),"2020–21"))
+js("$('.js-map-back').click();null");idle(.5)
+check("TIME4","return restores the actual selected snapshot and slider",
+ identical(badge_year(),year_label(profile_year)) &&
+ as.integer(js("document.getElementById('map_timeline').value"))==sum(yrs_all<=profile_year)-1L)
 # 1366 x 768: change legend and compact card together, never overlapping.
 set_sel("f_year", "2024-2025"); set_sel("colour_by", "enrol_change"); idle(1)
 b$Emulation$setDeviceMetricsOverride(width = 1366, height = 768, deviceScaleFactor = 1, mobile = FALSE); Sys.sleep(1.5)
@@ -667,3 +686,26 @@ for (size in list(c(1366,768), c(1440,900))) {
   viewport_shot(sprintf("shsm_%dx%d.png",size[1],size[2]),size[1],size[2])
   check("B-LAYOUT", paste(size,collapse="x"), isTRUE(js("document.documentElement.scrollWidth<=window.innerWidth && document.querySelector('.js-go-compare').getBoundingClientRect().bottom<=window.innerHeight")))
 }
+
+# Integrated mobile flow: selection guard, panel reveal, focus and return.
+fresh_start()
+b$Emulation$setDeviceMetricsOverride(width=390,height=844,deviceScaleFactor=1,mobile=FALSE);Sys.sleep(.5)
+check('NAV-M1','mobile has one disabled Compare at zero selections',js("$('.js-go-compare:visible').length")==1&&isTRUE(js("$('.js-go-compare:visible').prop('disabled')")))
+js("Shiny.setInputValue('go_compare',Date.now(),{priority:'event'});null");idle(.5)
+check('NAV-M2','invalid comparison reveals the mobile selection list',isTRUE(js("$('.view-explore').is(':visible')&&$('.panel-list').is(':visible')")))
+add_any('890227')
+check('NAV-M3','one school shows the next step and stays disabled',isTRUE(js("$('.js-go-compare:visible').prop('disabled')"))&&grepl('Add one more',js("$('#mobile_selection_hint').text()"),fixed=TRUE))
+add_any('890723')
+check('NAV-M4','two schools enable the mobile comparison action',identical(js("$('.js-go-compare:visible').prop('disabled')"),FALSE))
+js("document.querySelector('.school-row[data-id=\"890723\"]').focus();null")
+b$Input$dispatchKeyEvent(type='keyDown',key='Enter',code='Enter',windowsVirtualKeyCode=13)
+b$Input$dispatchKeyEvent(type='keyUp',key='Enter',code='Enter',windowsVirtualKeyCode=13);idle(.8)
+check('NAV-M5','keyboard inspection reveals details and moves focus there',isTRUE(js("$('.panel-map').is(':visible')&&document.activeElement.id==='details'&&$('#details').text().includes('Agincourt')")))
+js("$('#details .details-close').click();null");idle(.5)
+check('NAV-M6','closing details returns to the original school row',isTRUE(js("$('.panel-list').is(':visible')&&document.activeElement.dataset.id==='890723'")))
+js("$('.js-go-compare:visible').click();null");idle(1)
+check('NAV-M7','mobile Compare opens; fixed bar is not on Compare',isTRUE(js("$('.view-compare').is(':visible')&&!$('.mobile-compare-bar').is(':visible')")))
+js("$('#back_to_map').click();null");idle(.5);add_any('890880')
+check('NAV-M8','three-school selection and identity order survive return',identical(unlist(js("$('.tray-chip-remove').map(function(){return this.dataset.id}).get()")),trio))
+viewport_shot('integrated_mobile_selection.png',390,844)
+reset_view()

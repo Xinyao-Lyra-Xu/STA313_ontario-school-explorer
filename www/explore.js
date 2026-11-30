@@ -5,6 +5,17 @@
 (function () {
   var send = window.ose.send;
   var inspectedId = null;
+  var pendingDetailsFocus = null, returnListId = null, detailsFocusTimer = null;
+  function focusInspectedDetails(id, tries) {
+    if (detailsFocusTimer) clearTimeout(detailsFocusTimer);
+    detailsFocusTimer = null;
+    if (pendingDetailsFocus !== id || inspectedId !== id) return;
+    var details = document.getElementById('details');
+    if (details && details.firstElementChild && details.getBoundingClientRect().height > 0) {
+      details.focus({preventScroll:true}); pendingDetailsFocus = null; return;
+    }
+    if (tries < 40) detailsFocusTimer = setTimeout(function(){focusInspectedDetails(id,tries+1);},50);
+  }
   var lastListKey = null;
 
   function box() { return document.getElementById("school_list_scroll"); }
@@ -230,7 +241,19 @@
 
   // ---- Docked details card: close it (task: see the whole map again), and add or remove
   // the school (task: build the shortlist without going back to the list).
-  $(document).on("click", ".details-close", function () { send("details_close", Date.now()); });
+  $(document).on("click", ".details-close", function () {
+    pendingDetailsFocus = null;
+    if(detailsFocusTimer) clearTimeout(detailsFocusTimer);
+    detailsFocusTimer = null;
+    send("details_close", Date.now());
+    if(returnListId && window.matchMedia('(max-width: 899.98px)').matches) {
+      var id = returnListId; returnListId = null; showPanel('list');
+      requestAnimationFrame(function(){
+        var row = Array.from(document.querySelectorAll('.school-row')).find(function(r){return r.dataset.id===id;});
+        if(row){row.focus({preventScroll:true});row.scrollIntoView({block:'nearest',behavior:'instant'});}
+      });
+    }
+  });
   $(document).on("click", ".btn-dock-compare", function () {
     if (!this.disabled) send("compare_click", this.getAttribute("data-id"));
   });
@@ -247,7 +270,21 @@
     btn.textContent = m.playing ? "❚❚ Pause" : "▶ Play years";
     btn.setAttribute("aria-label", m.playing ? "Pause the map's years"
       : "Play the map's colours through the years " + m.from + " to " + m.to);
+    var slider=document.getElementById('map_timeline'), ticks=document.getElementById('map_timeline_ticks');
+    var years=Array.isArray(m.years)?m.years:[], labels=Array.isArray(m.labels)?m.labels:[];
+    if(slider){
+      slider._years=years;slider.disabled=!m.enabled;slider.max=Math.max(0,years.length-1);
+      slider.value=Math.max(0,years.indexOf(m.current));
+      slider.setAttribute('aria-valuetext',labels[Number(slider.value)]||'No map timeline available');
+    }
+    if(ticks){
+      ticks.replaceChildren();ticks.style.setProperty('--year-count',Math.max(1,years.length));
+      years.forEach(function(y,i){var el=document.createElement('span');el.textContent=labels[i].replace(/^20/,'');el.title=labels[i];el.style.left=(years.length>1?100*i/(years.length-1):0)+'%';el.className=y===m.current?'is-current':'';ticks.appendChild(el);});
+    }
   }
+  $(document).on('input','#map_timeline',function(){
+    var year=(this._years||[])[Number(this.value)];if(year)send('map_seek',year);
+  });
   $(document).on("click", ".js-map-back", function () { send("map_back", Date.now()); });
   $(document).on("click", ".js-probe-compare", function () {
     if (!this.disabled) send("probe_compare", this.getAttribute("data-id"));
@@ -284,6 +321,11 @@
     Shiny.addCustomMessageHandler("fit-map", applyFit);
     Shiny.addCustomMessageHandler("inspect-row", function (m) {
       inspectedId = (m && m.id !== null && m.id !== undefined) ? String(m.id) : null;
+      if(inspectedId === null || (m && m.scroll)) {
+        pendingDetailsFocus = null; returnListId = null;
+        if(detailsFocusTimer) clearTimeout(detailsFocusTimer);
+        detailsFocusTimer = null;
+      }
       // List inspection opens details in the map panel. On narrow screens that
       // panel is otherwise display:none, so reveal it for mouse and keyboard users.
       // Map-originated inspection (scroll:true) must not switch to the list.
@@ -294,6 +336,7 @@
         if (panel) panel.scrollIntoView({behavior: "smooth", block: "start"});
       }
       applyInspect(!!(m && m.scroll));
+      if(pendingDetailsFocus === inspectedId && inspectedId !== null) focusInspectedDetails(inspectedId,0);
       // The same school clicked again does not re-render the card, so check here too.
       if (inspectedId !== null) setTimeout(keepInspectedClear, 150);
     });
@@ -318,11 +361,15 @@
   // Row click / Enter = inspect only (never adds to comparison).
   $(document).on("click", ".school-row", function (e) {
     if ($(e.target).closest("button").length) return;
+    pendingDetailsFocus = null; returnListId = null;
     send("row_click", this.getAttribute("data-id"));
   });
   $(document).on("keydown", ".school-row", function (e) {
     if ((e.key === "Enter" || e.key === " ") && !$(e.target).closest("button").length) {
       e.preventDefault();
+      if(window.matchMedia('(max-width: 899.98px)').matches) {
+        pendingDetailsFocus = this.getAttribute('data-id'); returnListId = pendingDetailsFocus;
+      }
       send("row_click", this.getAttribute("data-id"));
     }
   });
