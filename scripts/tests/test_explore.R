@@ -111,12 +111,18 @@ check("EX10", "browser lists every nearby school; cross-city Compare is explicit
   identical(probe_ids(), bp$near$school_id) && js("$('.probe-row button:disabled').length") == 4 &&
     grepl("Compare currently supports one municipality", js("$('#probe_panel').text()")))
 set_sel("f_type", "Catholic")
-check("EX10", "type filtering leaves the neighbourhood and full-city reference unchanged",
-  identical(probe_ids(), bp$near$school_id) && grepl(sprintf("of %d shown", TOR), js("$('#probe_panel').text()"), fixed = TRUE))
-hidden_id <- bp$near$school_id[bp$near$municipality %in% "Toronto" & bp$near$school_type == "Public"][1]
-js(sprintf("$('.js-probe-compare[data-id=%s]').click(); null", q(hidden_id))); idle(1)
-check("EX10", "a same-city school hidden by filters can join the comparison via the probe",
-  identical(unlist(js("$('.tray-chip-remove').map(function(){return this.dataset.id}).get()")), hidden_id))
+cath <- BE$explore_probe(BD,"Toronto","2024-2025",43.78,-79.42,5,"Catholic")
+check("EX10","type filters nearby cohort while full-city context stays all eligible",
+ identical(probe_ids(),cath$near$school_id) && all(cath$near$school_type=="Catholic") && nrow(cath$city)==TOR && identical(cath$city_history,bp$city_history))
+hidden_id <- bp$near$school_id[bp$near$municipality %in% "Toronto" & bp$near$school_type=="Public"][1]
+js(sprintf("Shiny.setInputValue('probe_compare',%s,{priority:'event'});null",q(hidden_id)));idle(1)
+check("EX10","stale Public probe event is rejected under Catholic filter",js("$('.tray-chip-remove').length")==0)
+check("EX10","left type syncs visible list control",identical(js("$('#list_type').val()"),"Catholic"))
+js("$('#list_type').val('Public').trigger('change');null");idle(1)
+check("EX10","list control updates the single type state and nearby candidates",identical(js("$('#f_type').val()"),"Public") && identical(probe_ids(),bp$near$school_id[bp$near$school_type=="Public"]))
+set_sel("f_type","All")
+js("document.querySelector('.probe-data-point').focus();null");idle(.5)
+check("EX10","keyboard preview shows school/value/year without selecting",grepl("2024",js("$('.probe-hover-value').text()")) && js("$('.tray-chip-remove').length")==0)
 clear_tray(); set_sel("f_type", "All")
 js("$('input[name=probe_radius][value=2]').prop('checked',true).trigger('change'); null"); idle(1)
 bp2 <- BE$explore_probe(BD, "Toronto", "2024-2025", 43.78, -79.42, 2)

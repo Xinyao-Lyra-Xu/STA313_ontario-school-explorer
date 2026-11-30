@@ -195,11 +195,11 @@ explore_server <- function(input, output, session, state, data, scope) {
     h <- home(); req(h)
     radius <- as.numeric(input$probe_radius %||% 5)
     if (!radius %in% c(2, 5, 10)) radius <- 5
-    explore_probe(data, input$f_muni, input$f_year, h$lat, h$lng, radius)
+    explore_probe(data, input$f_muni, input$f_year, h$lat, h$lng, radius, input$f_type %||% "All")
   })
   observeEvent(input$probe_compare, {
     id <- input$probe_compare
-    if (!id %in% probe()$near$school_id || !id %in% scope$muni_year()$school_id) return()
+    if (length(id)!=1 || !id %in% probe()$near$school_id || !id %in% scope$muni_year()$school_id) return()
     sel <- state$selected_ids
     if (id %in% sel) state$selected_ids <- setdiff(sel, id)
     else if (length(sel) < MAX_SELECTED) state$selected_ids <- c(sel, id)
@@ -210,7 +210,8 @@ explore_server <- function(input, output, session, state, data, scope) {
     fmt_system <- function(k) div(class = "probe-system", span(k), tags$b(sm$systems[[k]]))
     tagList(
       h4(sprintf("%d schools within %g km of your home pin", nrow(near), sm$radius)),
-      p(class = "probe-note", paste0("All eligible schools with recorded locations, including neighbouring municipalities. Rail filters do not narrow this panel. Data year ", year_label(sm$year), ".")),
+      p(class = "probe-note", paste0("Nearby cohort: ", input$f_type, " school types with recorded locations, including neighbouring municipalities. School type filters this cohort; language and SHSM filters do not. City background includes all eligible city schools. Record year ", year_label(sm$year), ".")),
+      div(class="probe-hover-value", `aria-live`="polite", "Hover or Tab to a dot for its school, value and year."),
       div(class = "probe-summary-grid",
         div(h4("Which school systems are nearby?"), lapply(names(sm$systems), fmt_system),
             if (sm$other_systems) div(class = "probe-system", span("Provincial / other"), tags$b(sm$other_systems))),
