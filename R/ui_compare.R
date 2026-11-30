@@ -10,16 +10,15 @@ compare_view <- function() {
         div(h1(class = "app-title", "Compare schools"),
             p(class = "app-subtitle", textOutput("compare_subtitle", inline = TRUE))),
         div(class = "header-actions",
-            step_nav(),
-            actionButton("back_to_map", "‹ Back to map", class = "btn-primary-teal"))),
+            actionButton("back_to_map", "← Edit school selection", class = "btn-primary-teal"))),
 
     # Validation: fewer than 2 schools selected (e.g. direct navigation).
     conditionalPanel(
       "!output.compare_ok",
       div(class = "panel compare-invalid",
           p(class = "empty-title", "Choose at least 2 schools to compare."),
-          p("Add 2–3 schools to the comparison tray on the map view, then select “Compare”."),
-          actionButton("back_to_map_invalid", "‹ Back to map", class = "btn-reset"))),
+          p("Your selection needs updating. Choose 2–3 schools, then compare their profiles."),
+          actionButton("back_to_map_invalid", "← Edit school selection", class = "btn-reset"))),
 
     conditionalPanel(
       "output.compare_ok",
