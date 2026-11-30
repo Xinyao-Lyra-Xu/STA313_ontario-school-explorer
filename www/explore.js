@@ -5,6 +5,17 @@
 (function () {
   var send = window.ose.send;
   var inspectedId = null;
+  var pendingDetailsFocus = null, returnListId = null, detailsFocusTimer = null;
+  function focusInspectedDetails(id, tries) {
+    if (detailsFocusTimer) clearTimeout(detailsFocusTimer);
+    detailsFocusTimer = null;
+    if (pendingDetailsFocus !== id || inspectedId !== id) return;
+    var details = document.getElementById('details');
+    if (details && details.firstElementChild && details.getBoundingClientRect().height > 0) {
+      details.focus({preventScroll:true}); pendingDetailsFocus = null; return;
+    }
+    if (tries < 40) detailsFocusTimer = setTimeout(function(){focusInspectedDetails(id,tries+1);},50);
+  }
   var lastListKey = null;
 
   function box() { return document.getElementById("school_list_scroll"); }
@@ -225,11 +236,24 @@
       else updateFooter();
     }, 0);
   }
+  window.ose.showExplorePanel = showPanel;
   $(document).on("click", ".view-toggle .toggle-btn", function () { showPanel(this.getAttribute("data-show")); });
 
   // ---- Docked details card: close it (task: see the whole map again), and add or remove
   // the school (task: build the shortlist without going back to the list).
-  $(document).on("click", ".details-close", function () { send("details_close", Date.now()); });
+  $(document).on("click", ".details-close", function () {
+    pendingDetailsFocus = null;
+    if(detailsFocusTimer) clearTimeout(detailsFocusTimer);
+    detailsFocusTimer = null;
+    send("details_close", Date.now());
+    if(returnListId && window.matchMedia('(max-width: 899.98px)').matches) {
+      var id = returnListId; returnListId = null; showPanel('list');
+      requestAnimationFrame(function(){
+        var row = Array.from(document.querySelectorAll('.school-row')).find(function(r){return r.dataset.id===id;});
+        if(row){row.focus({preventScroll:true});row.scrollIntoView({block:'nearest',behavior:'instant'});}
+      });
+    }
+  });
   $(document).on("click", ".btn-dock-compare", function () {
     if (!this.disabled) send("compare_click", this.getAttribute("data-id"));
   });
@@ -297,7 +321,22 @@
     Shiny.addCustomMessageHandler("fit-map", applyFit);
     Shiny.addCustomMessageHandler("inspect-row", function (m) {
       inspectedId = (m && m.id !== null && m.id !== undefined) ? String(m.id) : null;
+      if(inspectedId === null || (m && m.scroll)) {
+        pendingDetailsFocus = null; returnListId = null;
+        if(detailsFocusTimer) clearTimeout(detailsFocusTimer);
+        detailsFocusTimer = null;
+      }
+      // List inspection opens details in the map panel. On narrow screens that
+      // panel is otherwise display:none, so reveal it for mouse and keyboard users.
+      // Map-originated inspection (scroll:true) must not switch to the list.
+      if (inspectedId !== null && m && !m.scroll &&
+          window.matchMedia("(max-width: 899.98px)").matches) {
+        showPanel("map");
+        var panel = document.querySelector(".view-explore .panel-map");
+        if (panel) panel.scrollIntoView({behavior: "smooth", block: "start"});
+      }
       applyInspect(!!(m && m.scroll));
+      if(pendingDetailsFocus === inspectedId && inspectedId !== null) focusInspectedDetails(inspectedId,0);
       // The same school clicked again does not re-render the card, so check here too.
       if (inspectedId !== null) setTimeout(keepInspectedClear, 150);
     });
@@ -322,11 +361,15 @@
   // Row click / Enter = inspect only (never adds to comparison).
   $(document).on("click", ".school-row", function (e) {
     if ($(e.target).closest("button").length) return;
+    pendingDetailsFocus = null; returnListId = null;
     send("row_click", this.getAttribute("data-id"));
   });
   $(document).on("keydown", ".school-row", function (e) {
     if ((e.key === "Enter" || e.key === " ") && !$(e.target).closest("button").length) {
       e.preventDefault();
+      if(window.matchMedia('(max-width: 899.98px)').matches) {
+        pendingDetailsFocus = this.getAttribute('data-id'); returnListId = pendingDetailsFocus;
+      }
       send("row_click", this.getAttribute("data-id"));
     }
   });

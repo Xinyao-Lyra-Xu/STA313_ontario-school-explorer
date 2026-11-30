@@ -143,3 +143,7 @@ h2.section-title { color: var(--teal); font-size: var(--fs-16); margin: 6px 0 10
   *, *::before, *::after { transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+
+.workflow-guide { color: var(--muted); font-size: var(--fs-14); line-height: 1.6; }
+.workflow-guide span { white-space: nowrap; }

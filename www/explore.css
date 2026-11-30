@@ -450,3 +450,26 @@
 .colour-legend.is-change .legend-div { height:8px; margin-top:4px; }
 .colour-legend.is-change .legend-caption { margin-top:3px; }
 @media(max-width:700px) { .panel-map .map-badge-year { font-size:var(--fs-16); } }
+
+/* One primary compare action per viewport: tray on desktop, bottom bar on mobile. */
+.mobile-compare-bar { display: none; }
+@media (max-width: 899.98px) {
+  .view-explore { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+  .desktop-compare-action { display: none; }
+  .mobile-compare-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 1050;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--card); border-top: 1px solid var(--line);
+    box-shadow: 0 -2px 10px rgba(0,0,0,.08);
+  }
+  .mobile-selection-status { flex: 1; min-width: 0; font-size: var(--fs-12); }
+  .mobile-selection-status strong, .mobile-selection-status span { display: block; }
+  .mobile-selection-status span { color: var(--muted); }
+  .mobile-compare-bar .btn-compare-go { width: auto; margin: 0; flex-shrink: 0; }
+}
+@media print { .mobile-compare-bar { display: none !important; } }
+.details-dock:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+/* Keep the new selection guidance readable without pushing the list below fold. */
+.panel-list > .hint { font-size:var(--fs-12); line-height:1.4; margin:0 0 8px; }
+.explore-rail .tray-slots { gap:4px; margin-bottom:6px; }

@@ -112,14 +112,14 @@ explore_view <- function(data) {
                         leaflet::leafletOutput("map", height = "100%"),
                         uiOutput("map_empty"),
                         uiOutput("details", class = "panel-details details-dock",
-                                 role = "region", `aria-label` = "School details")),
+                                 role = "region", tabindex = "-1", `aria-label` = "School details")),
                     uiOutput("colour_legend", class = "legend-dock"),
                     uiOutput("map_note")),
 
                 # 1c List ------------------------------------------------------------------
                 div(id = "explore-list", class = "panel panel-list",
                     div(class = "panel-head",
-                        div(section_title("1c", "Matching schools", level = "h3"),
+                        div(section_title("1c", "Choose schools to compare", level = "h3"),
                             div(class = "match-count", textOutput("match_count", inline = TRUE))),
                         div(class = "sort-control",
                             tags$label(class = "sort-label", `for` = "sort_by", "Sort:"),
@@ -127,6 +127,7 @@ explore_view <- function(data) {
                                         choices = c("Selected first" = "selected",
                                                     "Enrolment (high → low)" = "enrolment"),
                                         selected = "selected", selectize = FALSE, width = "auto"))),
+                    p(class = "hint", "Click a school name for details. Use + Compare to select 2–3 schools."),
                     div(class="list-type-control", tags$label(`for`="list_type", "School type in this list"),
                       tags$select(id="list_type",class="form-select",lapply(c("All",types),function(t)tags$option(value=t,t)))),
                     textInput("school_query", "Find a school by name", placeholder = "e.g. Agincourt or York Mills"),
@@ -141,6 +142,8 @@ explore_view <- function(data) {
               h3(class = "section-title", span(class = "question-badge", "Q1"), "Around your home"),
               radioButtons("probe_radius", "Straight-line radius", choices = c("2 km" = 2, "5 km" = 5, "10 km" = 10), selected = 5, inline = TRUE),
               uiOutput("probe_panel")))),
+
+    uiOutput("mobile_compare", class = "mobile-compare-bar"),
 
     div(class = "app-footer",
         span("Viewing details does not add a school to comparison. ",

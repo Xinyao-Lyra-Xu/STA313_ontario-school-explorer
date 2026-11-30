@@ -45,29 +45,15 @@ make_server <- function(data) {
     go <- function(view) nav_select("views", view)
     observeEvent(input$back_to_map, go("explore"))
     observeEvent(input$back_to_map_invalid, go("explore"))
-    observeEvent(input$go_compare, {
-      if (length(state$selected_ids) >= 2) go("compare")
-    })
-
-    # Step indicator pill (A2), shown in both headers. Clicking a step navigates:
-    #   Explore -> View 1, scrolled to the top (How to use + filters);
-    #   Select  -> View 1, scrolled to the school list;
-    #   Compare -> View 2 (with fewer than 2 schools it shows the validation message).
-    # www/shared.js scrolls once the view is visible.
-    observeEvent(input$step_click, {
-      step <- input$step_click$step
-      if (identical(step, "compare")) return(go("compare"))
+    # Desktop and mobile comparison buttons share this server guard.
+    open_compare <- function() {
+      ids <- intersect(state$selected_ids, muni_year()$school_id)
+      if (length(ids) >= 2) return(go("compare"))
       go("explore")
-      session$sendCustomMessage("scroll-to", list(
-        id = if (identical(step, "select")) "explore-list" else "explore-top"))
-    })
-    # The highlighted step follows the view and the tray: Compare = View 2,
-    # Select = 1+ schools in the tray, Explore = otherwise.
-    current_step <- reactive({
-      if (identical(input$views, "compare")) "compare"
-      else if (length(state$selected_ids) >= 1) "select" else "explore"
-    })
-    observe(session$sendCustomMessage("set-step", list(step = current_step())))
+      session$sendCustomMessage("scroll-to", list(id = "explore-list"))
+      showNotification("Select at least 2 schools using + Compare.", type = "message")
+    }
+    observeEvent(input$go_compare, open_compare())
 
     # "About the data" (A4): footer links in both views and the How-to strip.
     observeEvent(input$about_data, showModal(about_data_modal()))
@@ -102,6 +88,14 @@ make_server <- function(data) {
                  year_label(isolate(input$f_year)), "): ",
                  paste(latest_name[dropped], collapse = "; "), "."),
           type = "warning", duration = 8)
+      }
+    })
+
+    observe({
+      if (identical(input$views, "compare") &&
+          length(intersect(state$selected_ids, muni_year()$school_id)) < 2) {
+        go("explore")
+        session$sendCustomMessage("scroll-to", list(id = "explore-list"))
       }
     })
 
