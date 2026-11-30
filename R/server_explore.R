@@ -524,11 +524,13 @@ explore_server <- function(input, output, session, state, data, scope) {
         div(class = "legend-div", style = bar_style, `aria-hidden` = "true"),
         div(class = "legend-ends is-div", span(paste0("−", sc$full, u)),
             span(class = "legend-mid", paste0("±", sc$grey, u, " grey")), span(paste0("+", sc$full, u))),
-        p(class = "legend-words", if (cd$opt == "enrol_change") "Orange: fewer · purple: more students"
-                                  else "Orange: lower · purple: higher"),
-        p(class = "legend-base", sprintf("Base year %s · fixed scale for every year",
-                                         year_label(cd$base))),
-        na_line(span(class = "legend-na-note", sprintf(" (%s in %s or %s)", what, year_label(cd$base), year_label(cd$year)))),
+        div(class="legend-compact-meta",
+          span(class = "legend-words", if (cd$opt == "enrol_change") "Orange: fewer · purple: more students"
+                                    else "Orange: lower · purple: higher"),
+          na_line()),
+        tags$details(class="legend-explanation",tags$summary("Scale and missing-data notes"),
+          p(class = "legend-base", sprintf("Base year %s · fixed scale for every year",year_label(cd$base))),
+          p(class = "legend-na-note", sprintf("N/A: %s in %s or %s.",what,year_label(cd$base),year_label(cd$year)))),
         note,
         p(class = "legend-caption", "Not a rating: change in size or results, not quality.")))
     }
@@ -553,7 +555,7 @@ explore_server <- function(input, output, session, state, data, scope) {
         note,
         p(class = "legend-caption", "Not a rating: it shows how one measure varies across the city."))
   })
-  # The legend sits on the map and is hidden while empty, so it renders even when hidden.
+  # The key sits below the map; keep it current even when an empty output is hidden.
   outputOptions(output, "colour_legend", suspendWhenHidden = FALSE)
 
   # ---- Hover cards (B3) ------------------------------------------------------------

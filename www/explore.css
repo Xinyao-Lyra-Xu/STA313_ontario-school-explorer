@@ -440,3 +440,13 @@
 .map-timeline-ticks span:first-child { transform:none; }
 .map-timeline-ticks span:last-child { transform:translateX(-100%); }
 @media(max-width:700px) { .map-timeline-ticks span:not(:first-child):not(:last-child) { visibility:hidden; } }
+/* The map is the primary visual; controls and interpretation stay compact. */
+.panel-map .map-time { padding:8px 10px; gap:4px 10px; }
+.panel-map .map-badge-year { font-size:var(--fs-20); }
+.panel-map #colour_legend.legend-dock { padding:8px 10px; margin:8px 0 0; background:var(--panel); }
+.legend-compact-meta { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; }
+.legend-compact-meta .legend-na { margin:0; }
+.legend-explanation summary { cursor:pointer; margin-top:3px; color:var(--teal); }
+.colour-legend.is-change .legend-div { height:8px; margin-top:4px; }
+.colour-legend.is-change .legend-caption { margin-top:3px; }
+@media(max-width:700px) { .panel-map .map-badge-year { font-size:var(--fs-16); } }
