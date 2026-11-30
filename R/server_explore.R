@@ -68,16 +68,14 @@ explore_server <- function(input, output, session, state, data, scope) {
   observeEvent(input$reset_filters_empty, reset_filters())
 
   # One filtered reactive drives map, list, count and details together.
+  current_immersion_ids <- reactive({
+    if(identical(input$f_year,data$years[1]) && !is.null(st$immersion)) st$immersion$school_id else character()
+  })
   filtered <- reactive({
     req(input$f_year, input$f_muni)
     d <- schools[schools$year == input$f_year & schools$municipality %in% input$f_muni, ]
     if (!identical(input$f_type, "All")) d <- d[d$school_type == input$f_type, ]
-    if (!identical(input$f_lang, "All")) {
-      matches <- d$school_language %in% input$f_lang
-      if(identical(input$f_lang,"French") && identical(input$f_year,data$years[1]) && !is.null(st$immersion))
-        matches <- matches | d$school_id %in% st$immersion$school_id
-      d <- d[matches, ]
-    }
+    d <- d[explore_language_matches(d,input$f_lang,current_immersion_ids()), ]
     if (isTRUE(shsm_available()) && length(input$f_sector)) {
       sh <- st$shsm
       ids <- unique(sh$school_id[sh$source_period == input$f_year & sh$sector %in% input$f_sector])
@@ -184,7 +182,7 @@ explore_server <- function(input, output, session, state, data, scope) {
   # The home hint lives in the legend line above the map, so no card can cover it.
   output$home_hint <- renderUI({
     if (is.null(home())) "Click the map to set your home"
-    else if(isTRUE(home()$approximate)) "Approximate postal-area pin · click the map to move it to your home"
+    else if(isTRUE(home()$approximate)) "Approximate search pin · click the map to move it to your home"
     else "Home set · click the map to move it · straight-line distances"
   })
   output$list_note <- renderUI({
@@ -229,7 +227,8 @@ explore_server <- function(input, output, session, state, data, scope) {
     h <- home(); req(h)
     radius <- as.numeric(input$probe_radius %||% 5)
     if (!radius %in% c(2, 5, 10)) radius <- 5
-    explore_probe(data, input$f_muni, input$f_year, h$lat, h$lng, radius, input$f_type %||% "All")
+    explore_probe(data, input$f_muni, input$f_year, h$lat, h$lng, radius,
+      input$f_type %||% "All",input$f_lang %||% "All",current_immersion_ids())
   })
   observeEvent(input$probe_compare, {
     id <- input$probe_compare
@@ -244,10 +243,12 @@ explore_server <- function(input, output, session, state, data, scope) {
     fmt_system <- function(k) div(class = "probe-system", span(k), tags$b(sm$systems[[k]]))
     tagList(
       h4(sprintf("%d schools within %g km of your home pin", nrow(near), sm$radius)),
-      p(class = "probe-note", paste0("Nearby cohort: ", input$f_type, " school types with recorded locations, including neighbouring municipalities. School type filters this cohort; language and SHSM filters do not. City background includes all eligible city schools. Record year ", year_label(sm$year), ".")),
+      p(class = "probe-note", paste0("Nearby cohort: ", input$f_type, " school types · ",input$f_lang,
+        " language/program filter, including neighbouring municipalities. Type and language filters update every nearby count, distribution and history; SHSM does not. City background includes all eligible city schools. Record year ",year_label(sm$year),".")),
       div(class="probe-hover-value", `aria-live`="polite", "Hover or Tab to a dot for its school, value and year."),
       div(class = "probe-summary-grid",
         div(h4("Which school systems are nearby?"), lapply(names(sm$systems), fmt_system),
+            p(class="probe-note","Systems use the source's main teaching language; English-system schools can offer French Immersion."),
             if (sm$other_systems) div(class = "probe-system", span("Provincial / other"), tags$b(sm$other_systems))),
         div(h4("How large are the nearby schools?"), probe_strip(sm$enrolment),
             h4("What Grade 9 math results are published?"),

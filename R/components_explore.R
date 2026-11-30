@@ -288,13 +288,21 @@ explore_shsm_label <- function(id, year, shsm) {
   if (!length(sectors)) return("SHSM: not listed; confirm with the school")
   sprintf("SHSM: %d listed %s (2024–25)", length(sectors), if (length(sectors) == 1) "sector" else "sectors")
 }
-explore_probe <- function(data, city, year, lat, lng, radius = 5, school_type = "All") {
+explore_language_matches <- function(schools, language = "All", immersion_ids = character()) {
+  if(is.null(language) || identical(language,"All")) return(rep(TRUE,nrow(schools)))
+  schools$school_language %in% language |
+    (identical(language,"French") & schools$school_id %in% immersion_ids)
+}
+
+explore_probe <- function(data, city, year, lat, lng, radius = 5, school_type = "All",
+                          language = "All", immersion_ids = character()) {
   s <- data$schools
   current <- s[s$year == year, ]
   current$distance <- ifelse(current$has_location,
     haversine_km(lat, lng, current$latitude, current$longitude), NA_real_)
   near <- current[is.finite(current$distance) & current$distance <= radius, ]
   if (!identical(school_type, "All")) near <- near[near$school_type %in% school_type, ]
+  near <- near[explore_language_matches(near,language,immersion_ids), ]
   near <- near[order(near$distance, near$school_name, near$school_id), ]
   city_rows <- current[current$municipality %in% city, ]
   median_or_na <- function(v) if (any(!is.na(v))) stats::median(v, na.rm = TRUE) else NA_real_
@@ -323,7 +331,8 @@ explore_probe <- function(data, city, year, lat, lng, radius = 5, school_type = 
   list(near = near, city = city_rows, radius = radius, year = year,
        systems = setNames(vapply(EXPLORE_SYSTEMS, function(x) sum(system == x), integer(1)), EXPLORE_SYSTEMS),
        other_systems = sum(!system %in% EXPLORE_SYSTEMS),
-       unmapped = sum(!current$has_location), enrolment = strip("enrolment"), math = strip("math"),
+       unmapped = sum(!current$has_location & explore_language_matches(current,language,immersion_ids) &
+         (school_type=="All" | current$school_type %in% school_type)), enrolment = strip("enrolment"), math = strip("math"),
        years = years, near_history = history(near$school_id), city_history = history(city_rows$school_id))
 }
 

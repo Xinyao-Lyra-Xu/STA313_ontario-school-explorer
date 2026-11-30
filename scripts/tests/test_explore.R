@@ -25,6 +25,24 @@ set_sel("f_year","2019-2020")
 check("SEARCH-LANG","current program list cannot become a historical offering",js("$('.school-row[data-id=890723]').length")==0)
 js("$('#reset_filters').click();null");idle(2)
 
+# Deterministic provider responses: no personal addresses leave the browser.
+js("window.oseOriginalFetch=window.fetch;window.oseLookupQueries=[];window.fetch=async function(url){var u=new URL(url);window.oseLookupQueries.push(u.searchParams.get('q'));return {ok:true,json:async()=>u.searchParams.get('keys')==='fsa'?[{key:'fsa',name:'M5H',province:'Ontario',lat:43.65,lng:-79.38}]:[{key:'locate',category:'Street',name:'Yonge Street, City Of Toronto, Ontario',province:'Ontario',lat:43.689,lng:-79.394},{key:'locate',category:'Street',name:'Unrelated Road, Ontario',province:'Ontario',lat:43.6,lng:-79.3}]};};document.querySelector('.home-search-toggle').open=true;$('#home_address').val('Yo').trigger('input');null")
+Sys.sleep(1)
+check('SEARCH-ADDRESS','short input does not request suggestions',js('window.oseLookupQueries.length')==0)
+js("$('#home_address').val('Yonge').trigger('input');null");Sys.sleep(1.2)
+check('SEARCH-ADDRESS','partial street input supplies city context and excludes unrelated results',
+ identical(js('window.oseLookupQueries[0]'),'Yonge, Toronto, Ontario') && js("$('.home-location-result').length")==1 && grepl('Yonge',js("$('.home-location-result').text()")))
+js("$('#home_address')[0].focus();null")
+b$Input$dispatchKeyEvent(type='keyDown',key='ArrowDown',code='ArrowDown',windowsVirtualKeyCode=40)
+b$Input$dispatchKeyEvent(type='keyUp',key='ArrowDown',code='ArrowDown',windowsVirtualKeyCode=40)
+check('SEARCH-ADDRESS','keyboard arrow reaches suggestion without moving home',isTRUE(js("document.activeElement.classList.contains('home-location-result')")))
+b$Input$dispatchKeyEvent(type='keyDown',key='Escape',code='Escape',windowsVirtualKeyCode=27)
+b$Input$dispatchKeyEvent(type='keyUp',key='Escape',code='Escape',windowsVirtualKeyCode=27)
+check('SEARCH-ADDRESS','Escape clears suggestions and returns to search field',js("$('.home-location-result').length")==0 && identical(js('document.activeElement.id'),'home_address'))
+js("$('#home_address').val('M5H 2N2').trigger('input');null");Sys.sleep(1.2)
+check('SEARCH-ADDRESS','six-character postal input requests only FSA and labels approximation',identical(js('window.oseLookupQueries.at(-1)'),'M5H') && grepl('approximate postal area',js("$('.home-location-result').text()")))
+js("$('#home_address').val('').trigger('input');window.fetch=window.oseOriginalFetch;delete window.oseOriginalFetch;document.querySelector('.home-search-toggle').open=false;null")
+
 cat("\n== A1-A5 self-explanatory layer (map view) ==\n")
 howto <- js("$('.howto').text().replace(/\\s+/g,' ')")
 check("A1", "How to use strip: audience, no ranking, 3 steps (filters, inspect, + Compare)",
@@ -133,6 +151,20 @@ set_sel("f_type", "Catholic")
 cath <- BE$explore_probe(BD,"Toronto","2024-2025",43.78,-79.42,5,"Catholic")
 check("EX10","type filters nearby cohort while full-city context stays all eligible",
  identical(probe_ids(),cath$near$school_id) && all(cath$near$school_type=="Catholic") && nrow(cath$city)==TOR && identical(cath$city_history,bp$city_history))
+fi_ids <- BE$explore_static(BD)$immersion$school_id
+fr <- BE$explore_probe(BD,"Toronto","2024-2025",43.78,-79.42,5,"Catholic","French",fi_ids)
+want_fr <- cath$near[cath$near$school_language=='French' | cath$near$school_id %in% fi_ids, ]
+set_sel('f_lang','French')
+check('EX10','French nearby list/count/history cohort follows main language plus verified immersion',
+ identical(fr$near$school_id,want_fr$school_id) && identical(probe_ids(),want_fr$school_id) &&
+ grepl(paste0(nrow(want_fr),' schools within'),js("$('#probe_panel h4').first().text()"),fixed=TRUE) &&
+ identical(fr$city_history,bp$city_history))
+excluded_lang <- cath$near$school_id[!cath$near$school_id %in% want_fr$school_id][1]
+if(!is.na(excluded_lang)) {
+ js(sprintf("Shiny.setInputValue('probe_compare',%s,{priority:'event'});null",q(excluded_lang)));idle(.5)
+ check('EX10','language-excluded stale nearby action is rejected',js("$('.tray-chip-remove').length")==0)
+}
+set_sel('f_lang','All')
 hidden_id <- bp$near$school_id[bp$near$municipality %in% "Toronto" & bp$near$school_type=="Public"][1]
 js(sprintf("Shiny.setInputValue('probe_compare',%s,{priority:'event'});null",q(hidden_id)));idle(1)
 check("EX10","stale Public probe event is rejected under Catholic filter",js("$('.tray-chip-remove').length")==0)
