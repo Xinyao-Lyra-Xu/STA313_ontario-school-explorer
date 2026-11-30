@@ -226,3 +226,18 @@ SEARCH-CITY/TYPE/NAME/LANG cover current controls, unchanged source records, cas
 
 Actual local evidence for this update: first data+Explore run 122/127, exit 1 (five layout/SHSM presentation failures); affected fixes subsequently passed desktop geometry 5/5, map-key separation 5/5 and new-control/program/postal/SHSM checks 12/12, all exit 0. Real NRCan public-address smoke passed 12/12. E10 was clean in the browser runs. These separate runs do not constitute a new combined all-module pass. Final evidence/report is ignored under `courses/module_c_review/search_fix/`.
 The final map-key check (`legend_verified`) requires a nonempty, visible key and uses the real `enrol_change` option, preventing an empty-widget geometry pass; 5/5, exit 0. Colour keys now sit above the map, so they remain visible without covering docked school details.
+
+## Map timeline and interface verification (30 November 2026)
+
+TIME1–TIME4 protect map-only seeking, keyboard ArrowRight, rejection of invalid years and return to the selected snapshot. The current-year badge now remains visible whenever a timeline is available; the prior EX8 expectation that Back removed the badge is replaced by an assertion that it shows the snapshot year. Existing playback, fixed-scale, missing-data and selection-preservation protection remains.
+
+Focused Edge validation covers initial discrete frames, seeking while paused/playing, keyboard interaction, unchanged snapshot/tray, invalid inputs, return, comparable math start, hidden unavailable timelines and narrow overflow. UI text contrast against the warm page is checked separately; identity and diverging token values are unchanged. Local artifacts are ignored under `courses/module_c_review/theme_timeline/`.
+
+Actual focused validation: 14/14 timeline/UI checks, 24/24 data/token checks, and 4/4 final visual/state checks, each exit 0 and browser E10 clean. Active UI text contrast ratios span 4.68–12.19:1. Local report/screenshots: `courses/module_c_review/theme_timeline/`. No new combined all-module or production deployment pass is claimed.
+Final tick-label geometry check also passes 5/5, exit 0, including non-overlap at 1366, 1440 and 390px. Compact axis labels retain full years in the prominent heading and accessible slider value.
+
+## Integrated navigation regression
+
+NAV-M1–NAV-M8 exercise 0/1/2/3 selected schools, stale Compare recovery, mobile list-to-map keyboard inspection, actual focus transfer, close-to-list focus restoration, valid comparison and return. The merge preserves the new theme, discrete map timeline and below-map key; these are checked together rather than assuming conflict-free text implies correct behavior. Evidence is saved locally under `courses/module_c_review/integration/`.
+
+Integrated A+B+C run: 205/209, exit1,E10 clean. Two desktop geometry failures were repaired and validated5/5; two obsolete playback/snapshot assertions were corrected against the actual intended behavior and validated by focused4/4 playback plus4/4 historical-snapshot checks. Integrated mobile/navigation/theme checks passed12/12,exit0. These are separate runs; no second combined all-pass result is claimed. Full records: local ignored `courses/module_c_review/integration/`.

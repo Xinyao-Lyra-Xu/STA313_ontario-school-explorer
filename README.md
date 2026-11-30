@@ -14,7 +14,7 @@ In Compare, selection order assigns each school a blue circle (1), orange square
 
 The app explains itself, so no report is needed to use it:
 - A **How to use** line at the top gives the three steps and opens to the full strip, which also says who the tool is for.
-- The **Explore / Select / Compare** pill shows the current step and moves between steps.
+- A **Find schools → Select 2–3 → Compare** guide explains the workflow. Compare is enabled only after two schools are selected, with the primary action in the desktop selection panel or the mobile bottom bar. The comparison page returns through **Edit school selection**.
 - **ⓘ tooltips** explain the data year, total enrolment, "meeting the provincial standard" and the OSSLT first-attempt pass rate. The wording follows the Ministry of Education's School Information Finder glossary and EQAO's Explanation of terms.
 - An **About the data** window, linked from both footers, covers the source, the licence, which schools are included, rounding, enrolment that is not published or unavailable, missing values, the 2021–22 assessment change and the 2019–21 gap.
 
@@ -173,3 +173,17 @@ City navigation currently offers Toronto, Ottawa, Mississauga, Brampton, Hamilto
 French matches the source's main teaching language plus verified current French Immersion listings in the latest-record-year view. `data/french_immersion_verified.csv` contains 20 official TDSB/YRDSB listings checked on 30 November 2026, joined by school ID. This is partial program coverage, not an Ontario-wide inventory. Core French does not qualify, and absence is not proof that a program is unavailable. Current 2026–27 listings are labelled separately from school-data years; historical filters use the historical main teaching language only. Rebuild the factual listing with `scripts/build_french_immersion_verified.R` after checking its linked official board sources. Assessment-language references continue using the original school-language field.
 
 Location search uses the [Natural Resources Canada Geolocator API](https://natural-resources.canada.ca/maps-tools-publications/satellite-elevation-air-photos/geolocation-service), HTTPS, explicit user submission, no API key or added R dependency. Street results are approximate geocodes; postal results use FSA area centres. Results are restricted to Ontario and the intended source category, with timeout/no-match fallbacks and manual map placement. The query is sent from the browser to NRCan and is not written to this app's storage. It does not search or guarantee a precise six-character postal-code address.
+
+## Ink-blue interface and map timeline (30 November 2026)
+
+The interface uses a warm-white page with deep ink-blue buttons/navigation and darker supporting text. School identity colours/shapes/numbers and the orange–grey–purple change scale remain unchanged. Legacy `teal` token names are retained for compatibility and now contain the ink-blue UI accent; R and CSS tokens remain synchronized.
+
+The map timeline combines Play/Pause, a native keyboard-accessible discrete-year slider and a prominent current map year. Dragging pauses playback; only valid measure-specific years can be selected. It previews the map only: the left Data year continues to set school profiles, list values, city summary and Compare. The timeline labels that distinction and offers a return-to-snapshot action. Mathematics change starts at 2022–23 relative to 2021–22; no historical streamed results are joined to the comparable series.
+
+The secondary controls are named **Career-focused programs (SHSM)** and **School board areas — historical**, with Grade 11–12 and 2015–16 context explained. Board areas are not school catchments or current admission checks.
+
+## Integrated selection flow and map layout
+
+The teammate selection-flow change is retained: the header is instructional text, not three separate page controls; selected-school hints and a guarded Compare action are consistent across desktop and the mobile bottom bar. The main branch's original commits are preserved by a normal merge. Mobile keyboard inspection now focuses the revealed school-details region, and closing those details restores the original list row.
+
+Map controls stay compact above the map; the orange–grey–purple key and its missing counts sit below it. Detailed scale/missing explanations can be expanded. This preserves map space without discarding reference years or interpretation limits.

@@ -477,17 +477,25 @@ explore_server <- function(input, output, session, state, data, scope) {
   })
   # Task: return the map to the data year (the last frame stays until the user asks).
   observeEvent(input$map_back, stop_time())
+  # Seeking is a map-only preview. Accept actual eligible frames, pause playback,
+  # and preserve the snapshot year, comparison selection and map extent.
+  observeEvent(input$map_seek, {
+    y <- input$map_seek
+    if(length(y)!=1 || !is.character(y) || !y %in% frames()) return()
+    playing(FALSE); skip_tick <<- FALSE; map_year(y)
+  })
   observe({
     fr <- frames()
     session$sendCustomMessage("map-time", list(
       enabled = length(fr) >= 2, playing = playing(),
+      years = as.list(fr), labels = as.list(year_label(fr)), current = shown_year(),
       from = if (length(fr)) year_label(fr[1]) else "", to = year_label(input$f_year)))
   })
   output$map_badge <- renderUI({
-    y <- map_year()
-    if (is.null(y)) return(NULL)
+    if(length(frames())<2) return(NULL)
+    y <- shown_year()
     tagList(div(class = "map-badge-year", paste("Map showing", year_label(y))),
-            div(class = "map-badge-sub", paste0("data year ", year_label(input$f_year), " · "),
+            div(class = "map-badge-sub", paste0("School profiles: ", year_label(input$f_year), " · "),
                 tags$button(type = "button", class = "map-back js-map-back",
                             paste("Back to", year_label(input$f_year)))))
   })
@@ -516,11 +524,13 @@ explore_server <- function(input, output, session, state, data, scope) {
         div(class = "legend-div", style = bar_style, `aria-hidden` = "true"),
         div(class = "legend-ends is-div", span(paste0("−", sc$full, u)),
             span(class = "legend-mid", paste0("±", sc$grey, u, " grey")), span(paste0("+", sc$full, u))),
-        p(class = "legend-words", if (cd$opt == "enrol_change") "Orange: fewer · purple: more students"
-                                  else "Orange: lower · purple: higher"),
-        p(class = "legend-base", sprintf("Base year %s · fixed scale for every year",
-                                         year_label(cd$base))),
-        na_line(span(class = "legend-na-note", sprintf(" (%s in %s or %s)", what, year_label(cd$base), year_label(cd$year)))),
+        div(class="legend-compact-meta",
+          span(class = "legend-words", if (cd$opt == "enrol_change") "Orange: fewer · purple: more students"
+                                    else "Orange: lower · purple: higher"),
+          na_line()),
+        tags$details(class="legend-explanation",tags$summary("Scale and missing-data notes"),
+          p(class = "legend-base", sprintf("Base year %s · fixed scale for every year",year_label(cd$base))),
+          p(class = "legend-na-note", sprintf("N/A: %s in %s or %s.",what,year_label(cd$base),year_label(cd$year)))),
         note,
         p(class = "legend-caption", "Not a rating: change in size or results, not quality.")))
     }
@@ -545,7 +555,7 @@ explore_server <- function(input, output, session, state, data, scope) {
         note,
         p(class = "legend-caption", "Not a rating: it shows how one measure varies across the city."))
   })
-  # The legend sits on the map and is hidden while empty, so it renders even when hidden.
+  # The key sits below the map; keep it current even when an empty output is hidden.
   outputOptions(output, "colour_legend", suspendWhenHidden = FALSE)
 
   # ---- Hover cards (B3) ------------------------------------------------------------

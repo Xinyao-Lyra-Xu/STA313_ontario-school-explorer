@@ -28,20 +28,20 @@
   --reference: #66757D;
   --viewing: #1D2A30;
 
-  /* UI accent (never on data marks). */
-  --teal: #0F8A7E;
-  --teal-tint: #E6F2F0;
-  --btn: #0B7268;
-  --btn-disabled: #B8D6D2;
+  /* Ink-blue UI accent; legacy variable names retained. Never data marks. */
+  --teal: #315A75;
+  --teal-tint: #E8EDF0;
+  --btn: #263F50;
+  --btn-disabled: #C7D0D7;
 
   /* Surfaces and text. */
-  --page: #FAFAF8;
+  --page: #F7F5F0;
   --card: #FFFFFF;
   --card-border: #E6E8EA;
-  --panel: #F3F6F6;
-  --ink: #23313A;
-  --muted: #66757D;
-  --faint: #8E9A9F;
+  --panel: #F0F2F2;
+  --ink: #24313D;
+  --muted: #596874;
+  --faint: #637078;
 
   /* Shape, type scale, spacing, motion. */
   --radius: 12px;
