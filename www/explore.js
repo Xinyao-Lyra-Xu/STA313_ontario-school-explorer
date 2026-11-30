@@ -246,7 +246,21 @@
     btn.textContent = m.playing ? "❚❚ Pause" : "▶ Play years";
     btn.setAttribute("aria-label", m.playing ? "Pause the map's years"
       : "Play the map's colours through the years " + m.from + " to " + m.to);
+    var slider=document.getElementById('map_timeline'), ticks=document.getElementById('map_timeline_ticks');
+    var years=Array.isArray(m.years)?m.years:[], labels=Array.isArray(m.labels)?m.labels:[];
+    if(slider){
+      slider._years=years;slider.disabled=!m.enabled;slider.max=Math.max(0,years.length-1);
+      slider.value=Math.max(0,years.indexOf(m.current));
+      slider.setAttribute('aria-valuetext',labels[Number(slider.value)]||'No map timeline available');
+    }
+    if(ticks){
+      ticks.replaceChildren();ticks.style.setProperty('--year-count',Math.max(1,years.length));
+      years.forEach(function(y,i){var el=document.createElement('span');el.textContent=labels[i].replace(/^20/,'');el.title=labels[i];el.style.left=(years.length>1?100*i/(years.length-1):0)+'%';el.className=y===m.current?'is-current':'';ticks.appendChild(el);});
+    }
   }
+  $(document).on('input','#map_timeline',function(){
+    var year=(this._years||[])[Number(this.value)];if(year)send('map_seek',year);
+  });
   $(document).on("click", ".js-map-back", function () { send("map_back", Date.now()); });
   $(document).on("click", ".js-probe-compare", function () {
     if (!this.disabled) send("probe_compare", this.getAttribute("data-id"));
