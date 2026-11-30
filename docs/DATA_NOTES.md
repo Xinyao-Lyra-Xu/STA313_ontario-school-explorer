@@ -692,3 +692,13 @@ inferred as fact. **Keep the original total**: `total` and `grade_9_12` both use
 `grade_sum` is the calculated sum for audit only; `total_difference` = total minus
 grade_sum. `data/audit/board_total_differences.csv` lists every affected row. Never
 "correct" the official total to force equality.
+
+### 14.6 Current French-immersion overlay (30 November 2026)
+
+The optional `data/french_immersion_verified.csv` is an additive Explore-only program listing, not a replacement for `school_language` or an assessment-language key. It has 20 unique school IDs: 14 current TDSB and six YRDSB listings, with school name, program, 2026–27 snapshot, official source URL, access date and an admission/history caveat. `scripts/build_french_immersion_verified.R` performs explicit board/name-to-school-ID joins and stops on ambiguous matches.
+
+Sources: [TDSB secondary French programs](https://www.tdsb.on.ca/Elementary-School/School-Choices/French-Programs/Secondary-Programs), [YRDSB secondary boundaries and program labels](https://www2.yrdsb.ca/schools-programs/school-boundaries/secondary-boundaries), accessed 2026-11-30. Only factual school/program associations are transcribed. Board pages retain their own terms; this overlay does not assert that their page text has the ministry dataset's licence.
+
+Coverage is partial, not all Ontario boards or all program languages. A missing overlay row is unknown, not a verified absence of immersion. Core French does not qualify. Current listings may supplement the latest record-year Explore filter as explicitly labelled current program context; they never alter historical filters, school assessment results, local denominators, or provincial reference language matching. Confirm current continuation pathways, spaces and eligibility with the board. Danforth's current listing must not be inferred to establish a 2024–25 immersion offering.
+
+Address lookup uses the [NRCan Geolocator API](https://natural-resources.canada.ca/maps-tools-publications/satellite-elevation-air-photos/geolocation-service). No geocoded household data are committed or persisted. Street coordinates may be interpolated; postal lookup uses only the FSA prefix (three characters), not a precise six-character home position. The map-view warning is a viewport check, not an authoritative municipality-boundary or catchment test.
