@@ -62,16 +62,24 @@ how_to_strip <- function() {
 }
 
 # ---- Step indicator pill (A2) ------------------------------------------------------
-# Rendered in both headers. The current step is set from the server ("set-step" message):
-# Explore = no school in the tray, Select = 1+ schools in the tray, Compare = View 2.
+# Instructional sequence, not navigation: selection happens within Explore.
 step_nav <- function() {
-  btn <- function(step, label) {
-    tags$button(type = "button", class = "step-btn", `data-step` = step, label)
-  }
-  div(class = "pill-nav step-nav", role = "navigation", `aria-label` = "Steps",
-      btn("explore", "Explore"), span(class = "pill-sep", `aria-hidden` = "true", "/"),
-      btn("select", "Select"),   span(class = "pill-sep", `aria-hidden` = "true", "/"),
-      btn("compare", "Compare"))
+  div(class = "workflow-guide", `aria-label` = "How comparison works",
+      span("Find schools"), span(`aria-hidden` = "true", " → "),
+      span("Select 2–3"), span(`aria-hidden` = "true", " → "), span("Compare"))
+}
+
+selection_hint <- function(n) {
+  if (n == 0) "Choose 2–3 schools from the map or list."
+  else if (n == 1) "Add one more school to compare."
+  else if (n == 2) "Compare these schools, or add one more."
+  else "Remove a school to choose another."
+}
+
+comparison_button <- function(n, extra_class = "", description_id = NULL) {
+  tags$button(type = "button", class = paste("btn-compare-go js-go-compare", extra_class),
+              disabled = if (n < 2) NA, `aria-describedby` = description_id,
+              if (n >= 2) sprintf("Compare %d schools", n) else "Compare schools")
 }
 
 # ---- "About the data" modal (A4) ---------------------------------------------------
