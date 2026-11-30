@@ -272,12 +272,13 @@ explore_shsm_label <- function(id, year, shsm) {
   if (!length(sectors)) return("SHSM: not listed; confirm with the school")
   sprintf("SHSM: %d listed %s (2024–25)", length(sectors), if (length(sectors) == 1) "sector" else "sectors")
 }
-explore_probe <- function(data, city, year, lat, lng, radius = 5) {
+explore_probe <- function(data, city, year, lat, lng, radius = 5, school_type = "All") {
   s <- data$schools
   current <- s[s$year == year, ]
   current$distance <- ifelse(current$has_location,
     haversine_km(lat, lng, current$latitude, current$longitude), NA_real_)
   near <- current[is.finite(current$distance) & current$distance <= radius, ]
+  if (!identical(school_type, "All")) near <- near[near$school_type %in% school_type, ]
   near <- near[order(near$distance, near$school_name, near$school_id), ]
   city_rows <- current[current$municipality %in% city, ]
   median_or_na <- function(v) if (any(!is.na(v))) stats::median(v, na.rm = TRUE) else NA_real_
@@ -291,7 +292,8 @@ explore_probe <- function(data, city, year, lat, lng, radius = 5) {
     nv <- values(near, measure); cv <- values(city_rows, measure)
     summary <- data$local_summary
     ref <- summary[summary$year == year & summary$municipality %in% city & summary$measure == measure, ]
-    list(near = nv, city = cv, near_median = median_or_na(nv),
+    list(near = nv, city = cv, ids = near$school_id, names = near$school_name, year = year,
+         unit = if(measure=="enrolment") "students" else "% meeting standard", near_median = median_or_na(nv),
          city_median = if (nrow(ref) == 1) ref$median[1] else median_or_na(cv))
   }
   # Fixed membership: the schools near this pin/in this city in the selected year,
@@ -320,9 +322,16 @@ probe_strip <- function(st, percent = FALSE) {
   if (hi <= lo) hi <- lo + 1
   X <- function(v) 8 + (v - lo) / (hi - lo) * 284
   ticks <- paste(sprintf('<line x1="%.1f" x2="%.1f" y1="9" y2="23" stroke="%s"/>', X(cv), X(cv), THEME$context), collapse = "")
-  dots <- paste(sprintf('<circle cx="%.1f" cy="16" r="3.5" fill="%s"/>', X(nv), THEME$ink), collapse = "")
+  ok <- which(!is.na(st$near))
+  dots <- paste(vapply(seq_along(ok), function(j) {
+    i <- ok[j]
+    label <- paste(st$names[i], fmt(st$near[i]), st$unit, year_label(st$year), sep=" · ")
+    sprintf('<circle class="probe-data-point" tabindex="0" role="graphics-symbol" data-id="%s" data-label="%s" aria-label="%s" cx="%.1f" cy="%d" r="4" fill="%s"><title>%s</title></circle>',
+      htmltools::htmlEscape(st$ids[i],attribute=TRUE),htmltools::htmlEscape(label,attribute=TRUE),htmltools::htmlEscape(label,attribute=TRUE),
+      X(st$near[i]),8+(j%%3)*8,THEME$ink,htmltools::htmlEscape(label))
+  },""), collapse="")
   med <- if (is.na(st$city_median)) "" else sprintf('<line x1="%.1f" x2="%.1f" y1="2" y2="30" stroke="%s" stroke-dasharray="3 3"/>', X(st$city_median), X(st$city_median), THEME$reference)
-  tagList(HTML(sprintf('<svg viewBox="0 0 300 32" role="img" aria-label="%s">%s%s%s</svg>', htmltools::htmlEscape(caption, attribute = TRUE), ticks, med, dots)),
+  tagList(HTML(sprintf('<svg viewBox="0 0 300 32" role="group" aria-label="%s">%s%s%s</svg>', htmltools::htmlEscape(caption, attribute = TRUE), ticks, med, dots)),
     div(class = "probe-ends", span(fmt(lo)), span(fmt(hi))), p(class = "probe-note", caption))
 }
 
@@ -340,9 +349,14 @@ probe_history <- function(sm) {
       d <- c(d, sprintf("%s%.1f %.1f", if (pen) "L" else "M", X(i), Y(v[i]))); pen <- TRUE
     }
     paste0(sprintf('<path d="%s" stroke="%s" stroke-width="2" fill="none"%s/>', paste(d, collapse = " "), colour, if (dashed) ' stroke-dasharray="4 3"' else ""),
-      paste(sprintf('<circle cx="%.1f" cy="%.1f" r="2" fill="%s"/>', X(which(!is.na(v))), Y(v[!is.na(v)]), colour), collapse = ""))
+      paste(vapply(which(!is.na(v)),function(i) {
+        h <- if(dashed)sm$city_history else sm$near_history
+        label <- paste(if(dashed)"City median" else "Nearby median",year_label(sm$years[i]),fmt_int(v[i]),"students; n =",h$n[i])
+        sprintf('<circle class="probe-data-point" tabindex="0" data-label="%s" aria-label="%s" cx="%.1f" cy="%.1f" r="4" fill="%s"><title>%s</title></circle>',
+          htmltools::htmlEscape(label,attribute=TRUE),htmltools::htmlEscape(label,attribute=TRUE),X(i),Y(v[i]),colour,htmltools::htmlEscape(label))
+      },""),collapse=""))
   }
-  tagList(HTML(sprintf('<svg viewBox="0 0 320 110" role="img" aria-label="Median total enrolment; nearby solid and city dashed; missing years break the lines"><text x="1" y="16" fill="%s" font-size="12">%s</text><text x="20" y="100" fill="%s" font-size="12">0</text>%s%s</svg>',
+  tagList(HTML(sprintf('<svg viewBox="0 0 320 110" role="group" aria-label="Median total enrolment; nearby solid and city dashed; missing years break the lines"><text x="1" y="16" fill="%s" font-size="12">%s</text><text x="20" y="100" fill="%s" font-size="12">0</text>%s%s</svg>',
     THEME$muted, fmt_int(top), THEME$muted, path(sm$city_history$value, THEME$reference, TRUE), path(sm$near_history$value, THEME$ink))),
     div(class = "probe-ends", span(year_label(sm$years[1])), span(year_label(sm$years[n]))),
     tags$details(tags$summary("Values and reporting counts by year"),

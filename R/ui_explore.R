@@ -116,6 +116,8 @@ explore_view <- function(data) {
                                         choices = c("Selected first" = "selected",
                                                     "Enrolment (high → low)" = "enrolment"),
                                         selected = "selected", selectize = FALSE, width = "auto"))),
+                    div(class="list-type-control", tags$label(`for`="list_type", "School type in this list"),
+                      tags$select(id="list_type",class="form-select",lapply(c("All",types),function(t)tags$option(value=t,t)))),
                     div(class = "list-columns",
                         span(class = "col-name", "School"),
                         span(class = "col-bar-head", "Enrolment and trend since 2017–18",

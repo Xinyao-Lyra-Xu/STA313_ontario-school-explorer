@@ -387,3 +387,9 @@
 .legend-words, .legend-base { margin: 3px 0 0; }
 .legend-note { margin: 4px 0 0; padding: 4px 6px; border-radius: 6px; background: var(--panel); color: var(--ink); }
 .hc-change { margin-top: 2px; font-weight: 600; }
+.list-type-control { display:flex; align-items:center; gap:12px; padding:8px 0; font-size:14px; }
+.list-type-control select { width:auto; max-width:60%; }
+.probe-hover-value { font-size:12px; min-height:36px; padding:8px; background:var(--panel); border-radius:var(--radius-sm); }
+.probe-data-point { cursor:crosshair; }
+.probe-data-point:focus { outline:2px solid var(--teal); }
+.probe-row.is-hover { background:var(--teal-tint); outline:1px solid var(--viewing); }
