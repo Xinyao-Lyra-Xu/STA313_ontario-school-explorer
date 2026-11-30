@@ -161,6 +161,50 @@
   $(document).on('focusout','.probe-data-point',function(){if(probeFocus===this)probeFocus=null;previewProbe();});
   $(document).on('keydown','.probe-data-point',function(e){if(e.key==='Escape'){probeHover=null;probeFocus=null;this.blur();previewProbe();}});
   $(document).on('shiny:value',function(e){if(e.name==='probe_panel'){probeHover=null;probeFocus=null;previewProbe();}});
+  var locationRequest = 0, locationAbort = null;
+  async function findHome() {
+    var input = document.getElementById('home_address'), status = document.getElementById('home_search_status');
+    var results = document.getElementById('home_search_results'), query = input.value.trim();
+    var ticket = ++locationRequest;
+    if(locationAbort) locationAbort.abort();
+    results.replaceChildren();
+    if(query.length < 3 || query.length > 200) { status.textContent='Enter a street address and city, or a Canadian postal code.'; return; }
+    var compact = query.replace(/\s/g,'').toUpperCase();
+    var postal = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z](?:\d[ABCEGHJ-NPRSTV-Z]\d)?$/.test(compact);
+    var lookup = postal ? compact.slice(0,3) : query;
+    status.textContent='Finding locations…';
+    locationAbort = new AbortController();
+    var timer = setTimeout(function(){ if(ticket===locationRequest) locationAbort.abort(); },12000);
+    try {
+      var url = new URL('https://geolocator.api.geo.ca/');
+      url.searchParams.set('q',lookup);url.searchParams.set('lang','en');url.searchParams.set('keys',postal?'fsa':'locate');
+      var response = await fetch(url,{signal:locationAbort.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!response.ok) throw new Error('unavailable');
+      var raw = await response.json();
+      if(ticket!==locationRequest) return;
+      var hits = (Array.isArray(raw)?raw:[]).filter(function(r){
+        return r && Number.isFinite(r.lat) && Number.isFinite(r.lng) && r.province==='Ontario' &&
+          (postal ? r.key==='fsa' && r.name===lookup : r.key==='locate' && ['Street','Intersection'].includes(r.category));
+      });
+      if(!hits.length) {status.textContent='No matching Ontario location found. Include the street number, street and city, or place the home pin on the map.';return;}
+      status.textContent=postal?'Postal area '+lookup+' — approximate centre, not your house. Select it, then refine the pin.':'Select the matching address to set your home pin. Confirm the map position.';
+      hits.slice(0,5).forEach(function(r){
+        var button=document.createElement('button');button.type='button';button.className='btn-small home-location-result';
+        button.textContent=r.name+(postal?' · approximate postal area':'');
+        button.addEventListener('click',function(){
+          if(ticket!==locationRequest)return;
+          send('home_lookup_result',{lat:r.lat,lng:r.lng,name:r.name,approximate:postal});
+          status.textContent=(postal?'Approximate postal area selected. ':'Address selected. ')+'Check and refine the home pin; this does not confirm admission eligibility.';
+          results.replaceChildren();
+        });results.appendChild(button);
+      });
+    } catch(e) { if(ticket===locationRequest) status.textContent='Location search is unavailable or timed out. Try again, or set home by clicking the map.'; }
+    finally {clearTimeout(timer);}
+  }
+  $(document).on('click','#home_find',findHome);
+  $(document).on('keydown','#home_address',function(e){if(e.key==='Enter'){e.preventDefault();findHome();}});
+  $(document).on('input','#home_address',function(){locationRequest++;if(locationAbort)locationAbort.abort();$('#home_search_results').empty();$('#home_search_status').text('');});
+  $(document).on('change','#f_muni',function(){locationRequest++;if(locationAbort)locationAbort.abort();$('#home_search_results').empty();$('#home_search_status').text('');});
   function syncListType() { $('#list_type').val($('#f_type').val()); }
   $(document).on('change','#f_type',syncListType);
   $(document).on('change','#list_type',function(){ $('#f_type').val(this.value).trigger('change'); });
