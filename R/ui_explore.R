@@ -101,7 +101,6 @@ explore_view <- function(data) {
                       span(class = "lg-item", span(class = "lg-id", `aria-hidden` = "true"), "In comparison (numbered)"),
                       span(class = "lg-item", span(class = "lg-ring", `aria-hidden` = "true"), "Viewing details"),
                       span(class = "lg-item lg-hint", uiOutput("home_hint", inline = TRUE))),
-                    uiOutput("colour_legend", class = "legend-dock"),
                     div(class = "map-time", hidden = NA, role = "group", `aria-label` = "Map timeline",
                         actionButton("map_play", "▶ Play years", class = "btn-small btn-play", `aria-pressed` = "false"),
                         uiOutput("map_badge", class = "map-badge", `aria-live` = "polite"),
@@ -114,6 +113,7 @@ explore_view <- function(data) {
                         uiOutput("map_empty"),
                         uiOutput("details", class = "panel-details details-dock",
                                  role = "region", `aria-label` = "School details")),
+                    uiOutput("colour_legend", class = "legend-dock"),
                     uiOutput("map_note")),
 
                 # 1c List ------------------------------------------------------------------
