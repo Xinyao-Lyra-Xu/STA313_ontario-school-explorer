@@ -8,8 +8,8 @@
 explore_view <- function(data) {
   years <- data$years
   latest <- years[1]
-  munis <- municipality_choices(data$schools, latest)
-  types <- sort(unique(data$schools$school_type))
+  munis <- explore_city_choices(data$schools, latest)
+  types <- c("Public", "Catholic")
   langs <- sort(unique(na.omit(data$schools$school_language)))
 
   div(
@@ -25,7 +25,7 @@ explore_view <- function(data) {
     tags$details(class = "howto-wrap",
                  tags$summary(class = "howto-summary",
                               span(class = "howto-summary-lead", "How to use"),
-                              span("Choose a municipality, click a school on the map or list, then add 2–3 schools with “+ Compare”. Not a ranking.")),
+                              span("Choose a city, find a school on the map or by name, then add 2–3 schools with “+ Compare”. Not a ranking.")),
                  how_to_strip()),
 
     div(class = "explore-grid",
@@ -36,10 +36,10 @@ explore_view <- function(data) {
           div(class = "panel rail-card",
               section_title("1a", "Filters", level = "h2"),
               div(class = "rail-filters",
-                  filter_box("Municipality",
-                             selectizeInput("f_muni", NULL, choices = munis,
+                  filter_box("City",
+                             selectInput("f_muni", NULL, choices = munis,
                                             selected = if (DEFAULT_MUNICIPALITY %in% munis) DEFAULT_MUNICIPALITY else munis[1],
-                                            options = list(placeholder = "Search municipality"))),
+                                            selectize = FALSE)),
                   div(class = "rail-pair",
                       filter_box("School type",
                                  selectInput("f_type", NULL, choices = c("All", types), selected = "All",
@@ -47,6 +47,7 @@ explore_view <- function(data) {
                       filter_box("Language",
                                  selectInput("f_lang", NULL, choices = c("All", langs), selected = "All",
                                              selectize = FALSE))),
+                  uiOutput("language_scope"),
                   div(class = "rail-pair",
                       filter_box(tagList("Data year", info_tip("year", "the data year")),
                                  selectInput("f_year", NULL, choices = setNames(years, year_label(years)),
@@ -87,10 +88,19 @@ explore_view <- function(data) {
                             actionButton("home_centre", "Home at map centre", class = "btn-small",
                                          title = "Set your home pin at the centre of the map (keyboard alternative to clicking the map)"),
                             actionButton("home_clear", "Clear home", class = "btn-small", disabled = TRUE))),
+                    tags$details(class="home-search-toggle",
+                      tags$summary("Search address or postal code"),
+                      div(class="home-search",role="search",`aria-label`="Find your home location",
+                      textInput("home_address","Street address or postal code",placeholder="House number and street, city, ON — or postal code"),
+                      tags$button(type="button",id="home_find",class="btn-small","Find location"),
+                      p(class="probe-note","Search is sent to Natural Resources Canada. Postal codes locate the first-three-character area, not your exact home; refine the pin on the map."),
+                      div(id="home_search_status",`aria-live`="polite"),div(id="home_search_results"),
+                      tags$a(href="https://natural-resources.canada.ca/maps-tools-publications/satellite-elevation-air-photos/geolocation-service",target="_blank",rel="noopener","Location source: Natural Resources Canada"))),
                     p(class = "legend-line",
                       span(class = "lg-item", span(class = "lg-id", `aria-hidden` = "true"), "In comparison (numbered)"),
                       span(class = "lg-item", span(class = "lg-ring", `aria-hidden` = "true"), "Viewing details"),
                       span(class = "lg-item lg-hint", uiOutput("home_hint", inline = TRUE))),
+                    uiOutput("colour_legend", class = "legend-dock"),
                     div(class = "map-wrap",
                         leaflet::leafletOutput("map", height = "100%"),
                         uiOutput("map_empty"),
@@ -100,7 +110,6 @@ explore_view <- function(data) {
                             actionButton("map_play", "▶ Play years", class = "btn-small btn-play",
                                          `aria-pressed` = "false"),
                             uiOutput("map_badge", class = "map-badge", `aria-live` = "polite")),
-                        uiOutput("colour_legend", class = "legend-dock"),
                         uiOutput("details", class = "panel-details details-dock",
                                  role = "region", `aria-label` = "School details")),
                     uiOutput("map_note")),
@@ -118,6 +127,7 @@ explore_view <- function(data) {
                                         selected = "selected", selectize = FALSE, width = "auto"))),
                     div(class="list-type-control", tags$label(`for`="list_type", "School type in this list"),
                       tags$select(id="list_type",class="form-select",lapply(c("All",types),function(t)tags$option(value=t,t)))),
+                    textInput("school_query", "Find a school by name", placeholder = "e.g. Agincourt or York Mills"),
                     div(class = "list-columns",
                         span(class = "col-name", "School"),
                         span(class = "col-bar-head", "Enrolment and trend since 2017–18",

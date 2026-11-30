@@ -6,11 +6,30 @@
 
 fresh_start()
 
+# City navigation is intentionally restricted; data eligibility remains unchanged.
+check("SEARCH-CITY","City is a non-searchable dropdown with ten supported cities",
+ js("$('#f_muni option').length")==10 && isTRUE(js("!document.getElementById('f_muni').selectize")))
+check("SEARCH-TYPE","Provincial is absent from both type controls without deleting source rows",
+ !"Provincial" %in% unlist(js("$('#f_type option').map(function(){return this.value}).get()")) &&
+ !"Provincial" %in% unlist(js("$('#list_type option').map(function(){return this.value}).get()")) && any(S$school_type=="Provincial"))
+js("$('#school_query').val('aGiNcOuRt').trigger('input');null");idle(.5)
+check("SEARCH-NAME","case-insensitive partial name filters only the list, not map context",
+ rows()==1 && grepl("Agincourt",js("$('.school-row .school-name').text()")) && mapstat()$n+missing_loc()==TOR)
+js("$('#school_query').val('no such school qqq').trigger('input');null");idle(.5)
+check("SEARCH-NAME","unmatched school query has an explicit empty list",rows()==0 && grepl("No schools",js("$('#school_list').text()")))
+js("$('#school_query').val('').trigger('input');null");idle(.5)
+set_sel("f_lang","French")
+check("SEARCH-LANG","current French filter includes the verified English-main Agincourt immersion listing",
+ js("$('.school-row[data-id=890723]').length")==1 && grepl("French Immersion",js("$('.school-row[data-id=890723]').text()")))
+set_sel("f_year","2019-2020")
+check("SEARCH-LANG","current program list cannot become a historical offering",js("$('.school-row[data-id=890723]').length")==0)
+js("$('#reset_filters').click();null");idle(2)
+
 cat("\n== A1-A5 self-explanatory layer (map view) ==\n")
 howto <- js("$('.howto').text().replace(/\\s+/g,' ')")
 check("A1", "How to use strip: audience, no ranking, 3 steps (filters, inspect, + Compare)",
       js("$('.howto .howto-step').length") == 3 && grepl("Grade 9", howto) && grepl("does not rank", howto) &&
-        grepl("municipality", howto) && grepl("map or list", howto) && grepl("+ Compare", howto, fixed = TRUE))
+        grepl("city", howto) && grepl("map or list", howto) && grepl("+ Compare", howto, fixed = TRUE))
 check("A2", "step pill: Explore is current with an empty tray", identical(cur_step("explore"), "explore"))
 tips <- c(year = tip_text("year"), enrolment = tip_text("enrolment"))
 check("A3", "Data year tooltip explains record year vs assessment period",
@@ -201,7 +220,7 @@ check("T2", "reset restores Toronto / All / All / latest year",
                 "Toronto|All|All|2024-2025") && count() == TOR)
 
 cat("\n== T14 empty state ==\n")
-set_muni("Hamilton"); set_sel("f_type", "Provincial")
+set_muni("Richmond Hill"); set_sel("f_type", "Catholic"); set_sel("f_lang", "French")
 check("T14", "0 matches: count, list message, reset button, map overlay",
       count() == 0 && isTRUE(js("$('.empty-state').is(':visible') && $('.js-reset-filters').length===1 && $('.map-empty').is(':visible')")))
 shot("T14_empty_state.png", ".main-grid")
@@ -213,9 +232,9 @@ map_fits("E1", "Toronto")
 set_muni("Ottawa");   map_fits("E1", "Ottawa")
 shot("E1_ottawa_map.png", ".main-grid")
 set_muni("Hamilton"); map_fits("E1", "Hamilton")
-set_muni(single_muni); r <- mapstat()
-check("E1", paste("single school uses zoom 14:", single_muni), r$n == 1 && r$inside == 1 && r$zoom == 14, sprintf("(zoom %s)", r$zoom))
-set_muni("Toronto"); map_fits("E1", "Toronto again")
+set_muni("Hamilton"); set_sel("f_type","Catholic"); set_sel("f_lang","French"); r <- mapstat()
+check("E1", "single matching French Catholic school uses zoom 14 in Hamilton", r$n == 1 && r$inside == 1 && r$zoom == 14, sprintf("(zoom %s)", r$zoom))
+set_sel("f_type","All"); set_sel("f_lang","All"); set_muni("Toronto"); map_fits("E1", "Toronto again")
 
 cat("\n== T3/T4/T5 inspect (marker click, row click) never adds ==\n")
 ids <- unlist(js("$('.school-row').map(function(){return this.getAttribute('data-id')}).get()"))
