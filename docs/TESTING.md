@@ -217,3 +217,12 @@ Current focused acceptance: 32/32 direct Compare checks pass (exit 0), including
 
 The final print-position regression also passed 10/10 with exit 0 and E10 clean. Four populated, rendered PDFs (normal, missing, historical, long names) each fit one A4 page; titles, identity shapes, questions and caveats were visually checked. Final artifacts are local ignored `courses/module_c_review/batch2/print_final/`.
 Print-only headings use a system font to avoid unreliable embedded serif heading paint in PDF renderers. The affected long-name final print check passed 4/4, exit 0, with a visually verified complete title and one A4 page.
+
+## Search/program changes — 30 November 2026
+
+City is a plain dropdown of ten cities (source eligibility and city denominators unchanged). Existing T14 now exercises an actually available empty French-Catholic combination in Richmond Hill, replacing the removed Provincial UI option. E1 still checks single-marker fitting via Hamilton's one French-Catholic result, replacing the now-unavailable one-school-city navigation. The test helper supports both native and Selectize city controls.
+
+SEARCH-CITY/TYPE/NAME/LANG cover current controls, unchanged source records, case-insensitive name lookup, no-match list state, city background retention, verified immersion inclusion and historical exclusion. Browser/network smoke evidence is stored locally under `courses/module_c_review/search_fix/`; real public-address lookup is separated from deterministic regression. Postal results intentionally locate FSA areas, not exact homes. The immersion listing is partial TDSB/YRDSB coverage and is not validated as a complete province-wide inventory. No production deployment is implied by a local test pass.
+
+Actual local evidence for this update: first data+Explore run 122/127, exit 1 (five layout/SHSM presentation failures); affected fixes subsequently passed desktop geometry 5/5, map-key separation 5/5 and new-control/program/postal/SHSM checks 12/12, all exit 0. Real NRCan public-address smoke passed 12/12. E10 was clean in the browser runs. These separate runs do not constitute a new combined all-module pass. Final evidence/report is ignored under `courses/module_c_review/search_fix/`.
+The final map-key check (`legend_verified`) requires a nonempty, visible key and uses the real `enrol_change` option, preventing an empty-widget geometry pass; 5/5, exit 0. Colour keys now sit above the map, so they remain visible without covering docked school details.
