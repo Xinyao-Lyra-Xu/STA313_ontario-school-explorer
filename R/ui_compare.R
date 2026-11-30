@@ -54,7 +54,8 @@ compare_view <- function() {
           div(class="compare-trends",
             lapply(c("enrolment","math","osslt"),function(k) div(class="trend-card",
               h3(switch(k,enrolment="How has school size changed?",math="How has Grade 9 mathematics changed?",osslt="How has literacy changed?")),
-              plotlyOutput(paste0("trend_",k),height="280px"),uiOutput(paste0("trend_",k,"_note")))))),
+              plotlyOutput(paste0("trend_",k),height="280px"),uiOutput(paste0("trend_",k,"_legend")),
+              uiOutput(paste0("trend_",k,"_note")))))),
       div(class="panel compare-next",compare_question("Next step","What could you ask at an open house?"),
           p("Questions follow published information and gaps. Ask the school to clarify; these are not recommendations."),uiOutput("questions"))),
 

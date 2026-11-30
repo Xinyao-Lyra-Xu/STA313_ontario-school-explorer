@@ -67,10 +67,10 @@ profile_strip <- function(row) {
       hovertext = paste0(ctx$school_name, "<br>", compare_value(ctx$value, ctx$status, row$unit)),
       hovertemplate = "%{hovertext}<extra></extra>")
   }
-  if (nrow(sel)) p <- add_trace(p, type = "scatter", mode = "markers+text", x = sel$value,
+  if (nrow(sel)) p <- add_trace(p, type = "scatter", mode = "markers", x = sel$value,
     y = -.35 - (as.integer(sel$num) - 1) * .65, customdata = sel$school_id, meta = "sel",
-    text = as.character(sel$num), textposition = "middle center", textfont = list(size = 12, color = identity_text(sel$num)),
-    marker = numbered_marker(sel$num), hovertext = paste0(sel$school_name, "<br>", sel$display, " · ", sel$position),
+    text = as.character(sel$num),
+    marker = numbered_marker(sel$num, 12), hovertext = paste0(sel$school_name, "<br>", sel$display, " · ", sel$position),
     hovertemplate = "%{hovertext}<extra></extra>")
   shapes <- list()
   tick <- function(v, dash, y0, y1) list(type = "line", x0 = v, x1 = v, y0 = y0, y1 = y1,
@@ -100,10 +100,9 @@ compare_trend_plot <- function(series) {
     r <- d[d$school_id==id, ]; r <- r[order(r$x), ]
     if (!any(is.finite(r$value))) next
     n <- r$num[1]
-    p <- add_trace(p,type="scatter",mode="lines+markers+text",x=r$x,y=r$value,
+    p <- add_trace(p,type="scatter",mode="lines+markers",x=r$x,y=r$value,
       customdata=rep(id,nrow(r)),meta="line",name=r$school_name[1],text=rep(as.character(n),nrow(r)),
-      textposition="middle center",textfont=list(size=12,color=identity_text(n)),
-      marker=numbered_marker(n,22),line=list(color=id_colour(n),width=2),connectgaps=FALSE,
+      marker=numbered_marker(n,10),line=list(color=id_colour(n),width=2),connectgaps=FALSE,
       hovertext=paste0(r$school_name," · ",year_label(r$year)),
       hovertemplate=paste0("%{hovertext}<br>%{y}",if(series$measure=="enrolment") " students" else "%","<extra></extra>"))
   }
