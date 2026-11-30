@@ -172,50 +172,90 @@
   $(document).on('focusout','.probe-data-point',function(){if(probeFocus===this)probeFocus=null;previewProbe();});
   $(document).on('keydown','.probe-data-point',function(e){if(e.key==='Escape'){probeHover=null;probeFocus=null;this.blur();previewProbe();}});
   $(document).on('shiny:value',function(e){if(e.name==='probe_panel'){probeHover=null;probeFocus=null;previewProbe();}});
-  var locationRequest = 0, locationAbort = null;
+  var locationRequest = 0, locationAbort = null, locationDebounce = null;
+  function cancelLocation() {
+    locationRequest++;
+    clearTimeout(locationDebounce);
+    if(locationAbort) locationAbort.abort();
+    $('#home_search_results').empty();$('#home_search_status').text('');
+  }
+  function addressWords(text) {
+    var aliases={st:'street',rd:'road',ave:'avenue',blvd:'boulevard',dr:'drive',w:'west',e:'east',n:'north',s:'south'};
+    return text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(function(w){return aliases[w]||w;});
+  }
   async function findHome() {
+    clearTimeout(locationDebounce);
     var input = document.getElementById('home_address'), status = document.getElementById('home_search_status');
     var results = document.getElementById('home_search_results'), query = input.value.trim();
     var ticket = ++locationRequest;
     if(locationAbort) locationAbort.abort();
     results.replaceChildren();
-    if(query.length < 3 || query.length > 200) { status.textContent='Enter a street address and city, or a Canadian postal code.'; return; }
+    if(query.length < 3 || query.length > 200) { status.textContent='Type at least 3 characters of a street or a Canadian postal code.'; return; }
     var compact = query.replace(/\s/g,'').toUpperCase();
     var postal = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z](?:\d[ABCEGHJ-NPRSTV-Z]\d)?$/.test(compact);
     var lookup = postal ? compact.slice(0,3) : query;
+    var city=$('#f_muni').val()||'', cities=$('#f_muni option').map(function(){return this.value;}).get();
+    var cityWords=addressWords(city).concat(['ontario','on','canada']);
+    var streetWords=addressWords(query).filter(function(w){return !/^\d+$/.test(w) && cityWords.indexOf(w)<0;});
+    var explicitCity=cities.some(function(c){return c && query.toLowerCase().indexOf(c.toLowerCase())>=0;});
+    var suffix=!postal && !explicitCity && city ? ', '+city+', Ontario' : '';
+    var queries=[lookup+suffix], withoutNumber=query.replace(/^\s*\d+[a-z]?\s+/i,'');
+    if(!postal && withoutNumber!==query) queries.push(withoutNumber+suffix);
     status.textContent='Finding locations…';
     locationAbort = new AbortController();
-    var timer = setTimeout(function(){ if(ticket===locationRequest) locationAbort.abort(); },12000);
+    var controller=locationAbort;
+    var timer = setTimeout(function(){ controller.abort(); },12000);
     try {
+      var hits=[];
+      for(var qi=0;qi<queries.length && !hits.length;qi++) {
       var url = new URL('https://geolocator.api.geo.ca/');
-      url.searchParams.set('q',lookup);url.searchParams.set('lang','en');url.searchParams.set('keys',postal?'fsa':'locate');
-      var response = await fetch(url,{signal:locationAbort.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      url.searchParams.set('q',queries[qi]);url.searchParams.set('lang','en');url.searchParams.set('keys',postal?'fsa':'locate');
+      var response = await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
       if(!response.ok) throw new Error('unavailable');
       var raw = await response.json();
       if(ticket!==locationRequest) return;
-      var hits = (Array.isArray(raw)?raw:[]).filter(function(r){
-        return r && Number.isFinite(r.lat) && Number.isFinite(r.lng) && r.province==='Ontario' &&
-          (postal ? r.key==='fsa' && r.name===lookup : r.key==='locate' && ['Street','Intersection'].includes(r.category));
+      var seen=new Set();
+      hits = (Array.isArray(raw)?raw:[]).filter(function(r){
+        if(!r || !Number.isFinite(r.lat) || !Number.isFinite(r.lng) || r.province!=='Ontario') return false;
+        if(postal) return r.key==='fsa' && r.name===lookup;
+        if(r.key!=='locate' || !['Street','Intersection'].includes(r.category)) return false;
+        var words=addressWords(r.name);
+        if(!streetWords.length || !streetWords.every(function(w){return words.some(function(v){return v.indexOf(w)===0;});})) return false;
+        var key=r.name.toLowerCase()+'|'+r.lat+'|'+r.lng;
+        if(seen.has(key)) return false;
+        seen.add(key);return true;
       });
-      if(!hits.length) {status.textContent='No matching Ontario location found. Include the street number, street and city, or place the home pin on the map.';return;}
-      status.textContent=postal?'Postal area '+lookup+' — approximate centre, not your house. Select it, then refine the pin.':'Select the matching address to set your home pin. Confirm the map position.';
+      hits.sort(function(a,b){
+        function score(r){return (r.name.toLowerCase().indexOf(city.toLowerCase())>=0?2:0)+(addressWords(r.name)[0]===addressWords(query)[0]?4:0);}
+        return score(b)-score(a)||a.name.localeCompare(b.name);
+      });
+      }
+      if(!hits.length) {status.textContent='No matching Ontario street found. Try a longer street name and city, a postal code, or place the home pin on the map.';return;}
+      status.textContent=postal?'Postal area '+lookup+' — approximate centre, not your house. Select it, then refine the pin.':'Suggestions — choose a location, then check the pin. A street result may not locate your house number.';
       hits.slice(0,5).forEach(function(r){
         var button=document.createElement('button');button.type='button';button.className='btn-small home-location-result';
         button.textContent=r.name+(postal?' · approximate postal area':'');
         button.addEventListener('click',function(){
           if(ticket!==locationRequest)return;
-          send('home_lookup_result',{lat:r.lat,lng:r.lng,name:r.name,approximate:postal});
-          status.textContent=(postal?'Approximate postal area selected. ':'Address selected. ')+'Check and refine the home pin; this does not confirm admission eligibility.';
+          send('home_lookup_result',{lat:r.lat,lng:r.lng,name:r.name,approximate:true});
+          status.textContent='Approximate location selected. Check and refine the home pin; this does not confirm admission eligibility.';
           results.replaceChildren();
+          input.focus();
         });results.appendChild(button);
       });
     } catch(e) { if(ticket===locationRequest) status.textContent='Location search is unavailable or timed out. Try again, or set home by clicking the map.'; }
     finally {clearTimeout(timer);}
   }
   $(document).on('click','#home_find',findHome);
-  $(document).on('keydown','#home_address',function(e){if(e.key==='Enter'){e.preventDefault();findHome();}});
-  $(document).on('input','#home_address',function(){locationRequest++;if(locationAbort)locationAbort.abort();$('#home_search_results').empty();$('#home_search_status').text('');});
-  $(document).on('change','#f_muni',function(){locationRequest++;if(locationAbort)locationAbort.abort();$('#home_search_results').empty();$('#home_search_status').text('');});
+  $(document).on('keydown','#home_address, .home-location-result',function(e){
+    var buttons=Array.from(document.querySelectorAll('.home-location-result')),i=buttons.indexOf(this);
+    if(e.key==='Escape'){cancelLocation();document.getElementById('home_address').focus();}
+    else if(e.key==='ArrowDown' && buttons.length){e.preventDefault();buttons[(i+1)%buttons.length].focus();}
+    else if(e.key==='ArrowUp' && buttons.length){e.preventDefault();if(i<=0)document.getElementById('home_address').focus();else buttons[i-1].focus();}
+    else if(e.key==='Enter' && this.id==='home_address'){e.preventDefault();findHome();}
+  });
+  $(document).on('input','#home_address',function(){cancelLocation();if(this.value.trim().length>=3 && this.value.trim().length<=200) locationDebounce=setTimeout(findHome,700);});
+  $(document).on('change','#f_muni',cancelLocation);
   function syncListType() { $('#list_type').val($('#f_type').val()); }
   $(document).on('change','#f_type',syncListType);
   $(document).on('change','#list_type',function(){ $('#f_type').val(this.value).trigger('change'); });

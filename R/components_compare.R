@@ -22,6 +22,16 @@ compare_question <- function(badge, title) {
   div(class = "compare-question", span(class = "compare-q", badge), h2(title))
 }
 
+compare_identity_legend <- function(schools) {
+  div(class = "compare-identity-legend", `aria-label` = "School identities",
+    lapply(seq_len(nrow(schools)), function(i) {
+      s <- schools[i, ]
+      div(class = "compare-linked identity-key", `data-id` = s$school_id, tabindex = "0",
+        `aria-label` = paste("School", s$num, s$school_name, "— focus to highlight"),
+        compare_badge(s$num), span(s$school_name))
+    }))
+}
+
 compare_row_notes <- function(r) {
   tagList(
     p(class = "profile-coverage", sprintf("%d of %d schools shown · %d missing · %s", r$n, r$total, r$total - r$n, r$period),

@@ -6,10 +6,6 @@
   window.oseMetaOf = metaOf;
   function traceKey(t) { return metaOf(t) === 'line' ? 'school:' + array(t.customdata,1)[0] : 'reference:' + t.name; }
   function array(v, n) { return Array.isArray(v) ? v.map(String) : Array(n).fill(String(v)); }
-  function fadedText(colour, opacity) {
-    var rgb = colour.replace('#', '').match(/.{2}/g).map(function (x) { return parseInt(x, 16); });
-    return 'rgba(' + rgb.join(',') + ',' + opacity + ')';
-  }
   function styleGraph(gd) {
     if (!gd || !gd.data || !window.Plotly) return;
     var activeId = hlId, on = hlId !== null, fade = Number(token('--fade-opacity')), jobs = [];
@@ -17,12 +13,8 @@
     gd.data.forEach(function (tr, i) {
       var meta = metaOf(tr), ids = array(tr.customdata, (tr.x || []).length);
       if (meta === 'sel') {
-        var nums = array(tr.text, ids.length);
         jobs.push(Plotly.restyle(gd, {
           'marker.opacity': [ids.map(function (id) { return !on || id === hlId ? 1 : fade; })],
-          'textfont.color': [ids.map(function (id, k) {
-            return fadedText(token(nums[k] === '1' ? '--card' : '--id-outline'), !on || id === hlId ? 1 : fade);
-          })],
           'marker.line.width': [ids.map(function (id) { return on && id === hlId ? width + 1 : width; })]
         }, [i]));
       } else if (meta === 'line') {

@@ -233,6 +233,7 @@ compare_server <- function(input, output, session, state, data, scope) {
     key <- measure
     series <- reactive(compare_series(data,profile(),key))
     output[[paste0('trend_',key)]] <- renderPlotly(compare_trend_plot(series()))
+    output[[paste0('trend_',key,'_legend')]] <- renderUI(compare_identity_legend(profile()$schools))
     output[[paste0('trend_',key,'_note')]] <- renderUI(compare_trend_notes(series(),profile()))
   })
   observe({
