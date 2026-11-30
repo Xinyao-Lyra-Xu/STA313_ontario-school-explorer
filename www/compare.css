@@ -92,6 +92,10 @@
 .compare-trends { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:24px; }
 .trend-card { padding:16px; }
 .trend-card h3 { font-size:20px; }
+.compare-identity-legend { display:flex; flex-direction:column; gap:6px; margin:8px 0 14px; font-size:12px; }
+.identity-key { display:flex; align-items:center; gap:8px; padding:3px; border-radius:4px; }
+.identity-key .compare-badge { width:24px; height:24px; flex:0 0 24px; }
+.identity-key .compare-badge text { font-size:20px; }
 .trend-card p,.trend-card summary { font-size:12px; }
 .trend-card table { font-size:12px; }
 .trend-card details { overflow-x:auto; margin:12px 0; }
