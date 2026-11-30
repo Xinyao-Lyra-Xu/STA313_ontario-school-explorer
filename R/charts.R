@@ -48,6 +48,112 @@ numbered_marker <- function(num, size = 24) {
        line = list(color = THEME$id_outline, width = THEME$id_outline_width))
 }
 
+# Separate rows have independent quantitative axes. Context jitter is deterministic
+# for arbitrary string IDs. Selected identities occupy separate non-value lanes,
+# so exact and near ties never require changing their quantitative coordinates.
+profile_strip <- function(row) {
+  ctx <- row$context[is.finite(row$context$value), ]
+  sel <- row$selected[is.finite(row$selected$value), ]
+  ctx <- ctx[!ctx$school_id %in% sel$school_id, ]
+  vals <- c(row$context$value, if (!is.null(row$references)) row$references$value)
+  vals <- vals[is.finite(vals)]
+  extent <- if (row$unit == "%") c(0, 100) else if (length(vals)) range(c(0, vals)) else c(0, 1)
+  span <- max(diff(extent), 1); padded <- extent + c(-.045, .045) * span
+  p <- if (nrow(ctx) + nrow(sel)) plot_ly(source = paste0("profile_", row$key)) else plot_ly(type = "scatter", mode = "markers")
+  if (nrow(ctx)) {
+    y <- vapply(ctx$school_id, function(id) (sum(utf8ToInt(id) * seq_along(utf8ToInt(id))) * .61803398875) %% 1, 0)
+    p <- add_trace(p, type = "scatter", mode = "markers", x = ctx$value, y = .2 + y * .55,
+      customdata = ctx$school_id, meta = "ctx", marker = list(size = 7, color = CH_OTHER_FILL),
+      hovertext = paste0(ctx$school_name, "<br>", compare_value(ctx$value, ctx$status, row$unit)),
+      hovertemplate = "%{hovertext}<extra></extra>")
+  }
+  if (nrow(sel)) p <- add_trace(p, type = "scatter", mode = "markers+text", x = sel$value,
+    y = -.35 - (as.integer(sel$num) - 1) * .65, customdata = sel$school_id, meta = "sel",
+    text = as.character(sel$num), textposition = "middle center", textfont = list(size = 12, color = identity_text(sel$num)),
+    marker = numbered_marker(sel$num), hovertext = paste0(sel$school_name, "<br>", sel$display, " · ", sel$position),
+    hovertemplate = "%{hovertext}<extra></extra>")
+  shapes <- list()
+  tick <- function(v, dash, y0, y1) list(type = "line", x0 = v, x1 = v, y0 = y0, y1 = y1,
+    line = list(color = THEME$reference, width = 1.5, dash = dash), layer = "below")
+  if (is.finite(row$median)) shapes <- c(shapes, list(tick(row$median, "dash", -1.95, .95)))
+  if (!is.null(row$references)) for (i in seq_len(nrow(row$references))) {
+    if (is.finite(row$references$value[i])) shapes <- c(shapes,
+      list(tick(row$references$value[i], "solid", .9, 1.3)))
+  }
+  base_layout(p, margin = list(l = 18, r = 18, t = 5, b = 30), shapes = shapes,
+    xaxis = list(title = "", range = padded, tickfont = list(size = 12), zeroline = FALSE,
+      ticksuffix = if (row$unit == "students") "" else "%", gridcolor = CH_GRID),
+    yaxis = list(title = "", range = c(-2.1, 1.4), visible = FALSE, fixedrange = TRUE))
+}
+
+compare_trend_plot <- function(series) {
+  d <- series$data; years <- series$years; refs <- series$references
+  p <- if (any(is.finite(d$value)) || (!is.null(refs) && any(is.finite(refs$value)))) plot_ly() else plot_ly(type="scatter",mode="markers")
+  if (!is.null(refs)) for (language in unique(refs$school_language)) {
+    r <- refs[refs$school_language == language, ]; values <- r$value[match(years,r$assessment_period)]
+    p <- add_trace(p,type="scatter",mode="lines",x=seq_along(years),y=values,connectgaps=FALSE,
+      meta="reference",name=paste("Ontario",language),line=list(color=THEME$reference,width=1.5,
+        dash=if(language=="English") "solid" else "dash"),
+      hovertext=paste("Ontario",language,year_label(years)),hovertemplate="%{hovertext}: %{y}%<extra></extra>")
+  }
+  for (id in unique(d$school_id)) {
+    r <- d[d$school_id==id, ]; r <- r[order(r$x), ]
+    if (!any(is.finite(r$value))) next
+    n <- r$num[1]
+    p <- add_trace(p,type="scatter",mode="lines+markers+text",x=r$x,y=r$value,
+      customdata=rep(id,nrow(r)),meta="line",name=r$school_name[1],text=rep(as.character(n),nrow(r)),
+      textposition="middle center",textfont=list(size=12,color=identity_text(n)),
+      marker=numbered_marker(n,22),line=list(color=id_colour(n),width=2),connectgaps=FALSE,
+      hovertext=paste0(r$school_name," · ",year_label(r$year)),
+      hovertemplate=paste0("%{hovertext}<br>%{y}",if(series$measure=="enrolment") " students" else "%","<extra></extra>"))
+  }
+  shapes <- list()
+  for (i in seq_along(years)) if (!any(is.finite(d$value[d$x==i]))) shapes <- c(shapes,list(list(
+    type="rect",x0=i-.48,x1=i+.48,y0=0,y1=1,yref="paper",fillcolor=THEME$panel,line=list(width=0),layer="below")))
+  values <- c(d$value,if(!is.null(refs))refs$value); values <- values[is.finite(values)]
+  bounds <- if(series$measure=="enrolment") c(0,if(length(values))max(values) else 1) else c(0,100)
+  pad <- max(diff(bounds),1)*.09
+  base_layout(p,margin=list(l=60,r=24,t=20,b=45),shapes=shapes,
+    xaxis=list(title="",tickvals=seq_along(years),ticktext=year_label(years),tickfont=list(size=12),
+      range=c(.65,max(length(years),1)+.35),zeroline=FALSE),
+    yaxis=list(title=if(series$measure=="enrolment") "Students" else "%",range=bounds+c(-pad,pad),
+      tickvals=if(series$measure=="enrolment")pretty(bounds,n=4) else seq(0,100,25),tickfont=list(size=12),gridcolor=CH_GRID,zeroline=FALSE))
+}
+
+compare_story_plot <- function(step, data) {
+  if(step==1) {
+    ce <- data$external$course_enrolment
+    if(is.null(ce)) return(base_layout(plot_ly(type="scatter",mode="markers")))
+    years <- sort(unique(ce$year)); codes <- c("MPM1D","MFM1P","MTH1W")
+    p <- plot_ly()
+    for(i in seq_along(codes)) {
+      r <- ce[ce$course_code==codes[i] & is.finite(ce$enrolment), ]
+      p <- add_trace(p,type="bar",x=match(r$year,years),y=r$enrolment,name=c("Academic","Applied","Destreamed")[i],
+        marker=list(color=THEME$ramp[c(4,2,5)[i]]),text=paste(year_label(r$year),r$course_code,r$enrolment,"registrations"),
+        hovertemplate="%{text}<extra></extra>")
+    }
+    return(base_layout(p,showlegend=TRUE,barmode="stack",legend=list(orientation="h",y=1.15,font=list(size=12)),
+      margin=list(l=65,r=18,t=40,b=75),xaxis=list(title="Record year",tickvals=seq_along(years),ticktext=year_label(years),tickangle=-45,tickfont=list(size=12)),
+      yaxis=list(title="Published registrations",rangemode="tozero",gridcolor=CH_GRID)))
+  }
+  md <- compare_story_distribution(data)
+  if(step==3) md <- md[md$measure=="math", ]
+  labels <- paste(year_label(md$year),ifelse(md$measure=="math","Destreamed",ifelse(md$measure=="math_academic","Academic","Applied")))
+  shapes <- list()
+  for(i in seq_len(nrow(md))) {
+    r <- md[i, ]; if(!is.finite(r$median)) next
+    ln <- function(x0,x1,y0,y1,width=1.5) list(type="line",x0=x0,x1=x1,y0=y0,y1=y1,line=list(color=THEME$ink,width=width))
+    shapes <- c(shapes,list(ln(r$p10,r$p90,i,i),
+      list(type="rect",x0=r$q1,x1=r$q3,y0=i-.23,y1=i+.23,fillcolor=THEME$ramp[2],line=list(color=THEME$ink,width=1.5)),
+      ln(r$median,r$median,i-.23,i+.23,2.5)))
+  }
+  p <- plot_ly(type="scatter",mode="markers",x=md$median,y=seq_len(nrow(md)),marker=list(size=8,color=THEME$ink),
+    text=paste(labels,md$n,"of",md$total,"schools; median",md$median,"%"),hovertemplate="%{text}<extra></extra>")
+  base_layout(p,shapes=shapes,margin=list(l=175,r=20,t=15,b=45),
+    xaxis=list(title="School-level result (%)",range=c(-3,103),tickvals=seq(0,100,25),tickfont=list(size=12),gridcolor=CH_GRID),
+    yaxis=list(title="",tickvals=seq_len(nrow(md)),ticktext=labels,range=c(nrow(md)+.6,.4),tickfont=list(size=12),zeroline=FALSE))
+}
+
 # ---- 2b label placement --------------------------------------------------------------
 # Labels sit in a band above the dot strip, on levels SL_BASE + k * SL_STEP pixels above
 # the selected markers. Each label is centred on its marker or extends to the left or
