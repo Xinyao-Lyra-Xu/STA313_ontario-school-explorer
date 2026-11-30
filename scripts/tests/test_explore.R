@@ -30,7 +30,7 @@ howto <- js("$('.howto').text().replace(/\\s+/g,' ')")
 check("A1", "How to use strip: audience, no ranking, 3 steps (filters, inspect, + Compare)",
       js("$('.howto .howto-step').length") == 3 && grepl("Grade 9", howto) && grepl("does not rank", howto) &&
         grepl("city", howto) && grepl("map or list", howto) && grepl("+ Compare", howto, fixed = TRUE))
-check("A2", "step pill: Explore is current with an empty tray", identical(cur_step("explore"), "explore"))
+check("A2", "workflow guide is explanatory, not clickable navigation", js("$('.workflow-guide').length") == 1 && js("$('.step-btn').length") == 0)
 tips <- c(year = tip_text("year"), enrolment = tip_text("enrolment"))
 check("A3", "Data year tooltip explains record year vs assessment period",
       grepl("school year of the ministry record", tips[["year"]]) && grepl("2018–19", tips[["year"]]), substr(tips[["year"]], 1, 60))
@@ -262,11 +262,11 @@ check("T5", "inspecting (marker or row) did not add to comparison", length(tray(
 cat("\n== T6/T7/T8/T9 tray ==\n")
 js("document.getElementById('school_list_scroll').scrollTop = 0; null")
 add("895407")
-check("T8", "Compare button disabled with 1 school", isTRUE(js("$('.js-go-compare').prop('disabled')")))
-check("A2", "step pill: Select is current once a school is in the tray", identical(cur_step("explore"), "select"))
+check("T8", "Compare button disabled with 1 school", isTRUE(js("$('.js-go-compare:visible').prop('disabled')")))
+check("A2", "one selection explains the next action", grepl("Add one more", js("$('#selection_hint').text()")))
 add("729019")
-check("T8", "Compare button enabled with 2 schools", identical(js("$('.js-go-compare').prop('disabled')"), FALSE) &&
-        identical(js("$('.js-go-compare').text()"), "Compare 2 schools"))
+check("T8", "Compare button enabled with 2 schools", identical(js("$('.js-go-compare:visible').prop('disabled')"), FALSE) &&
+        identical(js("$('.js-go-compare:visible').text()"), "Compare 2 schools"))
 check("T6", "adding updates tray chips, row badges, buttons and numbered markers",
       length(tray()) == 2 && js("$('.school-row .num-badge').length") == 2 &&
         js("$('.btn-compare.is-added').length") == 2 && identical(sort(unlist(mapstat()$nums)), c("1", "2")))
@@ -341,20 +341,14 @@ snap <- function() js("JSON.stringify({f: [$('#f_muni').val(), $('#f_type').val(
   tray: $('.tray-chip:not(.tray-chip-empty) .tray-chip-name').map(function(){return $(this).text()}).get(),
   zoom: HTMLWidgets.find('#map').getMap().getZoom(), c: HTMLWidgets.find('#map').getMap().getCenter().lat.toFixed(3)})")
 before <- snap()
-js("$('.js-go-compare').click(); null"); idle(3)
+js("$('.js-go-compare:visible').click(); null"); idle(3)
 check("T10", "Compare button opens the comparison view", isTRUE(js("$('.view-compare').is(':visible')")))
 js("$('#back_to_map').click(); null"); idle(1.5)
-step_click("explore", "compare"); step_click("compare", "explore")
-check("T10", "two round trips (Compare button + Back; step pill both ways) keep filters, tray, inspected school, sort, list scroll, map view",
+js("$('.js-go-compare:visible').click(); null"); idle(2)
+js("$('#back_to_map').click(); null"); idle(1.5)
+check("T10", "two round trips (Compare button + Edit school selection) keep filters, tray, inspected school, sort, list scroll, map view",
       identical(before, snap()))
 set_sel("sort_by", "selected")
-# Select step from the comparison view (tray still holds three schools).
-step_click("explore", "compare")
-step_click("compare", "select")
-check("A2", "Select step opens the map view scrolled to the school list",
-      isTRUE(js("$('.view-explore').is(':visible')")) && identical(cur_step("explore"), "select") &&
-        isTRUE(js("(function(){var r=document.getElementById('explore-list').getBoundingClientRect(); return r.top >= -1 && r.top < window.innerHeight/2;})()")))
-
 cat("\n== D4 enrolment wording in the list and details (SP vs NA) ==\n")
 enrol_box <- function() js("$('#details .details-enrol').text().replace(/\\s+/g,' ').trim()")
 list_cell <- function(id) js(sprintf("(function(){var e=$('.school-row[data-id=\"%s\"] .enrol-value')[0]; return e ? e.textContent.trim()+'|'+(e.getAttribute('title')||'') : '';})()", id))
