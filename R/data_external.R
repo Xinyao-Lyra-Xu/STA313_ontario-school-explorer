@@ -26,11 +26,29 @@ board_context <- function(schools, board_enrolment) {
   if (is.null(board_enrolment)) {
     keys$status <- "Board figures not in source data"
     for (n in c("grade_9", "grade_10", "grade_11", "grade_12", "grade_9_12", "total", "grade_sum", "total_difference")) keys[[n]] <- NA_real_
+    keys$missing_reason <- "source_unavailable"
+    keys$missing_note <- "The optional board enrolment source is unavailable."
     return(keys)
   }
   stopifnot(!anyDuplicated(board_enrolment[c("board_number", "year")]))
-  dplyr::left_join(keys, board_enrolment, by = c("board_number", "year")) |>
+  board_rows <- board_enrolment
+  board_rows$.missing_join_present <- TRUE
+  out <- dplyr::left_join(keys, board_rows, by = c("board_number", "year")) |>
     dplyr::mutate(status = dplyr::coalesce(status, "Board figures not in source data"))
+  absent <- is.na(out$.missing_join_present)
+  out$missing_reason <- dplyr::case_when(
+    absent & !out$board_number %in% board_enrolment$board_number ~ "unmatched",
+    absent ~ "absent_record",
+    !is.na(out$total) & !is.finite(out$total) ~ "invalid",
+    is.finite(out$total) ~ "reported",
+    TRUE ~ "not_reported")
+  notes <- c(reported = NA_character_,
+    unmatched = "No matching board identifier was found in the board source.",
+    absent_record = "No board record exists for this academic year.",
+    invalid = "The board total fails numeric validation.",
+    not_reported = "The matching board record has no reported total; other fields may be available.")
+  out$missing_note <- unname(notes[out$missing_reason])
+  dplyr::select(out, -.missing_join_present)
 }
 
 # Provincial reference requires LANGUAGE + actual ASSESSMENT PERIOD + measure.

@@ -41,6 +41,54 @@ STATUS_NA_STRUCT    <- "Not applicable"
 STATUS_NOT_REPORTED <- "Not reported in source data"
 STATUS_AMBIGUOUS    <- "Ambiguous in source data"
 
+# Additive explanations only: never reinterpret a value or rewrite legacy status.
+# `unmatched` must come from an explicit failed join, not from a missing number.
+missing_metadata <- function(value, status, privacy_withheld = FALSE,
+                             invalid = FALSE, absent_record = FALSE, unmatched = FALSE) {
+  n <- length(value)
+  reason <- case_when(
+    rep_len(absent_record, n) ~ "absent_record",
+    rep_len(unmatched, n) ~ "unmatched",
+    status %in% STATUS_NA_STRUCT ~ "not_applicable",
+    status %in% STATUS_AMBIGUOUS ~ "ambiguous",
+    rep_len(invalid, n) | (!is.na(value) & !is.finite(value)) |
+      status %in% "Invalid in source data" ~ "invalid",
+    rep_len(privacy_withheld, n) ~ "privacy_withheld",
+    is.finite(value) & status %in% STATUS_REPORTED ~ "reported",
+    TRUE ~ "not_reported")
+  notes <- c(reported = NA_character_,
+    not_reported = "No numeric value reported; the source does not establish a reason.",
+    privacy_withheld = "The source explicitly withholds this value.",
+    not_applicable = "This measure does not apply to this record.",
+    unmatched = "No matching record was found for the join keys.",
+    ambiguous = "The source value cannot be interpreted unambiguously.",
+    invalid = "The source value fails numeric or range validation.",
+    absent_record = "No source record exists for this school and year.")
+  tibble(missing_reason = reason, missing_note = unname(notes[reason]))
+}
+
+# NA/SP are source codes, not malformed numbers. Privacy requires a separate,
+# field-specific rule; population SP/NA must not inherit enrolment's SP meaning.
+invalid_numeric_source <- function(raw) {
+  text <- trimws(as.character(raw))
+  number <- suppressWarnings(as.numeric(text))
+  !is.na(text) & !text %in% c("", "NA", "N/A", "SP", "<10") &
+    (is.na(number) | !is.finite(number))
+}
+
+enrolment_missing_metadata <- function(value, status, raw) {
+  m <- missing_metadata(value, status,
+    privacy_withheld = is.na(value) & trimws(raw) %in% c("SP", "<10"),
+    invalid = invalid_numeric_source(raw) | (!is.na(value) & (!is.finite(value) | value < 0)))
+  m$missing_note[trimws(raw) %in% "SP" & m$missing_reason == "privacy_withheld"] <-
+    "Source code SP: enrolment below 50; count not published."
+  m$missing_note[trimws(raw) %in% "<10" & m$missing_reason == "privacy_withheld"] <-
+    "Source explicitly withholds a count below 10."
+  m$missing_note[trimws(raw) %in% "NA" & m$missing_reason == "not_reported"] <-
+    "The school board did not provide an enrolment count."
+  m
+}
+
 # Assessment measures: internal key -> source column.
 MEASURES <- c(
   math          = "percentage_of_grade_9_students_achieving_the_provincial_standard_in_mathematics",
@@ -129,6 +177,7 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
       # (enrolment_text() in R/components_shared.R): "not published", never "suppressed", and
       # never 0 or an estimate.
       enrolment_value  = suppressWarnings(as.numeric(enrolment)),
+      enrolment_source_raw_value = enrolment,
       enrolment_status = ifelse(is.na(enrolment_value), STATUS_NOT_REPORTED, STATUS_REPORTED),
       enrolment_source_code = ifelse(is.na(enrolment_value), enrolment, NA_character_),
       municipality_original = na_if(municipality, "NA"),
@@ -151,8 +200,12 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
            school_language, special_condition = school_special_condition_code,
            grade_range, board_number, board_name, street, city, postal_code,
            municipality = municipality_clean, municipality_original,
-           enrolment_value, enrolment_status, enrolment_source_code,
+           enrolment_value, enrolment_status, enrolment_source_code, enrolment_source_raw_value,
            latitude, longitude, has_location)
+  enrolment_meta <- enrolment_missing_metadata(schools$enrolment_value,
+    schools$enrolment_status, schools$enrolment_source_raw_value)
+  schools$enrolment_missing_reason <- enrolment_meta$missing_reason
+  schools$enrolment_missing_note <- enrolment_meta$missing_note
 
   # ---- Assessments (long: school x record year x measure) ----
   raw_mat <- sapply(MEASURES, function(col) suppressWarnings(as.numeric(g9[[col]])))
@@ -187,7 +240,8 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
     scale_log[[m]] <<- tibble(year = g9$year, corrected = sc$corrected, ambiguous = sc$ambiguous)
     tibble(school_id = g9$school_number, year = g9$year, measure = m,
            value = sc$value, scale_corrected = sc$corrected, scale_ambiguous = sc$ambiguous,
-           ambiguous_status = amb_status, raw_value = v)
+           ambiguous_status = amb_status, raw_value = v,
+           source_raw_value = g9[[MEASURES[[m]]]])
   }) |> bind_rows()
 
   is_pre <- assess$year < MATH_DESTREAMED_START
@@ -205,21 +259,30 @@ load_school_data <- function(path = DATA_PATH, crosswalk_path = CROSSWALK_PATH) 
       assessment_label  = year_label(assessment_period),
       carried_forward   = year %in% setdiff(CARRIED_BLOCK, CARRIED_BLOCK_PERIOD)
     )
-
   # D3: carried record years (2019-20, 2020-21) show the block's source record
   # (2018-19) for the same school, so the block has one value everywhere. Falls back to
   # the row's own value if the school has no 2018-19 record.
   block_src <- assessments |>
     filter(year == CARRIED_BLOCK_PERIOD) |>
-    select(school_id, measure, src_value = value, src_status = status)
+    select(school_id, measure, src_value = value, src_status = status,
+           src_raw = source_raw_value)
   assessments <- assessments |>
     left_join(block_src, by = c("school_id", "measure")) |>
     mutate(
       use_src = carried_forward & !is.na(src_status),
       value   = ifelse(use_src, src_value, value),
-      status  = ifelse(use_src, src_status, status)
+      status  = ifelse(use_src, src_status, status),
+      effective_source_raw_value = ifelse(use_src, src_raw, source_raw_value)
     ) |>
-    select(-src_value, -src_status, -use_src, -ambiguous_status)
+    select(-src_value, -src_status, -src_raw, -use_src, -ambiguous_status)
+  # Explain the effective value only after carried-record replacement. Keep the
+  # current record's original input separately, including when no base row exists.
+  effective_raw <- assessments$effective_source_raw_value
+  assessments <- bind_cols(assessments, missing_metadata(assessments$value, assessments$status,
+    privacy_withheld = is.na(assessments$value) & trimws(effective_raw) %in% "<10",
+    invalid = invalid_numeric_source(effective_raw) |
+      (!is.na(assessments$value) & (!is.finite(assessments$value) |
+        assessments$value < 0 | assessments$value > 100))))
 
   # Audit tables for DATA_NOTES.
   scale_summary <- bind_rows(scale_log, .id = "measure") |>
@@ -279,22 +342,28 @@ build_population <- function(raw) {
     invalid <- !is.na(scaled$value) & (!is.finite(scaled$value) |
                                      scaled$value < 0 | scaled$value > 100)
     scaled$value[invalid] <- NA_real_
-    tibble(school_id = raw$school_number, year = raw$year, measure = m,
+    out <- tibble(school_id = raw$school_number, year = raw$year, measure = m,
            value = scaled$value,
            status = case_when(invalid ~ "Invalid in source data",
              scaled$ambiguous & is.na(scaled$value) ~ STATUS_AMBIGUOUS,
              !is.na(scaled$value) ~ STATUS_REPORTED, TRUE ~ STATUS_NOT_REPORTED),
            raw_value = original, source_code = ifelse(is.na(number), original, NA_character_),
            scale_corrected = scaled$corrected, scale_ambiguous = scaled$ambiguous)
+    bind_cols(out, missing_metadata(out$value, out$status,
+      privacy_withheld = is.na(out$value) & trimws(original) %in% "<10",
+      invalid = invalid | invalid_numeric_source(original)))
   }))
 }
 
 # Changes only use the immediately preceding academic year, not the previous
 # available number. Missing/suppressed years must interrupt a trend.
 build_enrolment_series <- function(schools) {
-  schools |>
+  source_raw <- if ("enrolment_source_raw_value" %in% names(schools)) schools$enrolment_source_raw_value else
+    ifelse(is.na(schools$enrolment_value), schools$enrolment_source_code, as.character(schools$enrolment_value))
+  out <- schools |>
     select(school_id, year, value = enrolment_value, status = enrolment_status,
            source_code = enrolment_source_code) |>
+    mutate(source_raw_value = source_raw) |>
     complete(school_id, year, fill = list(status = "School not in source data")) |>
     arrange(school_id, year) |>
     group_by(school_id) |>
@@ -311,6 +380,26 @@ build_enrolment_series <- function(schools) {
                                100 * (value - previous_value) / previous_value, NA_real_)) |>
     ungroup() |>
     select(-adjacent)
+  meta <- enrolment_missing_metadata(out$value, out$status, out$source_raw_value)
+  absent <- out$status == "School not in source data"
+  meta[absent, ] <- missing_metadata(out$value[absent], out$status[absent], absent_record = TRUE)
+  out <- bind_cols(out, meta) |>
+    group_by(school_id) |>
+    mutate(previous_missing_reason = lag(missing_reason), previous_missing_note = lag(missing_note)) |>
+    ungroup()
+  out$change_missing_reason <- case_when(
+    out$change_status == STATUS_REPORTED ~ "reported",
+    out$change_status == "Previous year not in source data" ~ "absent_record",
+    is.na(out$value) ~ out$missing_reason,
+    is.na(out$previous_value) ~ out$previous_missing_reason,
+    TRUE ~ "not_applicable")
+  out$change_missing_note <- case_when(
+    out$change_missing_reason == "reported" ~ NA_character_,
+    out$change_status == "Previous year not in source data" ~ "Immediately preceding academic-year record is absent.",
+    is.na(out$value) ~ paste0("Current enrolment: ", out$missing_note),
+    is.na(out$previous_value) ~ paste0("Previous enrolment: ", out$previous_missing_note),
+    TRUE ~ "The existing change calculation requires a positive baseline.")
+  out |> select(-previous_missing_reason, -previous_missing_note)
 }
 
 build_school_context <- function(raw, schools, assessments) {
@@ -319,14 +408,21 @@ build_school_context <- function(raw, schools, assessments) {
   enrolment_series <- build_enrolment_series(schools)
   eligible_enrolment <- enrolment_series |> semi_join(schools, by = c("school_id", "year"))
   context <- bind_rows(
-    population |> select(school_id, year, measure, value, status) |>
-      mutate(assessment_period = NA_character_, unit = "percent"),
-    assessments |> select(school_id, year, measure, value, status, assessment_period) |>
+    population |> select(school_id, year, measure, value, status, missing_reason, missing_note,
+                         source_raw_value = raw_value) |>
+      mutate(assessment_period = NA_character_, unit = "percent", effective_source_raw_value = source_raw_value),
+    assessments |> select(school_id, year, measure, value, status, assessment_period,
+                           missing_reason, missing_note, source_raw_value, effective_source_raw_value) |>
       mutate(unit = "percent"),
     eligible_enrolment |> transmute(school_id, year, measure = "enrolment", value, status,
+                                 missing_reason, missing_note, source_raw_value,
+                                 effective_source_raw_value = source_raw_value,
                                  assessment_period = NA_character_, unit = "students"),
     eligible_enrolment |> transmute(school_id, year, measure = "enrolment_change",
                                  value = change_pct, status = change_status,
+                                 missing_reason = change_missing_reason, missing_note = change_missing_note,
+                                 source_raw_value = NA_character_,
+                                 effective_source_raw_value = NA_character_,
                                  assessment_period = NA_character_, unit = "percent change")
   ) |>
     left_join(schools |> select(school_id, year, municipality, school_language, school_name),
