@@ -38,6 +38,12 @@ The published snapshot stays fixed when Explore's record year changes. Do not si
 
 One shared horizontal 0–10 rating scale, grey report context, and separate lanes for the selected schools. Full school names, rating and rank are directly labelled. Identity colour, shape and selection-order number remain categorical. Linked hover and keyboard focus follow existing school IDs. The exact table supplies full names and values without hover, including missing reasons. Mobile table scrolling is contained within its wrapper.
 
+## Preview and verification
+
+![Published comparison preview](fraser_comparison_preview.png)
+
+Validation on 1 December 2026: Compare 76/76 and Data/Explore 151/151 in separate runs (R 4.5.3; Chrome for Testing 134). Both app logs were free of warnings/errors. Screenshots were reviewed at desktop size; automated overflow/font checks include 1440, 1366 and 390px. The wholly empty chart also builds without warnings.
+
 ## Alternatives considered
 
 | Candidate | Parent task / possible visual | Decision |

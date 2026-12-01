@@ -2,7 +2,7 @@
 
 The historical Compare cards are replaced by one Fraser report panel. `F0` checks source ranks, ties, zero, unresolved IDs, empty/missing cohorts, fixed results year and selection-independent denominators; `F1` checks the rating scale, report-period/coverage labels, linked hover and municipality switching. Existing profile, exact-table, similarity, navigation, missing-value and math-explainer checks remain. Earlier trend-UI results below describe previous versions, not the current page.
 
-Current validation: Compare **76/76 passed** in R 4.5.3 with Chrome for Testing 134.0.6998.35. This includes 1440, 1366 and 390px layouts, linked hover, keyboard focus, the exact table, similarity replacement, restored explanation and empty/missing report cases. No app warnings or errors in that walkthrough. An additional targeted check builds the entirely empty chart without warnings. Data/Explore regression results are recorded after the separate run completes.
+Current validation: Compare **76/76 passed** in R 4.5.3 with Chrome for Testing 134.0.6998.35. This includes 1440, 1366 and 390px layouts, linked hover, keyboard focus, the exact table, similarity replacement, restored explanation and empty/missing report cases. No app warnings or errors in that walkthrough. An additional targeted check builds the entirely empty chart without warnings. The separate Data/Explore run passed **151/151**, including neighbourhood/map interactions, filters, timeline, selection and mobile navigation, with no app warnings or errors. These are two module runs, not a single combined invocation. Both commands exited 0.
 
 # Current verification status
 
