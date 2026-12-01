@@ -702,3 +702,54 @@ Sources: [TDSB secondary French programs](https://www.tdsb.on.ca/Elementary-Scho
 Coverage is partial, not all Ontario boards or all program languages. A missing overlay row is unknown, not a verified absence of immersion. Core French does not qualify. Current listings may supplement the latest record-year Explore filter as explicitly labelled current program context; they never alter historical filters, school assessment results, local denominators, or provincial reference language matching. Confirm current continuation pathways, spaces and eligibility with the board. Danforth's current listing must not be inferred to establish a 2024–25 immersion offering.
 
 Address lookup uses the [NRCan Geolocator API](https://natural-resources.canada.ca/maps-tools-publications/satellite-elevation-air-photos/geolocation-service). No geocoded household data are committed or persisted. Street coordinates may be interpolated; postal lookup uses only the FSA prefix (three characters), not a precise six-character home position. The map-view warning is a viewport check, not an authoritative municipality-boundary or catchment test.
+
+### 14.7 Additive missing-reason metadata (1 December 2026)
+
+These fields explain availability without changing any existing value, status,
+source code, row, median or calculation. They are data-only metadata; this update
+does not add visible UI text or change filtering/similarity behavior.
+
+| Table/helper | Added character fields |
+|---|---|
+| `schools` | `enrolment_source_raw_value`, `enrolment_missing_reason`, `enrolment_missing_note` |
+| `assessments` | `source_raw_value`, `effective_source_raw_value`, `missing_reason`, `missing_note` |
+| `population` | `missing_reason`, `missing_note`; existing character `raw_value`/`source_code` remain unchanged |
+| `enrolment_series` | `source_raw_value`, `missing_reason`, `missing_note`, `change_missing_reason`, `change_missing_note` |
+| `local_context` | `source_raw_value`, `effective_source_raw_value`, `missing_reason`, `missing_note` |
+| `board_context()` result | `missing_reason`, `missing_note`; describes source/join availability and, for matched rows, the board total only |
+
+Codes are `reported` (no missingness; note is `NA_character_`), `not_reported`
+(reason unknown unless the source specifies it), `privacy_withheld` (explicit
+withholding only), `not_applicable`, `ambiguous`, `invalid`, `absent_record`,
+and `unmatched` (explicit failed join only). The board helper additionally uses
+`source_unavailable` when the entire optional source is absent. Other notes are
+short English explanations. Invalid metadata annotates evidence; it does not
+rewrite legacy values/statuses or introduce a new cleaning policy.
+
+School enrolment SP means fewer than 50, not published; enrolment NA means the
+board did not provide a count. A literal `<10` is explicit withholding evidence.
+Population NA/SP without an established reason stays `not_reported`, not inferred
+privacy suppression. Real zero remains reported. Existing structural assessment
+and ambiguous-scale statuses retain their distinct reasons.
+
+Assessment `raw_value` stays numeric. `source_raw_value` preserves the current
+record's exact input string. After D3 replacement, `effective_source_raw_value`
+identifies the input underlying the displayed value/status, and missing reasons
+are derived from that effective input. If no 2018–19 base row exists, the existing
+fallback to the current row is retained. No assessment-period field is changed.
+
+Completed series rows have `absent_record`. Change metadata distinguishes missing
+current/previous counts, absent preceding records and a nonpositive baseline;
+it does not bridge gaps. Local context propagates reasons by school/year/measure.
+Its raw fields are `NA` for derived change, which has no single raw source cell.
+
+The board join distinguishes an unknown board ID (`unmatched`), a known board
+without the requested year (`absent_record`), and a matched row with an unavailable
+total (`not_reported`). Other numeric board fields can still be present.
+External slot schemas remain unchanged. Provincial reference no-match still
+returns zero rows, and an absent provincial source still returns `NULL`; no
+placeholder observations are invented.
+
+Fraser ratings and school-ID matches are unchanged. The 157 unverified IDs among
+747 published entries are identity-match gaps, not missing published ratings;
+Fraser server metadata/audit remains a separate integration task.
