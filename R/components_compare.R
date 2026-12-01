@@ -69,19 +69,109 @@ compare_matrix_ui <- function(model) {
 }
 
 compare_table_ui <- function(model) {
-  div(class = "compare-table-wrap", tags$table(class = "compare-table",
-    tags$caption(paste("Exact profile values ·", model$city, "· record", year_label(model$year), "· percentages displayed to one decimal where needed")),
-    tags$thead(tags$tr(tags$th(scope = "col", "Measure / period"),
-      lapply(seq_len(nrow(model$schools)), function(i) tags$th(scope = "col", compare_badge(i), model$schools$school_name[i])),
-      tags$th(scope = "col", "Local context / sources"))),
-    tags$tbody(lapply(model$rows, function(r) tags$tr(`data-measure` = r$key,
-      tags$th(scope = "row", r$label, tags$br(), r$unit, tags$br(), r$period),
-      lapply(seq_len(nrow(r$selected)), function(i) {
-        s <- r$selected[i, ]
-        tags$td(class = "compare-linked", tabindex = "0", `data-id` = s$school_id,
-          strong(s$display), tags$br(), s$status, tags$br(), s$position)
-      }),
-      tags$td(paste("Unweighted school median:", compare_value(r$median, "No reported values", r$unit)), compare_row_notes(r)))))))
+  div(
+    class = "compare-table-wrap",
+    tags$table(
+      class = "compare-table exact-profile-table",
+
+      tags$caption(paste(
+        "Exact profile values ·", model$city,
+        "· record", year_label(model$year),
+        "· percentages displayed to one decimal where needed"
+      )),
+
+      tags$thead(
+        tags$tr(
+          tags$th(scope = "col", "Measure / period"),
+
+          lapply(seq_len(nrow(model$schools)), function(i) {
+            s <- model$schools[i, ]
+
+            tags$th(
+              scope = "col",
+              class = "exact-school-heading",
+              style = paste0(
+                "--table-school:var(--id-", s$num, ");"
+              ),
+              div(
+                class = "exact-school-title",
+                compare_badge(s$num),
+                span(s$school_name)
+              )
+            )
+          }),
+
+          tags$th(scope = "col", "Local context / sources")
+        )
+      ),
+
+      tags$tbody(
+        lapply(model$rows, function(r) {
+          tags$tr(
+            `data-measure` = r$key,
+
+            tags$th(
+              scope = "row",
+              div(class = "exact-measure-name", r$label),
+              div(class = "exact-measure-meta", r$unit),
+              div(class = "exact-measure-meta", r$period)
+            ),
+
+            lapply(seq_len(nrow(r$selected)), function(i) {
+              s <- r$selected[i, ]
+
+              unavailable <- grepl(
+                "N/A|unavailable",
+                s$display,
+                ignore.case = TRUE
+              )
+
+              tags$td(
+                class = paste(
+                  "compare-linked exact-school-cell",
+                  if (unavailable) "exact-unavailable" else ""
+                ),
+                tabindex = "0",
+                `data-id` = s$school_id,
+                `aria-label` = paste(
+                  s$school_name, r$label,
+                  s$display, s$status, s$position
+                ),
+                style = paste0(
+                  "--table-school:var(--id-", s$num, ");"
+                ),
+                strong(class = "exact-value", s$display),
+                div(class = "exact-status", s$status),
+                div(class = "exact-position", s$position)
+              )
+            }),
+
+            tags$td(
+              class = "exact-context",
+              div(class = "exact-context-label", "City school median"),
+              strong(
+                class = "exact-median",
+                compare_value(
+                  r$median, "No reported values", r$unit
+                )
+              ),
+              p(
+                class = "exact-coverage",
+                sprintf(
+                  "%d of %d schools with reported values",
+                  r$n, r$total
+                )
+              ),
+              tags$details(
+                tags$summary("Reporting details and sources"),
+                compare_row_notes(r)
+              )
+            )
+          )
+        })
+      )
+    )
+  )
 }
 
 compare_trend_notes <- function(series, model) {
