@@ -10,9 +10,10 @@ compare_badge <- function(k) {
            shape, tags$text(x = 18, y = 18, dy = ".35em", `text-anchor` = "middle", k))
 }
 
-selected_item <- function(k, id, name, meta) {
+selected_item <- function(k, id, name, meta, description_id = NULL) {
   div(class = "selected-item", `data-id` = id, `data-num` = k, tabindex = "0",
       `aria-label` = paste("School", k, name, "— focus to highlight in all charts"),
+      `aria-describedby` = description_id,
       compare_badge(k),
       div(div(class = "selected-name", name),
           div(class = "selected-meta", meta)))
@@ -20,18 +21,6 @@ selected_item <- function(k, id, name, meta) {
 
 compare_question <- function(badge, title) {
   div(class = "compare-question", span(class = "compare-q", badge), h2(title))
-}
-
-compare_identity_legend <- function(schools, details = NULL) {
-  div(class = "compare-identity-legend", `aria-label` = "School identities",
-    lapply(seq_len(nrow(schools)), function(i) {
-      s <- schools[i, ]
-      description <- if (is.null(details)) NULL else details[i]
-      div(class = "compare-linked identity-key", `data-id` = s$school_id, tabindex = "0", role = "group",
-        `aria-label` = paste("School", s$num, s$school_name, description, "— focus to highlight"),
-        title = description,
-        compare_badge(s$num), span(s$school_name))
-    }))
 }
 
 compare_definition_notes <- function(r) {
