@@ -250,10 +250,9 @@ compare_server <- function(input, output, session, state, data, scope) {
     # A range across available selected schools never implies quality; missing
     # schools are counted, and comparisons always use the selected record year.
     if (length(v) < 2) return('Published enrolment is available for fewer than two selected schools. Read the missing-data notes before comparing.')
-    paste0('In ', year_label(m$year), ', published enrolment among ', length(v), ' of ', nrow(m$schools),
-      ' selected schools ranges from ', format(min(v), big.mark=','), ' to ', format(max(v), big.mark=','),
-      ' students. The city school median is ', format(r$median, big.mark=','),
-      '; explore student context and results below. These measures do not rate school quality.')
+    paste0(length(v), ' of ', nrow(m$schools), ' selected schools report enrolment: ',
+      format(min(v), big.mark=','), '–', format(max(v), big.mark=','),
+      ' students. City school median: ', format(r$median, big.mark=','), '.')
   })
   output$profile_rows <- renderUI(compare_matrix_ui(profile()))
   output$profile_table <- renderUI(compare_table_ui(profile()))
@@ -390,7 +389,7 @@ compare_server <- function(input, output, session, state, data, scope) {
   story_step <- reactiveVal(1L)
   observeEvent(input$math_story, {
     story_step(1L)
-    showModal(modalDialog(title='Why do math trends start in 2021–22?',size='l',easyClose=TRUE,
+    showModal(modalDialog(title='What changed in mathematics in 2021–22?',size='l',easyClose=TRUE,
       div(id='compare-story',uiOutput('story_content')),
       footer=tagList(actionButton('story_back','Previous'),actionButton('story_next','Next'),modalButton('Return to Compare'))))
   })
