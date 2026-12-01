@@ -251,7 +251,13 @@ Integrated A+B+C run: 205/209, exit1,E10 clean. Two desktop geometry failures we
 
 ## Fraser compact school key (1 December 2026)
 
+Historical implementation, superseded by the full-width chart update below.
+
 Fraser compact-key update (1 December 2026): the duplicate “Exact ratings and ranks” table is replaced by a full-name school key beside the chart (below it on narrow screens). Updated C1/F1/C5 assertions check preserved chart labels, exact rating/Ontario/local ranks in accessible labels, real Tab highlighting and outline/opacity restoration. The separate profile Exact table remains. Affected Compare regression: 83/83, exit 0; supplemental two/three-school, unmatched, independent-source and 1440/1366/390px checks: 18/18, exit 0. Local evidence: `courses/module_c_review/compact_legend/`. These checks do not claim a manual screen-reader evaluation or a new all-module run.
+
+## Full-width Fraser chart without a separate school key (1 December 2026)
+
+The user withdrew the visible school key; the plot again occupies the panel width and the Fraser table remains removed. Exact values are retained in a visually clipped semantic list, referenced by existing selected-header `aria-describedby` attributes, without extra Tab stops. Targeted real-browser verification passed 22/22 (exit 0): two/three schools, unmatched identity, province/city ranks, exact source values, real header Tab and blur, full chart width, in-bounds school/value annotations and no page overflow at 1440/390px. Updated future C1/F1/C5 assertions use the hidden descriptions and header, not the deleted key. The unrelated 83-check suite was not repeated. Evidence: `courses/module_c_review/no_school_key/`; no manual screen-reader evaluation is claimed.
 
 ## Nearby language, address suggestions and compact Compare marks (30 November 2026)
 
