@@ -121,8 +121,9 @@ check('CL2','size and results are primary; context and optional tasks start coll
   isTRUE(js("Array.from(document.querySelectorAll('.compare-disclosure')).every(e=>!e.open)")))
 js("document.querySelector('.profile-extra').open=true;null");idle(1)
 check('CL2','expanding context renders its charts at a usable width',isTRUE(js("(function(){let d=document.getElementById('profile_first_language_not_english');return d && d.data && d.getBoundingClientRect().width>100;})()")))
-js("document.querySelector('.profile-extra').open=false;document.querySelector('.fraser-exact').open=true;null");idle(1)
-check('C1','ranking keeps numbered markers and full selected-school names',isTRUE(js("(function(){let t=document.getElementById('fraser_plot').data.find(t=>oseMetaOf(t)==='sel');return t.mode==='markers+text' && t.marker.size===24 && document.querySelectorAll('#fraser_table tbody tr').length===3;})()")))
+js("document.querySelector('.profile-extra').open=false;null");idle(1)
+check('C1','ranking keeps numbered markers and a compact full-name school key',isTRUE(js("(function(){let t=document.getElementById('fraser_plot').data.find(t=>oseMetaOf(t)==='sel');return t.mode==='markers+text' && t.marker.size===24 && document.querySelectorAll('#fraser_legend .identity-key').length===3 && !document.getElementById('fraser_table');})()")) &&
+ identical(unlist(js("$('#fraser_legend .identity-key span').map(function(){return this.textContent}).get()")),model$schools$school_name))
 identity_issues <- function() unlist(js("(function(){let errors=[],root=getComputedStyle(document.documentElement),ids={};document.querySelectorAll('#compare_selected .selected-item').forEach((e,i)=>ids[e.dataset.id]=i+1);let arr=(v,n)=>Array.isArray(v)?v:Array(n).fill(v);document.querySelectorAll('.view-compare .js-plotly-plot').forEach(g=>g.data.forEach(t=>{let m=oseMetaOf(t);if(!['sel','line'].includes(m))return;let keys=arr(t.customdata,t.x.length),colors=arr(t.marker.color,keys.length),shapes=arr(t.marker.symbol,keys.length),nums=arr(t.text,keys.length);keys.forEach((id,k)=>{if(id==null&&!Number.isFinite(t.y[k]))return;let n=ids[id];if(!n||colors[k].toLowerCase()!==root.getPropertyValue('--id-'+n).trim().toLowerCase()||shapes[k]!==['circle','square','diamond'][n-1]||String(nums[k])!==String(n))errors.push(g.id+':'+id);});}));return errors;})()"))
 check('C1','all charts preserve selection-order colour/shape/number',length(identity_issues())==0,paste(identity_issues(),collapse=';'))
 js("document.querySelector('#compare_selected .selected-item').focus();null")
@@ -155,8 +156,21 @@ check('F1','ranking hover links back to profile without changing selection',iden
 mouse_to(5,5);Sys.sleep(.4)
 js("$('input[name=fraser_scope][value=city]').click();null");idle(1)
 local_rank <- compare_fraser(D,model,load_fraser_rankings(),'city')
-check('F1','local mode uses verified eligible matches, states denominator and adds local-rank column',grepl(paste0(local_rank$matched_n,' of ',local_rank$eligible_n),js("$('#fraser_context').text()"),fixed=TRUE) && js("$('#fraser_table thead th').length")==4)
+local_labels <- unlist(js("$('#fraser_legend .identity-key').map(function(){return this.getAttribute('aria-label')}).get()"))
+check('F1','local mode retains denominator and exact local/Ontario ranks in accessible legend labels',
+ grepl(paste0(local_rank$matched_n,' of ',local_rank$eligible_n),js("$('#fraser_context').text()"),fixed=TRUE) &&
+ all(vapply(seq_len(nrow(local_rank$selected)),function(i) grepl(local_rank$selected$rank_label[i],local_labels[i],fixed=TRUE) &&
+   grepl(paste('Ontario report rank',local_rank$selected$ontario_rank[i],'of',local_rank$report_n),local_labels[i],fixed=TRUE),TRUE)))
 js("$('input[name=fraser_scope][value=province]').click();null");idle(1)
+js("document.querySelector('#fraser_legend .identity-key').focus();null")
+b$Input$dispatchKeyEvent(type='keyDown',key='Tab',code='Tab',windowsVirtualKeyCode=9)
+b$Input$dispatchKeyEvent(type='keyUp',key='Tab',code='Tab',windowsVirtualKeyCode=9);Sys.sleep(.5)
+check('C5','real Tab in Fraser legend highlights the same school and exposes exact values',
+ identical(js('String(window.oseHighlight)'),trio[2]) &&
+ grepl(sprintf('Fraser rating %.1f out of 10',fp$selected$rating[2]),js('document.activeElement.getAttribute("aria-label")'),fixed=TRUE) &&
+ js("$('#compare_selected .selected-item').length")==3)
+js('document.activeElement.blur();null');mouse_to(5,5);Sys.sleep(.4)
+check('C5','leaving legend restores plotted outlines and opacity',isTRUE(js("(function(){var t=document.getElementById('fraser_plot').data.find(t=>oseMetaOf(t)==='sel');return t.marker.opacity.every(v=>v===1) && t.marker.line.width.every(v=>v===1.5);})()")))
 # Similarity: already-selected matches remain among the closest five; reject injection.
 js("document.querySelector('#similar_anchor').closest('details').open=true;null");idle(1)
 js("$('#similar_anchor')[0].selectize.setValue('890723');null");idle(1)
