@@ -256,7 +256,8 @@ compare_story_ui <- function(step, data) {
   tagList(p(class="compare-q",paste("Step",step,"of 3")),h3(titles[step]),p(text[step]),
     if(step>1) p("2019–20 and 2020–21: no new assessment; their files repeat 2018–19, so neither is drawn as a new observation."),
     div(class="story-chart",plotlyOutput("story_plot",height="390px")),
-    if(step==1) tagList(p("Neutral shades: Academic · Applied · Destreamed. Fewer-than-10 counts are omitted, never plotted at zero; stacked heights only sum published registrations."),
+    if(step==1) tagList(p("Labels are rounded (k = 1,000). Hover/tap or open the table for exact counts. Small labels are hidden; narrow screens can scroll sideways."),
+      p("Neutral shades: Academic · Applied · Destreamed. Fewer-than-10 counts are omitted, never plotted at zero; stacked heights only sum published registrations."),
       if(is.null(ce)) p("Course-registration source is unavailable.") else tagList(
         p(sprintf("%d of %d course-year counts published; %d unavailable or suppressed.",sum(is.finite(ce$enrolment)),nrow(ce),sum(!is.finite(ce$enrolment)))),
         tags$details(tags$summary("Exact registrations and missing statuses"),tags$table(class="compare-table",
