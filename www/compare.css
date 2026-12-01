@@ -97,10 +97,6 @@
 .compare-trends { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:24px; }
 .trend-card { padding:16px; }
 .trend-card h3 { font-size:20px; }
-.compare-identity-legend { display:flex; flex-direction:column; gap:6px; margin:8px 0 14px; font-size:12px; }
-.identity-key { display:flex; align-items:center; gap:8px; padding:3px; border-radius:4px; }
-.identity-key .compare-badge { width:24px; height:24px; flex:0 0 24px; }
-.identity-key .compare-badge text { font-size:20px; }
 .trend-card p,.trend-card summary { font-size:12px; }
 .trend-card table { font-size:12px; }
 .trend-card details { overflow-x:auto; margin:12px 0; }
@@ -259,12 +255,7 @@
   outline-offset: -3px;
 }
 
-/* Published comparison with a compact, keyboard-accessible school key. */
+/* Full-width published comparison; precise descriptions remain available to AT. */
 .fraser-period { font-weight: 600; margin-bottom: 4px; }
-.fraser-chart-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(200px,260px); gap:16px; align-items:center; }
-.fraser-chart-layout > *, .fraser-key { min-width:0; }
-.fraser-key .identity-key { align-items:flex-start; }
-.fraser-key .identity-key span { min-width:0; overflow-wrap:anywhere; }
-@media (max-width:900px) {
-  .fraser-chart-layout { grid-template-columns:minmax(0,1fr); }
-}
+.fraser-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
