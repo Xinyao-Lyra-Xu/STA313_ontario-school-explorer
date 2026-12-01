@@ -473,273 +473,64 @@ trend_plot <- function(tr, labels, bands, y_range, source, height_px = 250) {
       margin = list(l = 10, r = 10, t = 8, b = 30))
 }
 
-compare_placement_plot <- function(model) {
-  is_size <- model$key == "size"
+
+# One dated source snapshot. Ratings use a common 0–10 axis; rank is direct text.
+fraser_comparison_plot <- function(model) {
   s <- model$selected
-  ctx <- model$context
-
-  s$plot_x <- if (is_size) s$value else s$rank
-  ctx$plot_x <- if (is_size) ctx$value else ctx$rank
-
-  s$plot_y <- -seq_len(nrow(s))
-
-  others <- ctx[
-    is.finite(ctx$plot_x) &
-      !ctx$school_id %in% s$school_id,
-    ,
-    drop = FALSE
-  ]
-
-  if (is_size) {
-    values <- ctx$value[is.finite(ctx$value)]
-    bounds <- c(0, max(c(values, 1)))
-  } else {
-    bounds <- c(1, max(model$n, 1))
-  }
-
-  span <- max(diff(bounds), 1)
-
-  axis_range <- if (!is_size && model$n <= 1) {
-    c(0.5, 1.5)
-  } else {
-    bounds + c(-0.05, 0.05) * span
-  }
-
-  ticks <- if (is_size) {
-    pretty(bounds, n = 4)
-  } else {
-    sort(unique(c(
-      1,
-      round(pretty(bounds, n = 4)),
-      model$n
-    )))
-  }
-
-  ticks <- ticks[
-    ticks >= bounds[1] &
-      ticks <= bounds[2]
-  ]
-
-  p <- plot_ly(
-    source = paste0("placement_", model$key)
-  )
-
-  if (nrow(others)) {
-    jitter <- vapply(
-      as.character(others$school_id),
-      function(id) {
-        z <- utf8ToInt(id)
-        (sum(z * seq_along(z)) * 0.61803398875) %% 1
-      },
-      numeric(1)
-    )
-
-    context_hover <- if (is_size) {
-      paste0(
-        htmltools::htmlEscape(others$school_name),
-        "<br>",
-        compare_value(others$value, others$status, model$unit)
-      )
-    } else {
-      paste0(
-        htmltools::htmlEscape(others$school_name),
-        "<br>",
-        compare_value(others$value, others$status, model$unit),
-        "<br>",
-        ifelse(others$tied, "Tied rank ", "Rank "),
-        others$rank,
-        " of ",
-        model$n
-      )
+  pool <- model$context
+  s$lane <- -0.6 - (seq_len(nrow(s)) - 1) * 1.5
+  p <- plot_ly(source = "fraser")
+  shapes <- list()
+  ann <- list(list(x = 0, y = 1.3, xref = "paper", yref = "y", showarrow = FALSE,
+    xanchor = "left", text = if (model$scope == "city") "Other matched local schools" else "Other schools in the Ontario report",
+    font = list(size = 12, color = CH_MUTED)))
+  if (nrow(pool)) {
+    other <- pool[!pool$school_id %in% s$school_id, , drop = FALSE]
+    if (nrow(other)) {
+      jit <- vapply(other$report_id, function(id) {
+        z <- utf8ToInt(id); (sum(z * seq_along(z)) * .61803398875) %% 1
+      }, 0)
+      p <- add_trace(p, type = "scatter", mode = "markers", x = other$rating, y = .65 + jit * .35,
+        customdata = other$focus_id, meta = "ctx", marker = list(size = 6, color = CH_OTHER_FILL),
+        hovertext = paste0(htmltools::htmlEscape(other$school_name), " · ", htmltools::htmlEscape(other$city),
+          "<br>Fraser rating ", sprintf("%.1f", other$rating), "/10 · Ontario rank ", other$ontario_rank,
+          " of ", model$report_n, "<br>2023–24 results"),
+        hovertemplate = "%{hovertext}<extra></extra>", inherit = FALSE)
     }
-
-    p <- add_trace(
-      p,
-      type = "scatter",
-      mode = "markers",
-      x = others$plot_x,
-      y = 0.25 + jitter * 0.4,
-      customdata = as.character(others$school_id),
-      meta = "ctx",
-      marker = list(
-        size = 6,
-        color = CH_OTHER_FILL
-      ),
-      hovertext = context_hover,
-      hovertemplate = "%{hovertext}<extra></extra>",
-      inherit = FALSE
-    )
   }
-
-  shapes <- lapply(seq_len(nrow(s)), function(i) {
-    list(
-      type = "line",
-      xref = "x",
-      yref = "y",
-      x0 = bounds[1],
-      x1 = bounds[2],
-      y0 = s$plot_y[i],
-      y1 = s$plot_y[i],
-      layer = "below",
-      line = list(
-        color = CH_TRACK,
-        width = 3
-      )
-    )
-  })
-
-  annotations <- list(
-    list(
-      x = 0,
-      y = 0.92,
-      xref = "paper",
-      yref = "y",
-      text = "Other eligible schools",
-      xanchor = "left",
-      showarrow = FALSE,
-      font = list(size = 11, color = CH_MUTED)
-    )
-  )
-
-  if (is_size && is.finite(model$median)) {
-    shapes <- c(shapes, list(
-      list(
-        type = "line",
-        xref = "x",
-        yref = "y",
-        x0 = model$median,
-        x1 = model$median,
-        y0 = 0.1,
-        y1 = 0.75,
-        layer = "below",
-        line = list(
-          color = THEME$reference,
-          width = 1.5,
-          dash = "dash"
-        )
-      )
-    ))
-  }
-
   for (i in seq_len(nrow(s))) {
-    has_value <- is.finite(s$plot_x[i])
-
-    label <- if (has_value) {
-      paste0(
-        "<b>",
-        s$num[i],
-        " · ",
-        trimws(s$display[i]),
-        "</b>",
-        if (!is_size) paste0(" · ", s$rank_label[i]) else ""
-      )
-    } else {
-      paste0(
-        "<b>",
-        s$num[i],
-        " · N/A</b> · ",
-        if (s$status[i] %in% "Outside selected language group") {
-          "Different language group"
-        } else if (
-          s$status[i] %in% "Outside selected comparison group"
-        ) {
-          "Outside comparison group"
-        } else {
-          "No eligible reported value"
-        }
-      )
-    }
-
-    annotations <- c(annotations, list(
-      list(
-        name = as.character(s$school_id[i]),
-        x = 0,
-        y = s$plot_y[i] + 0.3,
-        xref = "paper",
-        yref = "y",
-        xanchor = "left",
-        yanchor = "bottom",
-        align = "left",
-        showarrow = FALSE,
-        text = label,
-        font = list(size = 12, color = CH_INK)
-      )
-    ))
+    r <- s[i, ]
+    shapes <- c(shapes, list(list(type = "line", x0 = 0, x1 = 10, y0 = r$lane, y1 = r$lane,
+      line = list(color = CH_TRACK, width = 3), layer = "below")))
+    full_name <- paste0(r$num, " · ", r$school_name)
+    # Escape before adding HTML breaks; selected names remain fully readable.
+    wrapped <- paste(vapply(strwrap(full_name, width = 34), htmltools::htmlEscape, ""), collapse = "<br>")
+    label <- if (is.finite(r$rating)) paste0(sprintf("%.1f", r$rating), " / 10 · ", r$rank_label) else r$status
+    ann <- c(ann, list(
+      list(name = r$school_id, x = 0, y = r$lane + .36, xref = "paper", yref = "y",
+        showarrow = FALSE, xanchor = "left", yanchor = "bottom", align = "left", text = wrapped,
+        font = list(size = 13, color = CH_INK)),
+      list(name = r$school_id, x = 1, y = r$lane - .32, xref = "paper", yref = "y",
+        showarrow = FALSE, xanchor = "right", yanchor = "top", text = htmltools::htmlEscape(label),
+        font = list(size = 12, color = CH_INK))))
   }
-
-  has <- is.finite(s$plot_x)
-
+  has <- is.finite(s$rating)
   if (any(has)) {
     d <- s[has, , drop = FALSE]
-
-    p <- add_trace(
-      p,
-      type = "scatter",
-      mode = "markers+text",
-      x = d$plot_x,
-      y = d$plot_y,
-      customdata = as.character(d$school_id),
-      meta = "sel",
-      marker = numbered_marker(d$num, 24),
-      text = as.character(d$num),
-      textposition = "middle center",
-      textfont = list(
-        color = identity_text(d$num),
-        size = 12,
-        family = CH_FONT
-      ),
-      hovertext = paste0(
-        htmltools::htmlEscape(d$school_name),
-        "<br>",
-        htmltools::htmlEscape(d$display),
-        if (!is_size) paste0("<br>", d$rank_label) else ""
-      ),
-      hovertemplate = "%{hovertext}<extra></extra>",
-      inherit = FALSE
-    )
+    p <- add_trace(p, type = "scatter", mode = "markers+text", x = d$rating, y = d$lane,
+      customdata = d$school_id, meta = "sel", marker = numbered_marker(d$num, 24), text = as.character(d$num),
+      textposition = "middle center", textfont = list(size = 12, color = identity_text(d$num), family = CH_FONT),
+      hovertext = paste0(htmltools::htmlEscape(d$school_name), "<br>Fraser rating ", sprintf("%.1f", d$rating),
+        "/10 · ", d$rank_label, "<br>2023–24 results"),
+      hovertemplate = "%{hovertext}<extra></extra>", inherit = FALSE)
   }
-
-  if (!nrow(others) && !any(has)) {
-    p <- add_trace(
-      p,
-      type = "scatter",
-      mode = "markers",
-      x = NA_real_,
-      y = NA_real_,
-      hoverinfo = "skip",
-      inherit = FALSE
-    )
-  }
-
-  base_layout(
-    p,
-    shapes = shapes,
-    annotations = annotations,
-    hovermode = "closest",
-    margin = list(l = 16, r = 16, t = 8, b = 52),
-    xaxis = list(
-      title = list(
-        text = if (is_size) {
-          "Total enrolment · students"
-        } else {
-          "Reported-result rank · 1 = highest"
-        },
-        font = list(size = 11, color = CH_MUTED)
-      ),
-      range = axis_range,
-      tickvals = ticks,
-      tickformat = ",d",
-      tickfont = list(size = 11, color = CH_MUTED),
-      showgrid = TRUE,
-      gridcolor = CH_GRID,
-      zeroline = FALSE,
-      fixedrange = TRUE
-    ),
-    yaxis = list(
-      title = "",
-      range = c(-max(nrow(s), 1) - 0.45, 1.25),
-      visible = FALSE,
-      fixedrange = TRUE
-    )
-  )
+  if (!any(has) && !nrow(pool)) p <- add_trace(p, type = "scatter", mode = "markers",
+    x = numeric(0), y = numeric(0), hoverinfo = "skip", inherit = FALSE)
+  base_layout(p, shapes = shapes, annotations = ann, hovermode = "closest",
+    margin = list(l = 20, r = 20, t = 10, b = 55),
+    xaxis = list(title = list(text = "Fraser academic rating / 10", font = list(size = 12)),
+      range = c(-.25, 10.25), tickvals = seq(0, 10, 2), tickfont = list(size = 12),
+      gridcolor = CH_GRID, zeroline = FALSE, fixedrange = TRUE),
+    yaxis = list(title = "", range = c(-.6 - (max(nrow(s), 1) - 1) * 1.5 - .7, 1.65),
+      visible = FALSE, fixedrange = TRUE))
 }
