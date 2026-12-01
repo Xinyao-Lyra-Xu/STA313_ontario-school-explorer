@@ -242,7 +242,8 @@ compare_server <- function(input, output, session, state, data, scope) {
     m <- profile()
     div(class='selected-list', lapply(seq_len(nrow(m$schools)), function(i) {
       s <- m$schools[i, ]
-      selected_item(i, s$school_id, s$school_name, enrolment_text(s$enrolment_value, s$enrolment_source_code, 'short'))
+      selected_item(i, s$school_id, s$school_name, enrolment_text(s$enrolment_value, s$enrolment_source_code, 'short'),
+        description_id = paste0('fraser-values-', s$school_id))
     }))
   })
   output$compare_takeaway <- renderText({
@@ -294,7 +295,7 @@ compare_server <- function(input, output, session, state, data, scope) {
       if (m$report_n == 0L) p("Report data unavailable. School profiles above are still available.")
     )
   })
-  output$fraser_legend <- renderUI({
+  output$fraser_accessible <- renderUI({
     m <- fraser(); s <- m$selected
     descriptions <- vapply(seq_len(nrow(s)), function(i) {
         r <- s[i, ]
@@ -304,8 +305,9 @@ compare_server <- function(input, output, session, state, data, scope) {
           if (m$scope == "city") paste("Matched local schools:", r$rank_label, ".") else "",
           paste0("Status: ", r$status, "."))
       }, character(1))
-    div(class = "fraser-key", p(class = "section-mini", "School key"),
-      compare_identity_legend(s, descriptions))
+    tags$ul(class = "fraser-sr-only", `aria-label` = "Exact Fraser report values",
+      lapply(seq_len(nrow(s)), function(i) tags$li(id = paste0('fraser-values-', s$school_id[i]),
+        paste("School", s$num[i], s$school_name[i], descriptions[i]))))
   })
   observe({
     m <- profile(); current <- isolate(input$similar_anchor)
