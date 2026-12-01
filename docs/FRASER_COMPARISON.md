@@ -30,13 +30,13 @@ Current extraction: **590** entries matched to ministry IDs; **157** unresolved 
 
 **Ontario report:** all 747 source entries; retain original report rank. Map filters, language settings and the shortlist cannot change these ranks. Independent schools remain in the report denominator even though they are not in the app's school-selection population.
 
-**Matched schools in this municipality:** report entries matched to eligible project schools in that municipality in **2023–24**. Use the existing Grade-9-secondary/special-condition eligibility rules via `data$schools`. Compute rank from the published rating using competition ties (1, 1, 3). This is explicitly a matched subset, not every local secondary school. Show matched count out of all eligible local project schools and retain the original Ontario rank in the table.
+**Matched schools in this municipality:** report entries matched to eligible project schools in that municipality in **2023–24**. Use the existing Grade-9-secondary/special-condition eligibility rules via `data$schools`. Compute rank from the published rating using competition ties (1, 1, 3). This is explicitly a matched subset, not every local secondary school. Show matched count out of all eligible local project schools and retain the original Ontario rank in each school key's accessible label and tooltip.
 
 The published snapshot stays fixed when Explore's record year changes. Do not silently relabel it or substitute another year. A school without a verified match stays visible with no numeric marker and no rank. A missing CSV produces an explicit source-unavailable state.
 
 ## Visual and interaction
 
-One shared horizontal 0–10 rating scale, grey report context, and separate lanes for the selected schools. Full school names, rating and rank are directly labelled. Identity colour, shape and selection-order number remain categorical. Linked hover and keyboard focus follow existing school IDs. The exact table supplies full names and values without hover, including missing reasons. Mobile table scrolling is contained within its wrapper.
+One shared horizontal 0–10 rating scale, grey report context, and separate lanes for the selected schools. Full school names, rating and rank are directly labelled. Identity colour, shape and selection-order number remain categorical. Linked hover and keyboard focus follow existing school IDs. A compact school key sits beside the chart on desktop and below it on narrow screens. Each focusable name has an accessible label and tooltip containing the exact rating, Ontario rank, local rank when applicable, status and results period. The duplicate Fraser table/output/CSS have been removed; the separate profile Exact table remains available.
 
 ## Preview and verification
 

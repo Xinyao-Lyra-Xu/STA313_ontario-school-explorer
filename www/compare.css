@@ -68,8 +68,6 @@
 .compare-disclosure[open] > summary { margin-bottom:16px; }
 .profile-extra { border-top:1px solid var(--card-border); margin-top:16px; padding-top:16px; }
 .profile-extra > summary { font-size:16px; }
-.fraser-exact { margin:12px 0; }
-.fraser-exact > summary { cursor:pointer; color:var(--btn); }
 .compare-disclosure .js-compare-print { margin-bottom:12px; }
 .profile-value { display:flex; gap:8px; align-items:center; padding:4px; border-radius:var(--radius-sm); font-size:14px; }
 .profile-value .compare-badge { width:28px; height:28px; flex-shrink:0; }
@@ -261,17 +259,12 @@
   outline-offset: -3px;
 }
 
-/* The published ranking is one view, with a separate, accessible value table. */
+/* Published comparison with a compact, keyboard-accessible school key. */
 .fraser-period { font-weight: 600; margin-bottom: 4px; }
-.fraser-table-wrap { overflow-x: auto; }
-.fraser-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.fraser-table caption { text-align: left; padding: 12px 0; color: var(--muted); }
-.fraser-table th, .fraser-table td { text-align: left; padding: 12px; border-bottom: 1px solid var(--card-border); }
-.fraser-table thead { background: var(--panel); }
-.fraser-table tbody th { min-width: 200px; }
-.fraser-table .compare-badge { width: 28px; height: 28px; margin-right: 8px; vertical-align: middle; }
-.fraser-table .compare-linked:focus-visible { outline: 2px solid var(--btn); outline-offset: -2px; }
-@media (max-width: 600px) {
-  .fraser-table { font-size: 12px; }
-  .fraser-table th, .fraser-table td { padding: 8px; }
+.fraser-chart-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(200px,260px); gap:16px; align-items:center; }
+.fraser-chart-layout > *, .fraser-key { min-width:0; }
+.fraser-key .identity-key { align-items:flex-start; }
+.fraser-key .identity-key span { min-width:0; overflow-wrap:anywhere; }
+@media (max-width:900px) {
+  .fraser-chart-layout { grid-template-columns:minmax(0,1fr); }
 }

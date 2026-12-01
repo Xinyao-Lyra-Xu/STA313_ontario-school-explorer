@@ -22,12 +22,14 @@ compare_question <- function(badge, title) {
   div(class = "compare-question", span(class = "compare-q", badge), h2(title))
 }
 
-compare_identity_legend <- function(schools) {
+compare_identity_legend <- function(schools, details = NULL) {
   div(class = "compare-identity-legend", `aria-label` = "School identities",
     lapply(seq_len(nrow(schools)), function(i) {
       s <- schools[i, ]
-      div(class = "compare-linked identity-key", `data-id` = s$school_id, tabindex = "0",
-        `aria-label` = paste("School", s$num, s$school_name, "— focus to highlight"),
+      description <- if (is.null(details)) NULL else details[i]
+      div(class = "compare-linked identity-key", `data-id` = s$school_id, tabindex = "0", role = "group",
+        `aria-label` = paste("School", s$num, s$school_name, description, "— focus to highlight"),
+        title = description,
         compare_badge(s$num), span(s$school_name))
     }))
 }
