@@ -61,7 +61,8 @@ compare_view <- function() {
           conditionalPanel(
             "input.profile_mode === 'table'",
             uiOutput("profile_table")
-          )),
+          ),
+          actionLink("math_story", "Why are pre-2021 mathematics results shown separately?")),
 
       div(class = "panel compare-next",
           compare_question("Next step", "Which schools have a similar profile?"),
@@ -72,68 +73,20 @@ compare_view <- function() {
           ),
           uiOutput("similar_results")),
 
-      div(class = "panel panel-trend",
-          compare_question("Q3", "Where do these schools stand?"),
-          p("See school size and assessment results within the selected municipality or across Ontario, using the selected record year."),
-
-          radioButtons(
-            "rank_scope",
-            "Compare within",
-            choices = c(
-              "Selected municipality" = "city",
-              "Ontario" = "province"
-            ),
-            selected = "city",
-            inline = TRUE
-          ),
-
-          selectInput(
-            "rank_language",
-            "Assessment comparison group",
-            choices = c(
-              "English-language schools" = "English",
-              "French-language schools" = "French"
-            ),
-            selected = "English"
-          ),
-
-          p(class = "hint",
-            "The language setting applies to mathematics and literacy. School size includes all languages. School numbers identify your selection order, not rank."),
-
-          div(
-            class = "compare-trends",
-
-            div(
-              class = "trend-card",
-              h3("How large are these schools?"),
-              plotlyOutput("placement_size", height = "280px"),
-              uiOutput("placement_size_legend"),
-              uiOutput("placement_size_note")
-            ),
-
-            div(
-              class = "trend-card",
-              h3("Where do they stand in mathematics?"),
-              plotlyOutput("placement_math", height = "280px"),
-              uiOutput("placement_math_legend"),
-              uiOutput("placement_math_note")
-            ),
-
-            div(
-              class = "trend-card",
-              h3("Where do they stand in literacy?"),
-              plotlyOutput("placement_osslt", height = "280px"),
-              uiOutput("placement_osslt_legend"),
-              uiOutput("placement_osslt_note")
-            )
-          ),
-
-          tags$details(
-            tags$summary("How are ranks calculated?"),
-            p("Assessment ranks are calculated separately for each indicator, within the selected area, language group and assessment period. Only eligible schools with reported results are ranked."),
-            p("Higher reported percentages receive lower rank numbers. Ties share a rank: for example, 1, 1, 3. Missing results are excluded from the ranking and remain labelled N/A."),
-            p("The school count can differ between mathematics and literacy because results are not available for every school. These are calculated indicator ranks, not an official or overall school ranking.")
-          )),
+      div(class = "panel fraser-panel",
+          compare_question("Q3", "How do these schools compare in the Fraser report?"),
+          radioButtons("fraser_scope", "Comparison group",
+            choices = c("Ontario report" = "province", "Matched schools in this municipality" = "city"),
+            selected = "province", inline = TRUE),
+          uiOutput("fraser_context"),
+          plotlyOutput("fraser_plot", height = "420px"),
+          uiOutput("fraser_table"),
+          p(class = "hint", "Colour, shape and number identify your selected schools. Higher ratings appear to the right; rank 1 is the highest published position. Tied ratings share a rank."),
+          tags$details(tags$summary("Source, coverage and what the rating measures"),
+            p("The Fraser Institute's academic rating combines test-based indicators. It does not measure every aspect of a school or determine admission eligibility. This is a third-party rating, not a Ministry of Education ranking."),
+            p("Ontario mode retains the full published ranking, including independent schools outside this project's map. Municipality mode calculates competition ranks (1, 1, 3) among verified report matches to eligible project schools located there in 2023–24. Unmatched schools are not assigned a rating or rank."),
+            p("A missing match can mean a different school name, a school outside the report, or an unresolved identity; it is not a zero rating. School names and cities were matched conservatively to ministry school IDs; ambiguous matches were left unresolved."),
+            tags$a(href = "https://www.compareschoolrankings.org/pdf/ontario-secondary-school-rankings-2025.pdf", target = "_blank", rel = "noopener", "Fraser Institute · 2025 report and methodology (2023–24 results)"))),
 
       div(class = "panel compare-next",
           compare_question("Next step", "What could you ask at an open house?"),
@@ -143,7 +96,7 @@ compare_view <- function() {
     div(class = "compare-print-only", uiOutput("print_summary")),
 
     div(class = "app-footer",
-        span("School size and assessment results are not an overall school rating."),
+        span("Use school profiles and third-party ratings alongside program and admission information."),
         tags$a(href = "#", class = "js-about-data", "About the data"))
   )
 }
