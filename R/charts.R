@@ -127,11 +127,19 @@ compare_story_plot <- function(step, data) {
     p <- plot_ly()
     for(i in seq_along(codes)) {
       r <- ce[ce$course_code==codes[i] & is.finite(ce$enrolment), ]
+      # Short horizontal counts; full year/course/count belongs in the tooltip.
+      labels <- ifelse(r$enrolment >= 1000,
+        paste0(round(r$enrolment / 1000), "k"), as.character(r$enrolment))
       p <- add_trace(p,type="bar",x=match(r$year,years),y=r$enrolment,name=c("Academic","Applied","Destreamed")[i],
-        marker=list(color=THEME$ramp[c(4,2,5)[i]]),text=paste(year_label(r$year),r$course_code,r$enrolment,"registrations"),
-        hovertemplate="%{text}<extra></extra>")
+        marker=list(color=THEME$ramp[c(4,2,5)[i]]),text=labels,
+        textposition="inside",textangle=0,insidetextanchor="middle",constraintext="inside",
+        textfont=list(size=12,color=if(i==2) THEME$ink else THEME$card),
+        hovertext=paste0(year_label(r$year),"<br>",c("Academic","Applied","Destreamed")[i],
+          " (",r$course_code,")<br>",format(r$enrolment,big.mark=",",trim=TRUE)," course registrations"),
+        hovertemplate="%{hovertext}<extra></extra>")
     }
-    return(base_layout(p,showlegend=TRUE,barmode="stack",legend=list(orientation="h",y=1.15,font=list(size=12)),
+    return(base_layout(p,showlegend=TRUE,barmode="stack",uniformtext=list(minsize=12,mode="hide"),
+      legend=list(orientation="h",y=1.15,font=list(size=12)),
       margin=list(l=65,r=18,t=40,b=75),xaxis=list(title="Record year",tickvals=seq_along(years),ticktext=year_label(years),tickangle=-45,tickfont=list(size=12)),
       yaxis=list(title="Published registrations",rangemode="tozero",gridcolor=CH_GRID)))
   }
