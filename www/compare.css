@@ -64,6 +64,13 @@
 .profile-foot details { margin-top:4px; }
 .profile-foot summary,.compare-table summary { cursor:pointer; color:var(--btn); }
 .profile-coverage { margin:0; }
+.compare-disclosure > summary { cursor:pointer; color:var(--ink); font-weight:600; font-size:20px; }
+.compare-disclosure[open] > summary { margin-bottom:16px; }
+.profile-extra { border-top:1px solid var(--card-border); margin-top:16px; padding-top:16px; }
+.profile-extra > summary { font-size:16px; }
+.fraser-exact { margin:12px 0; }
+.fraser-exact > summary { cursor:pointer; color:var(--btn); }
+.compare-disclosure .js-compare-print { margin-bottom:12px; }
 .profile-value { display:flex; gap:8px; align-items:center; padding:4px; border-radius:var(--radius-sm); font-size:14px; }
 .profile-value .compare-badge { width:28px; height:28px; flex-shrink:0; }
 .profile-value span { display:block; font-size:12px; color:var(--muted); }

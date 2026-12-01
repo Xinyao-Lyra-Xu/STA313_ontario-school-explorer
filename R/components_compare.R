@@ -32,40 +32,83 @@ compare_identity_legend <- function(schools) {
     }))
 }
 
+compare_definition_notes <- function(r) {
+  tagList(
+    p(r$definition),
+    p("City median: unweighted median of reported eligible schools, all languages. Each row has its own scale; distances across rows cannot be added."),
+    p("Local position uses type-7 quartiles; boundary ties are in the middle half. Small or largely tied distributions are described without quartiles. A higher position does not necessarily mean a better school."),
+    tags$a(href = r$source, target = "_blank", rel = "noopener", "Ontario Ministry of Education · definition/source"),
+    if (!is.null(r$references) && nrow(r$references)) lapply(seq_len(nrow(r$references)), function(i) {
+      ref <- r$references[i, ]
+      p(paste0("Ontario, ", ref$school_language, "-language schools: ", ref$value, "% · ", year_label(ref$assessment_period), ". ", ref$population, ". "),
+        tags$a(href = ref$source_url, target = "_blank", rel = "noopener", paste("EQAO source · accessed", ref$access_date)))
+    }) else if (r$group == "Results") p("No matching official Ontario reference is available for this assessment period and language."))
+}
+
+compare_reporting_notes <- function(r) {
+  tagList(
+    if (length(r$missing)) p("Missing values: ",
+      paste(paste(names(r$missing), as.integer(r$missing), sep = ": "), collapse = "; "), "."),
+    compare_definition_notes(r))
+}
+
 compare_row_notes <- function(r) {
   tagList(
-    p(class = "profile-coverage", sprintf("%d of %d schools shown · %d missing · %s", r$n, r$total, r$total - r$n, r$period),
-      if (length(r$missing)) paste0(". Missing: ", paste(paste(names(r$missing), as.integer(r$missing), sep = ": "), collapse = "; ")), "."),
-    tags$details(tags$summary("Definition, references and source"),
-      p(r$definition),
-      p("City median: unweighted median of reported eligible schools, all languages. Each row has its own scale; distances across rows cannot be added."),
-      p("Local position uses type-7 quartiles; boundary ties are in the middle half. Small or largely tied distributions are described without quartiles."),
-      tags$a(href = r$source, target = "_blank", rel = "noopener", "Ontario Ministry of Education · definition/source"),
-      if (!is.null(r$references) && nrow(r$references)) lapply(seq_len(nrow(r$references)), function(i) {
-        ref <- r$references[i, ]
-        p(paste0("Ontario, ", ref$school_language, "-language schools: ", ref$value, "% · ", year_label(ref$assessment_period), ". ", ref$population, ". "),
-          tags$a(href = ref$source_url, target = "_blank", rel = "noopener", paste("EQAO source · accessed", ref$access_date)))
-      }) else if (r$group == "Results") p("No matching official Ontario reference is available for this assessment period and language.")))
+    p(class = "profile-coverage", sprintf("%d of %d city schools report this measure · %d unavailable", r$n, r$total, r$total - r$n)),
+    tags$details(tags$summary("Definition, reporting details and sources"), compare_reporting_notes(r)))
+}
+
+# Presentation only: preserve the original status in the model, tooltips and notes.
+compare_cell_label <- function(s) {
+  if (is.finite(s$value[1])) return(s$display[1])
+  status <- s$status[1]
+  if (!is.na(status) && grepl("SP:.*50", status)) return("Not published (<50 students)")
+  reason <- if ("missing_reason" %in% names(s)) s$missing_reason[1] else NA_character_
+  labels <- c(not_reported = "Not reported", privacy_withheld = "Not published",
+    not_applicable = "Not applicable", absent_record = "No record for this year",
+    unmatched = "No matching record", ambiguous = "Value unavailable",
+    invalid = "Value unavailable")
+  if (!is.na(reason) && reason %in% names(labels)) return(unname(labels[reason]))
+  if (is.na(status) || !nzchar(status)) return("Unavailable")
+  if (grepl("not applicable", status, ignore.case = TRUE)) return("Not applicable")
+  if (grepl("not reported|not provided", status, ignore.case = TRUE)) return("Not reported")
+  if (grepl("not in source", status, ignore.case = TRUE)) return("No record for this year")
+  if (grepl("ambiguous|invalid", status, ignore.case = TRUE)) return("Value unavailable")
+  status
+}
+
+# Keep the same rows and values in both modes; change presentation order only.
+compare_display_rows <- function(rows) {
+  c(Filter(function(r) r$key == "enrolment" || r$group == "Results", rows),
+    Filter(function(r) r$key != "enrolment" && r$group != "Results", rows))
 }
 
 compare_matrix_ui <- function(model) {
-  tagList(lapply(unique(vapply(model$rows, `[[`, "", "group")), function(group) {
-    div(class = "profile-group", h3(group),
-      lapply(Filter(function(r) r$group == group, model$rows), function(r) {
+  render_rows <- function(rows) {
+    tagList(lapply(rows, function(r) {
         div(class = "profile-row", `data-measure` = r$key,
           div(class = "profile-label", h4(r$label), p(paste(r$unit, "·", r$period))),
-          div(class = "profile-distribution", plotlyOutput(paste0("profile_", r$key), height = "180px"),
+          div(class = "profile-distribution", plotlyOutput(paste0("profile_", r$key), height = "140px"),
             if (!is.null(r$references) && nrow(r$references)) p(class = "profile-reference-label",
               paste(paste0("Ontario · ", r$references$school_language, " · ", year_label(r$references$assessment_period), ": ", r$references$value, "%"), collapse = " / "))),
           div(class = "profile-values", lapply(seq_len(nrow(r$selected)), function(i) {
             s <- r$selected[i, ]
             div(class = "profile-value compare-linked", tabindex = "0", `data-id` = s$school_id,
                 `aria-label` = paste("School", s$num, s$school_name, r$label, s$display, s$position),
-                compare_badge(s$num), div(strong(s$display), span(s$position)))
+                compare_badge(s$num), div(strong(compare_cell_label(s)),
+                  if (is.finite(s$value[1])) span(s$position)))
           })),
           div(class = "profile-foot", compare_row_notes(r)))
-      }))
-  }))
+    }))
+  }
+  core <- Filter(function(r) r$key == "enrolment" || r$group == "Results", model$rows)
+  extra <- Filter(function(r) r$key != "enrolment" && r$group != "Results", model$rows)
+  tagList(
+    div(class = "profile-core", render_rows(core)),
+    tags$details(class = "profile-extra compare-disclosure",
+      tags$summary(sprintf("Student context and enrolment change (%d indicators)", length(extra))),
+      p(class = "hint", "Background information to help you ask about school supports. These percentages do not measure school quality."),
+      render_rows(extra)))
 }
 
 compare_table_ui <- function(model) {
@@ -106,7 +149,7 @@ compare_table_ui <- function(model) {
       ),
 
       tags$tbody(
-        lapply(model$rows, function(r) {
+        lapply(compare_display_rows(model$rows), function(r) {
           tags$tr(
             `data-measure` = r$key,
 
@@ -120,11 +163,7 @@ compare_table_ui <- function(model) {
             lapply(seq_len(nrow(r$selected)), function(i) {
               s <- r$selected[i, ]
 
-              unavailable <- grepl(
-                "N/A|unavailable",
-                s$display,
-                ignore.case = TRUE
-              )
+              unavailable <- !is.finite(s$value[1])
 
               tags$td(
                 class = paste(
@@ -140,15 +179,14 @@ compare_table_ui <- function(model) {
                 style = paste0(
                   "--table-school:var(--id-", s$num, ");"
                 ),
-                strong(class = "exact-value", s$display),
-                div(class = "exact-status", s$status),
-                div(class = "exact-position", s$position)
+                strong(class = "exact-value", compare_cell_label(s)),
+                if (!unavailable) div(class = "exact-position", s$position)
               )
             }),
 
             tags$td(
               class = "exact-context",
-              div(class = "exact-context-label", "City school median"),
+              div(class = "exact-context-label", "City school median · all languages"),
               strong(
                 class = "exact-median",
                 compare_value(
@@ -164,7 +202,7 @@ compare_table_ui <- function(model) {
               ),
               tags$details(
                 tags$summary("Reporting details and sources"),
-                compare_row_notes(r)
+                compare_reporting_notes(r)
               )
             )
           )
@@ -248,11 +286,11 @@ compare_story_ui <- function(step, data) {
   ce <- data$external$course_enrolment
   md <- compare_story_distribution(data)
   if(step==3) md <- md[md$measure=="math", ]
-  titles <- c("Course registrations show the shift", "The result distributions describe different groups", "Start comparable assessment trends in 2021–22")
+  titles <- c("Course registrations show the shift", "The result distributions describe different groups", "Keep older and newer assessments separate")
   text <- c(
     "Province-wide registrations shifted from Academic (MPM1D) and Applied (MFM1P) toward destreamed MTH1W. Older courses did not immediately disappear: in 2021–22 they still had 360 and 520 registrations. These are course registrations, not necessarily distinct students or the selected schools’ enrolment.",
     "Each box describes reported school percentages across Ontario, all languages. Academic and Applied assessed different groups; destreamed mathematics uses a different course and assessment. Boxes are the middle half, whiskers the 10th–90th percentiles; the line is an unweighted school median, not an official provincial student percentage. Do not join the old and new groups.",
-    "The ministry advises against comparing assessments from 2021–22 onward with earlier years. Compare therefore starts both mathematics and literacy trends in 2021–22. Earlier results remain in the profile for their record year, labelled separately; missing years stay gaps.")
+    "The ministry advises against comparing assessments from 2021–22 onward with earlier years. Earlier mathematics results remain available as separate Academic and Applied measures for their record year. A missing value is not zero.")
   tagList(p(class="compare-q",paste("Step",step,"of 3")),h3(titles[step]),p(text[step]),
     if(step>1) p("2019–20 and 2020–21: no new assessment; their files repeat 2018–19, so neither is drawn as a new observation."),
     div(class="story-chart",plotlyOutput("story_plot",height="390px")),

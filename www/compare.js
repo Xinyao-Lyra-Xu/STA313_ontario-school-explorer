@@ -103,6 +103,17 @@
     requestAnimationFrame(function () { back.el.focus({preventScroll:true}); window.scrollTo(back.x,back.y); });
   });
   $(document).on('shown.bs.tab', function () { focusId = null; highlight(null); });
+  // Charts first rendered in a closed disclosure need their visible width on open.
+  // Use capture: the native details toggle event does not bubble.
+  document.addEventListener('toggle', function (e) {
+    if (!e.target.matches('.view-compare details') || !e.target.open) return;
+    requestAnimationFrame(function () {
+      if (!window.Plotly) return;
+      e.target.querySelectorAll('.js-plotly-plot').forEach(function (gd) {
+        if (gd.data && gd.getBoundingClientRect().width > 0) Plotly.Plots.resize(gd);
+      });
+    });
+  }, true);
   // A replaced selection list invalidates any old school-id focus; do not retain it
   // through removal, renumbering, year changes or newly rendered chart traces.
   $(document).on('shiny:value', function (e) {

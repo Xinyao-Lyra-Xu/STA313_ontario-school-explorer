@@ -71,6 +71,19 @@ md <- compare_story_distribution(D)
 check('C9','no carried-forward duplicate observations in story distribution',!any(md$year %in% c('2019-2020','2020-2021')))
 check('C4','each selected school gets four evidence/practical questions',all(vapply(trio,function(id)length(compare_school_questions(model,D,id))==4,TRUE)))
 
+# Presentation changes must preserve real values and distinguish missing reasons.
+cell <- function(value, status, reason) data.frame(value=value, status=status,
+  missing_reason=reason, display=compare_value(value,status,'%'))
+check('CL1','zero remains numeric; unavailable labels retain distinct meanings',
+  compare_cell_label(cell(0,'Reported','reported'))=='0%' &&
+  compare_cell_label(cell(NA,'Not reported in source data','not_reported'))=='Not reported' &&
+  compare_cell_label(cell(NA,'Not applicable','not_applicable'))=='Not applicable' &&
+  compare_cell_label(cell(NA,'SP: fewer than 50 students (not published)','privacy_withheld'))=='Not published (<50 students)' &&
+  compare_cell_label(cell(NA,'No source record','absent_record'))=='No record for this year')
+check('CL1','display order retains all model rows and historical mathematics streams',
+  identical(sort(vapply(compare_display_rows(model$rows),`[[`,'','key')),sort(vapply(model$rows,`[[`,'','key'))) &&
+  identical(head(vapply(compare_display_rows(historical$rows),`[[`,'','key'),4),c('enrolment','math_academic','math_applied','osslt')))
+
 # Published source invariants and selection-independent cohorts.
 fr <- load_fraser_rankings()
 check('F0','747 published rows, original ranks agree with rating ties and zero is retained',
@@ -103,6 +116,12 @@ check('F0','ties share competition rank and zero remains a plotted result',
 fresh_start();for(id in trio)add_any(id)
 js("$('.js-go-compare:visible').click();null");idle(3)
 check('E7','eight profile rows, one published-ranking chart, three persistent identities',js("$('.profile-row').length")==8 && js("$('#fraser_plot.js-plotly-plot').length")==1 && js("$('#compare_selected .selected-item').length")==3)
+check('CL2','size and results are primary; context and optional tasks start collapsed',
+  identical(unlist(js("$('.profile-core .profile-row').map(function(){return this.dataset.measure}).get()")),c('enrolment','math','osslt')) &&
+  isTRUE(js("Array.from(document.querySelectorAll('.compare-disclosure')).every(e=>!e.open)")))
+js("document.querySelector('.profile-extra').open=true;null");idle(1)
+check('CL2','expanding context renders its charts at a usable width',isTRUE(js("(function(){let d=document.getElementById('profile_first_language_not_english');return d && d.data && d.getBoundingClientRect().width>100;})()")))
+js("document.querySelector('.profile-extra').open=false;document.querySelector('.fraser-exact').open=true;null");idle(1)
 check('C1','ranking keeps numbered markers and full selected-school names',isTRUE(js("(function(){let t=document.getElementById('fraser_plot').data.find(t=>oseMetaOf(t)==='sel');return t.mode==='markers+text' && t.marker.size===24 && document.querySelectorAll('#fraser_table tbody tr').length===3;})()")))
 identity_issues <- function() unlist(js("(function(){let errors=[],root=getComputedStyle(document.documentElement),ids={};document.querySelectorAll('#compare_selected .selected-item').forEach((e,i)=>ids[e.dataset.id]=i+1);let arr=(v,n)=>Array.isArray(v)?v:Array(n).fill(v);document.querySelectorAll('.view-compare .js-plotly-plot').forEach(g=>g.data.forEach(t=>{let m=oseMetaOf(t);if(!['sel','line'].includes(m))return;let keys=arr(t.customdata,t.x.length),colors=arr(t.marker.color,keys.length),shapes=arr(t.marker.symbol,keys.length),nums=arr(t.text,keys.length);keys.forEach((id,k)=>{if(id==null&&!Number.isFinite(t.y[k]))return;let n=ids[id];if(!n||colors[k].toLowerCase()!==root.getPropertyValue('--id-'+n).trim().toLowerCase()||shapes[k]!==['circle','square','diamond'][n-1]||String(nums[k])!==String(n))errors.push(g.id+':'+id);});}));return errors;})()"))
 check('C1','all charts preserve selection-order colour/shape/number',length(identity_issues())==0,paste(identity_issues(),collapse=';'))
@@ -118,6 +137,11 @@ check('T11','real chart hover links school without selecting',identical(js('Stri
 mouse_to(5,5);Sys.sleep(.4)
 js("$('input[name=profile_mode][value=table]').click();null");idle(1)
 check('C6','exact accessible table uses school/row headers',js("$('.compare-table').first().find('tbody tr').length")==8 && js("$('.compare-table').first().find('thead th[scope=col]').length")==5)
+check('CL3','table has one source disclosure per measure and hides chart-only guidance',
+  js("$('.exact-profile-table details details').length")==0 &&
+  js("$('.profile-legend:visible').length")==0 &&
+  js("$('.context-inspector:visible').length")==0 &&
+  js("$('.exact-status').length")==0)
 js("$('input[name=profile_mode][value=profile]').click();null");idle(1)
 check('A2','Compare has an explicit edit-selection return action',grepl('Edit school selection',js("$('#back_to_map').text()")))
 check('A5','no figure codes in visible headings',visible_codes()==0)
@@ -134,6 +158,7 @@ local_rank <- compare_fraser(D,model,load_fraser_rankings(),'city')
 check('F1','local mode uses verified eligible matches, states denominator and adds local-rank column',grepl(paste0(local_rank$matched_n,' of ',local_rank$eligible_n),js("$('#fraser_context').text()"),fixed=TRUE) && js("$('#fraser_table thead th').length")==4)
 js("$('input[name=fraser_scope][value=province]').click();null");idle(1)
 # Similarity: already-selected matches remain among the closest five; reject injection.
+js("document.querySelector('#similar_anchor').closest('details').open=true;null");idle(1)
 js("$('#similar_anchor')[0].selectize.setValue('890723');null");idle(1)
 check('C10','already selected nearest candidate retained',grepl('Already compared',js("$('#similar_results').text()"),fixed=TRUE))
 js("Shiny.setInputValue('similar_add','INJECTED',{priority:'event'});null");idle(.5)
