@@ -486,6 +486,43 @@ compare_server <- function(input, output, session, state, data, scope) {
   })
   similarity <- reactive(compare_similar(data,input$f_muni,input$f_year,input$similar_anchor))
   output$similar_results <- renderUI(compare_similar_ui(similarity(),state$selected_ids,profile(),definitions))
+  replacement_undo <- reactiveVal(NULL)
+  undo_notice_id <- "school-replacement-undo"
+
+  # Invalidate Undo when another selection or comparison scope replaces its context.
+  observe({
+    saved <- replacement_undo()
+    if (is.null(saved)) return()
+    if (!identical(state$selected_ids, saved$after) ||
+        !identical(input$f_muni, saved$city) ||
+        !identical(input$f_year, saved$year)) {
+      replacement_undo(NULL)
+      removeNotification(undo_notice_id)
+    }
+  })
+
+  observeEvent(input$undo_school_replacement, {
+    saved <- replacement_undo()
+    if (is.null(saved)) return()
+    valid <- identical(state$selected_ids, saved$after) &&
+      identical(input$f_muni, saved$city) &&
+      identical(input$f_year, saved$year) &&
+      all(saved$before %in% scope$muni_year()$school_id)
+    replacement_undo(NULL)
+    removeNotification(undo_notice_id)
+    if (!valid) return()
+    state$selected_ids <- saved$before
+    # Restore the anchor after the selection observer refreshes its choices.
+    session$onFlushed(function() {
+      if (identical(isolate(state$selected_ids), saved$before) &&
+          identical(isolate(input$f_muni), saved$city) &&
+          identical(isolate(input$f_year), saved$year)) {
+        updateSelectInput(session, "similar_anchor", selected = saved$anchor)
+      }
+    }, once = TRUE)
+    showNotification("Previous school comparison restored.", type = "message")
+  }, ignoreInit = TRUE)
+
   observeEvent(input$similar_add, {
     id <- as.character(input$similar_add)
     m <- similarity()
@@ -497,10 +534,22 @@ compare_server <- function(input, output, session, state, data, scope) {
       state$selected_ids <- c(selected,id)
       showNotification(paste('Added',scope$name_of(id)),type='message')
     } else {
-      old <- selected[3]; anchor_replaced <- identical(old,input$similar_anchor)
-      selected[3] <- id; state$selected_ids <- selected
-      showNotification(paste('Replaced school 3:',scope$name_of(old),'with',scope$name_of(id),
-        if(anchor_replaced) 'The anchor was replaced; choose an anchor for the next search.' else ''),type='message',duration=8)
+      old <- selected[3]
+      before <- selected
+      anchor <- input$similar_anchor
+      anchor_replaced <- identical(old, anchor)
+      selected[3] <- id
+      state$selected_ids <- selected
+      replacement_undo(list(
+        before = before, after = selected, anchor = anchor,
+        city = input$f_muni, year = input$f_year
+      ))
+      showNotification(
+        paste('Replaced school 3:', scope$name_of(old), 'with', scope$name_of(id),
+          if (anchor_replaced) 'The anchor was replaced; choose an anchor for the next search.' else ''),
+        action = actionButton("undo_school_replacement", "Undo"),
+        id = undo_notice_id, type = "message", duration = NULL
+      )
     }
   })
   output$questions <- renderUI(compare_questions_ui(profile(),data))
