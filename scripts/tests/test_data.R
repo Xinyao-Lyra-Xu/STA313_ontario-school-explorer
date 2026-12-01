@@ -131,3 +131,80 @@ if (requireNamespace("sf", quietly = TRUE)) {
         all(sf::st_is_valid(boundary)) && !any(sf::st_is_empty(boundary)) &&
         sf::st_crs(boundary)$epsg==4326)
 }
+
+cat("\n== Additive missing-reason metadata ==\n")
+allowed_reasons <- c('reported','not_reported','privacy_withheld','not_applicable',
+                     'unmatched','ambiguous','invalid','absent_record')
+for (key in c('assessments','population','enrolment_series','local_context')) {
+  x <- D[[key]]
+  check('MR1',paste(key,'has complete reason codes and notes only for unavailable values'),
+    all(x$missing_reason %in% allowed_reasons) &&
+    all(is.na(x$missing_note[x$missing_reason=='reported'])) &&
+    !anyNA(x$missing_note[x$missing_reason!='reported']) &&
+    all(nzchar(x$missing_note[x$missing_reason!='reported'])))
+}
+check('MR2','real enrolment SP and NA retain distinct evidence-based explanations',
+  all(S$enrolment_missing_reason[S$enrolment_source_code %in% 'SP']=='privacy_withheld') &&
+  all(S$enrolment_missing_reason[S$enrolment_source_code %in% 'NA']=='not_reported') &&
+  all(grepl('board did not provide',S$enrolment_missing_note[S$enrolment_source_code %in% 'NA'])))
+check('MR2','raw population NA is not assumed to be privacy suppression',
+  all(P$missing_reason[P$raw_value %in% 'NA']=='not_reported') &&
+  all(P$missing_reason[is.finite(P$value) & P$value==0]=='reported'))
+em <- enrolment_missing_metadata(c(0,NA,NA,NA,NA,-1,Inf),
+  c(STATUS_REPORTED,rep(STATUS_NOT_REPORTED,4),STATUS_REPORTED,STATUS_REPORTED),
+  c('0','SP','NA','<10','broken','-1','Inf'))
+check('MR3','enrolment fixture: real zero, SP, NA, <10 and malformed/range-invalid inputs',
+  identical(em$missing_reason,c('reported','privacy_withheld','not_reported','privacy_withheld','invalid','invalid','invalid')))
+pr <- tibble(school_number=as.character(1:9),year=rep('fixture',9))
+for(col in POPULATION_MEASURES) pr[[col]] <- c('NA','<10','0','broken','125','1','.2','35','SP')
+pf <- build_population(pr); pf <- pf[pf$measure=='first_language_not_english', ]
+check('MR3','population fixture preserves raw strings, ambiguous one, real zero and unknown SP',
+  identical(pf$raw_value,pr[[POPULATION_MEASURES[[1]]]]) &&
+  identical(pf$missing_reason,c('not_reported','privacy_withheld','reported','invalid','invalid','ambiguous','reported','reported','not_reported')) &&
+  pf$value[3]==0 && pf$value[7]==20 && is.na(pf$value[6]))
+check('MR3','structural and ambiguous statuses override numeric parsing; empty metadata stays empty',
+  identical(missing_metadata(c(NA,NA,0),c(STATUS_NA_STRUCT,STATUS_AMBIGUOUS,STATUS_REPORTED))$missing_reason,
+    c('not_applicable','ambiguous','reported')) && nrow(missing_metadata(numeric(),character()))==0)
+ef <- tibble(school_id=c('A','A','A','B','B','C'),year=c('2020-2021','2021-2022','2023-2024','2020-2021','2021-2022','2022-2023'),
+  enrolment_value=c(100,NA,200,0,10,50),enrolment_status=c(STATUS_REPORTED,STATUS_NOT_REPORTED,rep(STATUS_REPORTED,4)),
+  enrolment_source_code=c(NA,'SP',NA,NA,NA,NA))
+es <- build_enrolment_series(ef)
+check('MR4','completed absent records differ from privacy withholding and nonpositive baselines',
+  es$missing_reason[es$school_id=='A' & es$year=='2022-2023']=='absent_record' &&
+  es$change_missing_reason[es$school_id=='A' & es$year=='2021-2022']=='privacy_withheld' &&
+  es$change_missing_reason[es$school_id=='A' & es$year=='2023-2024']=='absent_record' &&
+  es$change_missing_reason[es$school_id=='B' & es$year=='2021-2022']=='not_applicable')
+for (measure in c('enrolment','special_education','math')) {
+  lc <- D$local_context[D$local_context$measure==measure, ]
+  src <- switch(measure,enrolment=E,special_education=P[P$measure==measure, ],math=A[A$measure==measure, ])
+  idx <- match(paste(lc$school_id,lc$year),paste(src$school_id,src$year))
+  check('MR5',paste(measure,'reason and note propagate by school/year without reinterpretation'),
+    identical(lc$missing_reason,src$missing_reason[idx]) && identical(lc$missing_note,src$missing_note[idx]))
+}
+raw_fixture <- read_csv(DATA_PATH,col_types=cols(.default=col_character()),na=character(0),progress=FALSE)
+raw_fixture <- raw_fixture[raw_fixture$school_number=='890227' & raw_fixture$year %in% c('2018-2019','2019-2020','2020-2021','2024-2025'), ]
+raw_fixture[[MEASURES[['math_academic']]]] <- rep('NA',nrow(raw_fixture))
+raw_fixture[[MEASURES[['math_academic']]]][raw_fixture$year=='2018-2019'] <- '<10'
+raw_fixture[[MEASURES[['math_academic']]]][raw_fixture$year=='2019-2020'] <- '90'
+raw_fixture[[MEASURES[['math_academic']]]][raw_fixture$year=='2020-2021'] <- 'broken'
+fixture_path <- tempfile(fileext='.csv');write_csv(raw_fixture,fixture_path,na='')
+carried <- load_school_data(fixture_path)$assessments;unlink(fixture_path)
+ca <- carried[carried$measure=='math_academic' & carried$year=='2019-2020', ]
+cb <- carried[carried$measure=='math_academic' & carried$year=='2020-2021', ]
+check('MR6','carried causes use the effective base raw input while original record raw is retained',
+  ca$source_raw_value=='90' && ca$raw_value==90 && ca$effective_source_raw_value=='<10' &&
+  ca$missing_reason=='privacy_withheld' && cb$source_raw_value=='broken' &&
+  cb$missing_reason=='privacy_withheld' && ca$assessment_period=='2018-2019')
+bk <- tibble(school_id=c('matched-missing','unknown-board','missing-year'),year=c('2024-2025','2024-2025','2023-2024'),board_number=c('B1','UNKNOWN','B1'))
+br <- tibble(board_number='B1',year='2024-2025',total=NA_real_,status=STATUS_NOT_REPORTED)
+bj <- board_context(bk,br)
+check('MR7','actual board join distinguishes matched missing total, unmatched ID, absent year and absent file',
+  identical(bj$missing_reason,c('not_reported','unmatched','absent_record')) &&
+  all(board_context(bk,NULL)$missing_reason=='source_unavailable') && all(is.na(bj$total)))
+check('MR7','provincial no-match remains zero rows and missing source remains NULL',
+  nrow(provincial_reference(ext,'math','1900-1901','English'))==0 &&
+  is.null(provincial_reference(list(eqao_provincial=NULL),'math','2024-2025','English')))
+fr_raw <- read_csv('data/fraser_rankings.csv',col_types=cols(.default=col_character()),na='',progress=FALSE)
+check('MR8','Fraser unverified school IDs are identity matches, not missing published ratings',
+  nrow(fr_raw)==747 && sum(is.na(fr_raw$school_id))==157 &&
+  all(is.finite(as.numeric(fr_raw$rating))))
