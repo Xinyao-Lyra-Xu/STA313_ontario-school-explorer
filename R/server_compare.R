@@ -181,159 +181,54 @@ compare_school_questions <- function(model, data, id, compact = FALSE) {
     "General practical question: which programs and admission requirements should we confirm directly with the school or board?")
 }
 
-compare_placement <- function(data, model, key, scope, language) {
-  is_size <- key == "size"
-  measure <- if (is_size) "enrolment" else key
-  year <- model$year
-
-  ctx <- data$schools[
-    data$schools$year %in% year,
-    ,
-    drop = FALSE
-  ]
-
-  if (scope == "city") {
-    ctx <- ctx[ctx$municipality %in% model$city, , drop = FALSE]
-  }
-
-  if (!is_size) {
-    ctx <- ctx[ctx$school_language %in% language, , drop = FALSE]
-  }
-
-  ctx$value <- rep(NA_real_, nrow(ctx))
-  ctx$status <- rep("No result reported for this assessment period", nrow(ctx))
-  reason <- NULL
-
-  if (is_size) {
-    ctx$value <- ctx$enrolment_value
-    ctx$status <- ifelse(
-      is.finite(ctx$value),
-      "Reported",
-      ifelse(
-        ctx$enrolment_source_code %in% "SP",
-        "Fewer than 50 students; count not published",
-        "Enrolment unavailable"
-      )
-    )
-  } else {
-    a <- data$assessments[
-      data$assessments$year %in% year &
-        data$assessments$assessment_period %in% year &
-        data$assessments$measure %in% measure &
-        data$assessments$carried_forward %in% FALSE,
-      ,
-      drop = FALSE
-    ]
-
-    if (key == "math" && year < MATH_DESTREAMED_START) {
-      a <- a[FALSE, , drop = FALSE]
-      reason <- paste(
-        "This mathematics comparison is available from 2021–22.",
-        "Earlier Academic and Applied results are not combined."
-      )
-    } else if (year %in% c("2019-2020", "2020-2021")) {
-      reason <- paste(
-        "This record year repeats earlier assessment results.",
-        "No new assessment ranking is calculated."
-      )
-    }
-
-    idx <- match(ctx$school_id, a$school_id)
-    ctx$value <- a$value[idx]
-
-    matched <- !is.na(idx)
-    ctx$status[matched] <- a$status[idx[matched]]
-
-    valid <- is.finite(ctx$value) &
-      ctx$value >= 0 &
-      ctx$value <= 100 &
-      ctx$status %in% STATUS_REPORTED
-
-    ctx$value[!valid] <- NA_real_
-
-    if (!is.null(reason)) {
-      ctx$status <- rep(reason, nrow(ctx))
-    }
-  }
-
-  ctx$value[!is.finite(ctx$value)] <- NA_real_
-  n_reported <- sum(is.finite(ctx$value))
-
-  ctx$rank <- rep(NA_real_, nrow(ctx))
-  ctx$tied <- rep(FALSE, nrow(ctx))
-
-  if (!is_size && n_reported > 0) {
-    ctx$rank <- rank(
-      -ctx$value,
-      ties.method = "min",
-      na.last = "keep"
-    )
-
-    ctx$tied <- is.finite(ctx$value) &
-      (
-        duplicated(ctx$value) |
-          duplicated(ctx$value, fromLast = TRUE)
-      )
-  }
-
-  selected <- model$schools
-  idx <- match(selected$school_id, ctx$school_id)
-
-  selected$value <- ctx$value[idx]
-  selected$status <- ctx$status[idx]
-  selected$rank <- ctx$rank[idx]
-  selected$tied <- ctx$tied[idx]
-
-  outside <- is.na(idx)
-  selected$status[outside] <- "Outside selected comparison group"
-
-  if (!is_size) {
-    different_language <- !selected$school_language %in% language
-    selected$status[different_language] <- "Outside selected language group"
-  }
-
-  selected$tied[is.na(selected$tied)] <- FALSE
-
-  unit <- if (is_size) "students" else "%"
-
-  selected$display <- compare_value(
-    selected$value,
-    selected$status,
-    unit
-  )
-
-  selected$rank_label <- rep("Not ranked", nrow(selected))
-
-  ranked <- is.finite(selected$rank)
-
-  selected$rank_label[ranked] <- paste0(
-    ifelse(selected$tied[ranked], "Tied rank ", "Rank "),
-    selected$rank[ranked],
-    " of ",
-    n_reported
-  )
-
-  values <- ctx$value[is.finite(ctx$value)]
-
-  list(
-    key = key,
-    context = ctx,
-    selected = selected,
-    n = n_reported,
-    total = nrow(ctx),
-    median = if (length(values)) median(values) else NA_real_,
-    year = year,
-    scope_label = if (scope == "province") {
-      "Ontario"
-    } else {
-      paste(model$city, collapse = ", ")
-    },
-    language = if (is_size) "All languages" else language,
-    unit = unit,
-    reason = reason
-  )
+# Fraser is a separately dated published report, never a derived EQAO ranking.
+load_fraser_rankings <- function(path = "data/fraser_rankings.csv") {
+  if (!file.exists(path)) return(NULL)
+  r <- readr::read_csv(path, col_types = readr::cols(.default = readr::col_character()), na = "", progress = FALSE)
+  r$rating <- as.numeric(r$rating)
+  r$ontario_rank <- as.integer(r$ontario_rank)
+  stopifnot(nrow(r) == 747L, !anyDuplicated(r$report_id),
+    all(is.finite(r$rating) & r$rating >= 0 & r$rating <= 10),
+    identical(as.numeric(r$ontario_rank), as.numeric(rank(-r$rating, ties.method = "min"))),
+    !anyDuplicated(stats::na.omit(r$school_id)), all(r$results_year == "2023-2024"))
+  r
 }
-    
+
+compare_fraser <- function(data, model, rankings, scope = "province") {
+  sel <- model$schools
+  sel$rating <- sel$ontario_rank <- sel$scope_rank <- rep(NA_real_, nrow(sel))
+  sel$status <- rep("No verified report match", nrow(sel))
+  sel$rank_label <- rep("Not ranked", nrow(sel))
+  eligible <- data$schools[data$schools$year == "2023-2024" &
+    data$schools$municipality %in% model$city, , drop = FALSE]
+  if (is.null(rankings)) {
+    sel$status <- rep("Report data unavailable", nrow(sel))
+    return(list(selected = sel, context = data.frame(), n = 0L, eligible_n = nrow(eligible),
+      matched_n = 0L, report_n = 0L, scope = scope, city = model$city))
+  }
+  city_rows <- rankings[rankings$school_id %in% eligible$school_id, , drop = FALSE]
+  pool <- if (scope == "city") city_rows else rankings
+  pool$scope_rank <- if (scope == "city") rank(-pool$rating, ties.method = "min") else pool$ontario_rank
+  pool$focus_id <- ifelse(is.na(pool$school_id), paste0("fraser:", pool$report_id), pool$school_id)
+  idx <- match(sel$school_id, pool$school_id)
+  sel$rating <- pool$rating[idx]
+  sel$ontario_rank <- pool$ontario_rank[idx]
+  sel$scope_rank <- pool$scope_rank[idx]
+  sel$status[!is.na(idx)] <- "Matched to report"
+  if (scope == "city") {
+    outside <- sel$school_id %in% rankings$school_id & !sel$school_id %in% eligible$school_id
+    sel$status[outside] <- "Outside this municipality in the report results year"
+  }
+  sel$rank_label <- ifelse(is.finite(sel$scope_rank),
+    paste0("Rank ", sel$scope_rank, " of ", nrow(pool)), "Not ranked")
+  if (nrow(pool)) {
+    tied <- duplicated(pool$rating) | duplicated(pool$rating, fromLast = TRUE)
+    sel$rank_label[!is.na(idx) & tied[idx] %in% TRUE] <- sub("Rank", "Tied rank", sel$rank_label[!is.na(idx) & tied[idx] %in% TRUE])
+  }
+  list(selected = sel, context = pool, n = nrow(pool), eligible_n = nrow(eligible),
+    matched_n = nrow(city_rows), report_n = nrow(rankings), scope = scope, city = model$city)
+}
+
 compare_server <- function(input, output, session, state, data, scope) {
   definitions <- readr::read_csv('data/population_definitions.csv', show_col_types = FALSE)
   profile <- reactive({
@@ -382,102 +277,39 @@ compare_server <- function(input, output, session, state, data, scope) {
         if(nrow(s)) span(paste0(r$label, ': ', compare_value(s$value,s$status,r$unit), ' · ',r$period))
       }))
   })
-  for (measure in c("size", "math", "osslt")) local({
-    key <- measure
-
-    placement <- reactive({
-      req(input$rank_scope, input$rank_language)
-
-      compare_placement(
-        data = data,
-        model = profile(),
-        key = key,
-        scope = input$rank_scope,
-        language = input$rank_language
-      )
-    })
-
-    output[[paste0("placement_", key)]] <- renderPlotly({
-      compare_placement_plot(placement())
-    })
-
-    output[[paste0("placement_", key, "_legend")]] <- renderUI({
-      compare_identity_legend(placement()$selected)
-    })
-
-    output[[paste0("placement_", key, "_note")]] <- renderUI({
-      r <- placement()
-      s <- r$selected
-
-      tagList(
-        p(
-          class = "profile-coverage",
-          paste0(
-            r$scope_label,
-            " · ",
-            if (key == "size") {
-              "All languages"
-            } else {
-              paste0(r$language, "-language schools")
-            },
-            " · ",
-            year_label(r$year)
-          )
-        ),
-
-        p(
-          class = "profile-coverage",
-          paste0(
-            r$n,
-            " of ",
-            r$total,
-            " eligible schools have reported ",
-            if (key == "size") "enrolment." else "results."
-          )
-        ),
-
-        if (!is.null(r$reason)) {
-          p(r$reason)
-        },
-
-        if (key == "size") {
-          p(class = "hint", "Total enrolment includes all grades, not class size.")
-        },
-
-        tags$details(
-          tags$summary("Exact values and missing results"),
-
-          tags$table(
-            class = "compare-table",
-
-            tags$thead(
-              tags$tr(
-                tags$th(scope = "col", "School"),
-                tags$th(scope = "col", "Reported value"),
-                if (key != "size") {
-                  tags$th(scope = "col", "Indicator rank")
-                }
-              )
-            ),
-
-            tags$tbody(
-              lapply(seq_len(nrow(s)), function(i) {
-                tags$tr(
-                  tags$th(
-                    scope = "row",
-                    paste0(s$num[i], " · ", s$school_name[i])
-                  ),
-                  tags$td(s$display[i]),
-                  if (key != "size") {
-                    tags$td(s$rank_label[i])
-                  }
-                )
-              })
-            )
-          )
-        )
-      )
-    })
+  rankings <- load_fraser_rankings()
+  fraser <- reactive({
+    req(input$fraser_scope)
+    compare_fraser(data, profile(), rankings, input$fraser_scope)
+  })
+  output$fraser_plot <- renderPlotly(fraser_comparison_plot(fraser()))
+  output$fraser_context <- renderUI({
+    m <- fraser()
+    tagList(
+      p(class = "fraser-period", "2023–24 results · published in the 2025 Fraser report"),
+      p(class = "hint", "This is a separate report snapshot; changing the Explore record year does not change its results year."),
+      p(class = "profile-coverage", if (m$scope == "province")
+        paste0(m$report_n, " schools in the published Ontario ranking, including public, Catholic and independent schools. Original report ranks are retained.") else
+        paste0(m$matched_n, " of ", m$eligible_n, " eligible project schools in ", paste(m$city, collapse = ", "),
+          " (2023–24) have verified report matches. Local ranks use this matched subset only.")),
+      if (m$report_n == 0L) p("Report data unavailable. School profiles above are still available.")
+    )
+  })
+  output$fraser_table <- renderUI({
+    m <- fraser(); s <- m$selected
+    div(class = "fraser-table-wrap", tags$table(class = "fraser-table",
+      tags$caption("Selected schools · exact report values"),
+      tags$thead(tags$tr(tags$th(scope = "col", "School"), tags$th(scope = "col", "Fraser rating / 10"),
+        tags$th(scope = "col", "Ontario report rank"),
+        if (m$scope == "city") tags$th(scope = "col", "Rank among matched local schools"))),
+      tags$tbody(lapply(seq_len(nrow(s)), function(i) {
+        r <- s[i, ]
+        tags$tr(class = "compare-linked", tabindex = "0", `data-id` = r$school_id,
+          tags$th(scope = "row", compare_badge(r$num), span(r$school_name)),
+          tags$td(if (is.finite(r$rating)) sprintf("%.1f", r$rating) else paste0("N/A · ", r$status)),
+          tags$td(if (is.finite(r$ontario_rank)) paste(r$ontario_rank, "of", m$report_n) else "Not ranked"),
+          if (m$scope == "city") tags$td(r$rank_label))
+      }))))
   })
   observe({
     m <- profile(); current <- isolate(input$similar_anchor)
