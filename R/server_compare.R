@@ -294,21 +294,18 @@ compare_server <- function(input, output, session, state, data, scope) {
       if (m$report_n == 0L) p("Report data unavailable. School profiles above are still available.")
     )
   })
-  output$fraser_table <- renderUI({
+  output$fraser_legend <- renderUI({
     m <- fraser(); s <- m$selected
-    div(class = "fraser-table-wrap", tags$table(class = "fraser-table",
-      tags$caption("Selected schools · exact report values"),
-      tags$thead(tags$tr(tags$th(scope = "col", "School"), tags$th(scope = "col", "Fraser rating / 10"),
-        tags$th(scope = "col", "Ontario report rank"),
-        if (m$scope == "city") tags$th(scope = "col", "Rank among matched local schools"))),
-      tags$tbody(lapply(seq_len(nrow(s)), function(i) {
+    descriptions <- vapply(seq_len(nrow(s)), function(i) {
         r <- s[i, ]
-        tags$tr(class = "compare-linked", tabindex = "0", `data-id` = r$school_id,
-          tags$th(scope = "row", compare_badge(r$num), span(r$school_name)),
-          tags$td(if (is.finite(r$rating)) sprintf("%.1f", r$rating) else paste0("N/A · ", r$status)),
-          tags$td(if (is.finite(r$ontario_rank)) paste(r$ontario_rank, "of", m$report_n) else "Not ranked"),
-          if (m$scope == "city") tags$td(r$rank_label))
-      }))))
+        paste("2023–24 results.",
+          if (is.finite(r$rating)) sprintf("Fraser rating %.1f out of 10.", r$rating) else "Fraser rating unavailable.",
+          if (is.finite(r$ontario_rank)) paste("Ontario report rank", r$ontario_rank, "of", m$report_n, ".") else "No Ontario report rank.",
+          if (m$scope == "city") paste("Matched local schools:", r$rank_label, ".") else "",
+          paste0("Status: ", r$status, "."))
+      }, character(1))
+    div(class = "fraser-key", p(class = "section-mini", "School key"),
+      compare_identity_legend(s, descriptions))
   })
   observe({
     m <- profile(); current <- isolate(input$similar_anchor)

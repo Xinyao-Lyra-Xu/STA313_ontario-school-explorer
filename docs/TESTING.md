@@ -249,6 +249,10 @@ NAV-M1–NAV-M8 exercise 0/1/2/3 selected schools, stale Compare recovery, mobil
 Integrated A+B+C run: 205/209, exit1,E10 clean. Two desktop geometry failures were repaired and validated5/5; two obsolete playback/snapshot assertions were corrected against the actual intended behavior and validated by focused4/4 playback plus4/4 historical-snapshot checks. Integrated mobile/navigation/theme checks passed12/12,exit0. These are separate runs; no second combined all-pass result is claimed. Full records: local ignored `courses/module_c_review/integration/`.
 
 
+## Fraser compact school key (1 December 2026)
+
+Fraser compact-key update (1 December 2026): the duplicate “Exact ratings and ranks” table is replaced by a full-name school key beside the chart (below it on narrow screens). Updated C1/F1/C5 assertions check preserved chart labels, exact rating/Ontario/local ranks in accessible labels, real Tab highlighting and outline/opacity restoration. The separate profile Exact table remains. Affected Compare regression: 83/83, exit 0; supplemental two/three-school, unmatched, independent-source and 1440/1366/390px checks: 18/18, exit 0. Local evidence: `courses/module_c_review/compact_legend/`. These checks do not claim a manual screen-reader evaluation or a new all-module run.
+
 ## Nearby language, address suggestions and compact Compare marks (30 November 2026)
 
 Current EX10 checks that language/program changes nearby membership, counts and historical cohorts together, rejects stale language-excluded add events and preserves the full-city reference. SEARCH-ADDRESS uses deterministic browser responses to cover partial street input, selected-city context, unrelated-result exclusion, the minimum input length, real keyboard ArrowDown/Escape and FSA-only postal requests. Provider smoke tests use public street names separately; service coverage is not equivalent to Google Places.
