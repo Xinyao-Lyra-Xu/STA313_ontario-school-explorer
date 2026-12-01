@@ -147,3 +147,109 @@
 @media print { .print-caveats { break-inside:avoid; } }
 @media print { html,body,.tab-content,.tab-pane { overflow:visible !important; height:auto !important; } }
 @media print { .compare-print-only h1,.compare-print-only h3 { font-family:Arial,sans-serif; } }
+
+/* Exact profile table */
+.exact-profile-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.exact-profile-table caption {
+  padding: 0 0 16px;
+  text-align: left;
+}
+
+.exact-profile-table th,
+.exact-profile-table td {
+  padding: 16px;
+  line-height: 1.5;
+}
+
+.exact-profile-table thead th {
+  background: var(--panel);
+  border-bottom: 2px solid var(--card-border);
+}
+
+.exact-profile-table thead .exact-school-heading {
+  background: color-mix(
+    in srgb, var(--table-school) 12%, var(--card)
+  );
+  border-top: 3px solid var(--table-school);
+}
+
+.exact-school-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.exact-school-title .compare-badge {
+  flex-shrink: 0;
+}
+
+.exact-profile-table tbody tr:nth-child(even) > th,
+.exact-profile-table tbody tr:nth-child(even) > td {
+  background: var(--page);
+}
+
+.exact-profile-table .exact-school-cell {
+  border-left: 1px solid var(--card-border);
+}
+
+.exact-value {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.exact-status,
+.exact-measure-meta,
+.exact-coverage {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.exact-position {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.exact-measure-name {
+  margin-bottom: 6px;
+}
+
+.exact-profile-table .exact-unavailable .exact-value {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.exact-context-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.exact-median {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.exact-coverage {
+  margin: 6px 0 10px;
+}
+
+.exact-context details {
+  margin-top: 8px;
+}
+
+.exact-profile-table .compare-linked:focus-visible {
+  outline: 2px solid var(--btn);
+  outline-offset: -3px;
+}
