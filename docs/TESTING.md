@@ -1,3 +1,9 @@
+## Published comparison update — 1 December 2026
+
+The historical Compare cards are replaced by one Fraser report panel. `F0` checks source ranks, ties, zero, unresolved IDs, empty/missing cohorts, fixed results year and selection-independent denominators; `F1` checks the rating scale, report-period/coverage labels, linked hover and municipality switching. Existing profile, exact-table, similarity, navigation, missing-value and math-explainer checks remain. Earlier trend-UI results below describe previous versions, not the current page.
+
+Current validation: Compare **76/76 passed** in R 4.5.3 with Chrome for Testing 134.0.6998.35. This includes 1440, 1366 and 390px layouts, linked hover, keyboard focus, the exact table, similarity replacement, restored explanation and empty/missing report cases. No app warnings or errors in that walkthrough. An additional targeted check builds the entirely empty chart without warnings. The separate Data/Explore run passed **151/151**, including neighbourhood/map interactions, filters, timeline, selection and mobile navigation, with no app warnings or errors. These are two module runs, not a single combined invocation. Both commands exited 0.
+
 # Current verification status
 
 The first combined run for the profile/nearby update passed 189/192 checks. Three C assertions required correction (empty references and Plotly gap coordinates); the coordinator follow-up passed 65/67 with only the two gap assertions remaining. Actual gaps were verified in the built trace and the revised assertions are checked separately. See the current delivery report for final evidence and limitations. Earlier dated results below describe historical versions.

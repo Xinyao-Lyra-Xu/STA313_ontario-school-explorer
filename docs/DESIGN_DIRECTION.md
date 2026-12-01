@@ -1,3 +1,5 @@
+> 2026-12-01 Compare update (user/team request): replace the three historical cards with one explicitly attributed Fraser Institute comparison. Published 2025 report / 2023–24 results; retain original Ontario ranks, label the matched local subset, and never invent ratings for unresolved schools. This supersedes the earlier no-ranking rule for this panel only. Profile, exact table, similarity, Explore and the math explainer retain their scope. See FRASER_COMPARISON.md.
+
 > 2026-11-30 用户确认的界面更新：暖白底色与深墨蓝 UI 取代旧白绿 UI；学校身份三色和橙—灰—紫增减色阶保持不变。R/theme.R 与 www/base.css 同步维护；旧 teal 变量名仅为兼容，不再表示实际绿色。地图时间轴支持播放、暂停、拖动和键盘选年，与左侧数据快照年份分开标注。以下旧 UI teal 描述以本条更新为准。
 
 # Ontario School Explorer：设计方向（项目级）
