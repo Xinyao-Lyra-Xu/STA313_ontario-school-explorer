@@ -26,6 +26,8 @@ compare_question <- function(badge, title) {
 compare_definition_notes <- function(r) {
   tagList(
     p(r$definition),
+    if (r$key %in% c("first_language_not_english", "new_to_canada_non_english"))
+      p("This indicator is defined relative to English, including at French-language schools. It does not measure proficiency in the school’s teaching language or the number needing language support."),
     p("City median: unweighted median of reported eligible schools, all languages."),
     p("Local position uses type-7 quartiles; boundary ties are in the middle half. Small or largely tied distributions are described without quartiles. A higher position does not necessarily mean a better school."),
     tags$a(href = r$source, target = "_blank", rel = "noopener", "Ontario Ministry of Education · definition/source"),
@@ -100,7 +102,7 @@ compare_matrix_ui <- function(model) {
     div(class = "profile-core", render_rows(core)),
     tags$details(class = "profile-extra compare-disclosure",
       tags$summary(sprintf("Student context and enrolment change (%d indicators)", length(extra))),
-      p(class = "hint", "Background information to help you ask about school supports. These percentages do not measure school quality."),
+      p(class = "hint", "Background information to help you ask about school supports. These percentages do not measure school quality. English-related indicators retain their English-based definitions at French-language schools; they are not language-proficiency scores."),
       render_rows(extra)))
 }
 
