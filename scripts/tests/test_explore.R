@@ -9,9 +9,9 @@ fresh_start()
 # City navigation is intentionally restricted; data eligibility remains unchanged.
 check("SEARCH-CITY","City is a non-searchable dropdown with ten supported cities",
  js("$('#f_muni option').length")==10 && isTRUE(js("!document.getElementById('f_muni').selectize")))
-check("SEARCH-TYPE","Provincial is absent from both type controls without deleting source rows",
+check("SEARCH-TYPE","Provincial is absent from the unified type filter without deleting source rows",
  !"Provincial" %in% unlist(js("$('#f_type option').map(function(){return this.value}).get()")) &&
- !"Provincial" %in% unlist(js("$('#list_type option').map(function(){return this.value}).get()")) && any(S$school_type=="Provincial"))
+ js("$('#list_type').length")==0 && any(S$school_type=="Provincial"))
 js("$('#school_query').val('aGiNcOuRt').trigger('input');null");idle(.5)
 check("SEARCH-NAME","case-insensitive partial name filters only the list, not map context",
  rows()==1 && grepl("Agincourt",js("$('.school-row .school-name').text()")) && mapstat()$n+missing_loc()==TOR)
@@ -168,9 +168,9 @@ set_sel('f_lang','All')
 hidden_id <- bp$near$school_id[bp$near$municipality %in% "Toronto" & bp$near$school_type=="Public"][1]
 js(sprintf("Shiny.setInputValue('probe_compare',%s,{priority:'event'});null",q(hidden_id)));idle(1)
 check("EX10","stale Public probe event is rejected under Catholic filter",js("$('.tray-chip-remove').length")==0)
-check("EX10","left type syncs visible list control",identical(js("$('#list_type').val()"),"Catholic"))
-js("$('#list_type').val('Public').trigger('change');null");idle(1)
-check("EX10","list control updates the single type state and nearby candidates",identical(js("$('#f_type').val()"),"Public") && identical(probe_ids(),bp$near$school_id[bp$near$school_type=="Public"]))
+check("EX10","school type has one filter entry point",js("$('#list_type').length")==0)
+set_sel("f_type","Public")
+check("EX10","unified type filter updates nearby candidates",identical(js("$('#f_type').val()"),"Public") && identical(probe_ids(),bp$near$school_id[bp$near$school_type=="Public"]))
 set_sel("f_type","All")
 js("document.querySelector('.probe-data-point').focus();null");idle(.5)
 check("EX10","keyboard preview shows school/value/year without selecting",grepl("2024",js("$('.probe-hover-value').text()")) && js("$('.tray-chip-remove').length")==0)

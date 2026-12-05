@@ -55,7 +55,10 @@ profile_strip <- function(row) {
   ctx <- row$context[is.finite(row$context$value), ]
   sel <- row$selected[is.finite(row$selected$value), ]
   ctx <- ctx[!ctx$school_id %in% sel$school_id, ]
-  vals <- c(row$context$value, if (!is.null(row$references)) row$references$value)
+  # Literacy reference denominators differ from school rates; retain sources in
+  # notes, but do not draw a benchmark that suggests a like-for-like gap.
+  refs <- if (row$key == "osslt") NULL else row$references
+  vals <- c(row$context$value, if (!is.null(refs)) refs$value)
   vals <- vals[is.finite(vals)]
   extent <- if (row$unit == "%") c(0, 100) else if (length(vals)) range(c(0, vals)) else c(0, 1)
   span <- max(diff(extent), 1); padded <- extent + c(-.045, .045) * span
@@ -78,9 +81,9 @@ profile_strip <- function(row) {
   tick <- function(v, dash, y0, y1) list(type = "line", x0 = v, x1 = v, y0 = y0, y1 = y1,
     line = list(color = THEME$reference, width = 1.5, dash = dash), layer = "below")
   if (is.finite(row$median)) shapes <- c(shapes, list(tick(row$median, "dash", -1.95, .95)))
-  if (!is.null(row$references)) for (i in seq_len(nrow(row$references))) {
-    if (is.finite(row$references$value[i])) shapes <- c(shapes,
-      list(tick(row$references$value[i], "solid", .9, 1.3)))
+  if (!is.null(refs)) for (i in seq_len(nrow(refs))) {
+    if (is.finite(refs$value[i])) shapes <- c(shapes,
+      list(tick(refs$value[i], if (refs$school_language[i] == "French") "dot" else "solid", .9, 1.3)))
   }
   base_layout(p, margin = list(l = 18, r = 18, t = 5, b = 30), shapes = shapes,
     xaxis = list(title = "", range = padded, tickfont = list(size = 12), zeroline = FALSE,
