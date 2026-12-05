@@ -256,10 +256,6 @@
   });
   $(document).on('input','#home_address',function(){cancelLocation();if(this.value.trim().length>=3 && this.value.trim().length<=200) locationDebounce=setTimeout(findHome,700);});
   $(document).on('change','#f_muni',cancelLocation);
-  function syncListType() { $('#list_type').val($('#f_type').val()); }
-  $(document).on('change','#f_type',syncListType);
-  $(document).on('change','#list_type',function(){ $('#f_type').val(this.value).trigger('change'); });
-  $(document).on('shiny:connected shiny:value',function(){setTimeout(syncListType,0);});
 
   // ---- Map/List toggle below 900px (task: switch between where and what on a phone).
   function showPanel(which) {

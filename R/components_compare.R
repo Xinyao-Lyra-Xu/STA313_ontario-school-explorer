@@ -26,7 +26,7 @@ compare_question <- function(badge, title) {
 compare_definition_notes <- function(r) {
   tagList(
     p(r$definition),
-    p("City median: unweighted median of reported eligible schools, all languages. Each row has its own scale; distances across rows cannot be added."),
+    p("City median: unweighted median of reported eligible schools, all languages."),
     p("Local position uses type-7 quartiles; boundary ties are in the middle half. Small or largely tied distributions are described without quartiles. A higher position does not necessarily mean a better school."),
     tags$a(href = r$source, target = "_blank", rel = "noopener", "Ontario Ministry of Education · definition/source"),
     if (!is.null(r$references) && nrow(r$references)) lapply(seq_len(nrow(r$references)), function(i) {
