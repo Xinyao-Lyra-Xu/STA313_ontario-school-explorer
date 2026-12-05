@@ -104,6 +104,9 @@
 .context-inspector { font-size:14px; margin:12px 0; }
 .context-detail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:16px 0; font-size:12px; }
 .context-detail strong { grid-column:1 / -1; }
+.context-detail > table { grid-column:1 / -1; width:100%; table-layout:fixed; }
+.context-detail > table th,.context-detail > table td { overflow-wrap:anywhere; }
+.context-detail > table th:first-child { width:65%; }
 .similar-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
 .similar-item { display:flex; align-items:center; justify-content:space-between; gap:16px; border:1px solid var(--card-border); border-radius:var(--radius-sm); padding:16px; }
 .similar-item p { font-size:12px; margin:4px 0 0; }
