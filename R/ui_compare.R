@@ -47,7 +47,7 @@ compare_view <- function() {
               span(class = "median-key",
                    "City school median · all languages"),
               span(class = "province-key",
-                   "Ontario reference · matching language and assessment")),
+                   "Ontario mathematics reference · English solid / French dotted")),
             uiOutput("profile_rows"),
             tags$details(
               class = "context-inspector",
