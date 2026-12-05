@@ -74,8 +74,8 @@ profile_strip <- function(row) {
     y = -.35 - (as.integer(sel$num) - 1) * .65, customdata = sel$school_id, meta = "sel",
     text = as.character(sel$num),
     textposition = "middle center",
-    textfont = list(size = 11, color = identity_text(sel$num), family = CH_FONT),
-    marker = numbered_marker(sel$num, 22), hovertext = paste0(sel$school_name, "<br>", sel$display, " · ", sel$position),
+    textfont = list(size = 12, color = identity_text(sel$num), family = CH_FONT),
+    marker = numbered_marker(sel$num, 24), hovertext = paste0(sel$school_name, "<br>", sel$display, " · ", sel$position),
     hovertemplate = "%{hovertext}<extra></extra>")
   shapes <- list()
   tick <- function(v, dash, y0, y1) list(type = "line", x0 = v, x1 = v, y0 = y0, y1 = y1,
