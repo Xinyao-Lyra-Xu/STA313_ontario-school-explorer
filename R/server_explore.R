@@ -294,11 +294,13 @@ explore_server <- function(input, output, session, state, data, scope) {
     key <- div(class = "list-key", `data-key` = paste(input$f_year, input$f_muni,
                          input$f_type, input$f_lang, paste(sort(input$f_sector), collapse = ","), input$school_query, sep = "|"))
     if (!nrow(d)) {
+      searching <- isTruthy(input$school_query) && nzchar(trimws(input$school_query))
       return(tagList(key, div(
         class = "empty-state",
-        p(class = "empty-title", "No schools match these filters."),
-        p("Try another school type or language, or reset the filters."),
-        tags$button(type = "button", class = "btn btn-reset js-reset-filters", "Reset filters"))))
+        p(class = "empty-title", if (searching) "No schools match this name and your current filters." else "No schools match these filters."),
+        p(if (searching) "Check the spelling or clear the search to see schools matching your current filters." else "Try another school type or language, or reset the filters."),
+        if (searching) tags$button(type = "button", class = "btn btn-reset js-clear-school-query", "Clear search")
+        else tags$button(type = "button", class = "btn btn-reset js-reset-filters", "Reset filters"))))
     }
     num <- match(d$school_id, sel)
     ord <- if (identical(input$sort_by, "enrolment")) {
