@@ -424,9 +424,6 @@
   $(document).on("click", ".js-go-compare", function () {
     if (!this.disabled) send("go_compare", Date.now());
   });
-  $(document).on("click", ".js-clear-school-query", function () {
-    $("#school_query").val("").trigger("input").trigger("change").focus();
-  });
   $(document).on("click", ".js-reset-filters", function () {
     send("reset_filters_empty", Date.now());
   });

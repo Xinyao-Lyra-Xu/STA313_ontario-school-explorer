@@ -45,7 +45,6 @@ compare_reporting_notes <- function(r) {
 
 compare_row_notes <- function(r) {
   tagList(
-    p(class = "hint", "Position labels compare reporting city schools in this record year, regardless of map filters. They are not school-quality ranks."),
     p(class = "profile-coverage", sprintf("%d of %d city schools report this measure · %d unavailable", r$n, r$total, r$total - r$n)),
     tags$details(tags$summary("Definition, reporting details and sources"), compare_reporting_notes(r)))
 }
@@ -112,8 +111,7 @@ compare_table_ui <- function(model) {
       tags$caption(paste(
         "Exact profile values ·", model$city,
         "· record", year_label(model$year),
-        "· percentages displayed to one decimal where needed.",
-        "Position labels describe reporting city schools, not school-quality ranks."
+        "· percentages displayed to one decimal where needed"
       )),
 
       tags$thead(
@@ -269,8 +267,7 @@ compare_print_ui <- function(model, data) {
       tags$th(scope="col",compare_badge(i),model$schools$school_name[i])))),
       tags$tbody(lapply(model$rows,function(r)tags$tr(tags$th(scope="row",r$label),
         lapply(r$selected$display,function(v)tags$td(v)))))),
-    div(style = paste0("--print-school-count:", nrow(model$schools), ";"),
-      compare_questions_ui(model,data,compact=TRUE)),
+    compare_questions_ui(model,data,compact=TRUE),
     p(class="print-caveats","Missing is not zero. Enrolment is rounded, all grades; SP means fewer than 50, not published. Change uses the immediately preceding year only. Population percentages are rounded; fewer than 10 represented individuals are suppressed; 0/100 may be rounded. Low-income context estimates pupils’ home-postcode areas, not individual family income or the school neighbourhood. Current 2024–25 metadata cite 2021 Census; archived definitions cite 2016."),
     p(class="print-caveats","School literacy is first-attempt OSSLT / French TPCL; provincial first-time-eligible-writer reference has a different denominator. Assessment trends start in 2021–22; historical Academic/Applied results stay separate. 2019–20 and 2020–21 records repeat 2018–19 assessments. Confirm admission and program availability directly."),
     p(class="print-caveats","Sources: Ontario Ministry of Education, School Information and Student Demographics (data.ontario.ca); ministry glossary; SHSM list where listed. Source snapshot accessed 28 November 2026. Full definitions and source links are available in the comparison’s exact table."))
