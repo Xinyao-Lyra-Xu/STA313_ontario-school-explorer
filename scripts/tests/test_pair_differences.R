@@ -19,3 +19,20 @@ stopifnot(
   length(compare_pair_differences(row(60))) == 0L
 )
 cat('Pair differences: passed\n')
+
+assessment <- function(languages = c('English', 'English'), periods = c('2024-2025', '2024-2025')) {
+  r <- row(c(60, 70)); r$group <- 'Results'
+  r$selected$school_language <- languages
+  r$selected$assessment_period <- periods
+  r
+}
+stopifnot(
+  grepl('10 percentage points', compare_pair_differences(assessment())),
+  grepl('no direct gap', compare_pair_differences(assessment(c('English', 'French')))),
+  grepl('no direct gap', compare_pair_differences(assessment(c('English', NA_character_)))),
+  grepl('no direct gap', compare_pair_differences(assessment(periods = c('2023-2024', '2024-2025')))),
+  grepl('no direct gap', compare_pair_differences(assessment(periods = c('2024-2025', NA_character_)))),
+  grepl('recent assessment', compare_difference_question('math', row(c(NA_real_, 70))$selected)),
+  grepl('current enrolment', compare_difference_question('enrolment', row(c(NA_real_, 70), 'students')$selected))
+)
+cat('Assessment comparability and missing-data questions: passed\n')

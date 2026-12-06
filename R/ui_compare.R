@@ -32,7 +32,7 @@ compare_view <- function() {
 
       div(class = "panel differences-panel",
           compare_question("Start here", "Differences to discuss"),
-          p(class = "hint", "Each comparison uses the same measure and period. Percentage-point gaps compare reported percentages: 70% versus 60% is 10 percentage points. Published values are rounded; these differences do not establish school quality or predict your child’s results."),
+          p(class = "hint", "Assessment gaps are shown only for matching languages and periods. Percentage-point gaps compare reported percentages: 70% versus 60% is 10 percentage points. Published values are rounded; these differences do not establish school quality or predict your child’s results."),
           uiOutput("compare_differences"),
           p(class = "hint", "Use the profiles below for exact values, city context and sources. Bring the questions to an open house; the printable sheet is under Questions to ask at an open house.")),
 

@@ -91,6 +91,18 @@ compare_pair_differences <- function(r) {
     names <- paste(a$school_name, "vs", b$school_name)
     if (!is.finite(a$value) || !is.finite(b$value))
       return(paste0(names, ": difference unavailable (one or both values are unavailable)."))
+    if (identical(r$group, "Results")) {
+      # English/French assessments are distinct instruments; do not summarise
+      # their published percentages as a directly comparable achievement gap.
+      languages <- c(a$school_language, b$school_language)
+      periods <- c(a$assessment_period, b$assessment_period)
+      if (length(languages) != 2L || anyNA(languages) ||
+          any(!nzchar(languages)) || length(unique(languages)) != 1L)
+        return(paste0(names, ": no direct gap — assessment languages differ or are unknown."))
+      if (length(periods) != 2L || anyNA(periods) ||
+          any(!nzchar(periods)) || length(unique(periods)) != 1L)
+        return(paste0(names, ": no direct gap — assessment periods differ or are unknown."))
+    }
     # Display precision matches compare_value(); avoid claiming a gap hidden by rounding.
     delta <- round(b$value, if (r$unit == "students") 0 else 1) -
       round(a$value, if (r$unit == "students") 0 else 1)
@@ -102,7 +114,10 @@ compare_pair_differences <- function(r) {
   })
 }
 
-compare_difference_question <- function(key) {
+compare_difference_question <- function(key, selected) {
+  if (any(!is.finite(selected$value))) return(if (key == "enrolment")
+    "What current enrolment, class-size and course-availability information can families review?" else
+    "Which recent assessment results and participation information can families review, and what learning supports are available?")
   switch(key,
     enrolment = "How does current enrolment affect class sizes, course availability and the Grade 8–9 transition?",
     osslt = "What literacy supports are available, and which students are included in these first-attempt results?",
