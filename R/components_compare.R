@@ -26,9 +26,7 @@ compare_question <- function(badge, title) {
 compare_definition_notes <- function(r) {
   tagList(
     p(r$definition),
-    if (r$key %in% c("first_language_not_english", "new_to_canada_non_english"))
-      p("This indicator is defined relative to English, including at French-language schools. It does not measure proficiency in the school’s teaching language or the number needing language support."),
-    p("City median: unweighted median of reported eligible schools, all languages."),
+    p("City median: unweighted median of reported eligible schools, all languages. Each row has its own scale; distances across rows cannot be added."),
     p("Local position uses type-7 quartiles; boundary ties are in the middle half. Small or largely tied distributions are described without quartiles. A higher position does not necessarily mean a better school."),
     tags$a(href = r$source, target = "_blank", rel = "noopener", "Ontario Ministry of Education · definition/source"),
     if (!is.null(r$references) && nrow(r$references)) lapply(seq_len(nrow(r$references)), function(i) {
@@ -81,9 +79,9 @@ compare_matrix_ui <- function(model) {
     tagList(lapply(rows, function(r) {
         div(class = "profile-row", `data-measure` = r$key,
           div(class = "profile-label", h4(r$label), p(paste(r$unit, "·", r$period))),
-          div(class = "profile-distribution", plotlyOutput(paste0("profile_", r$key), height = "180px"),
-            if (r$key != "osslt" && !is.null(r$references) && nrow(r$references)) p(class = "profile-reference-label",
-              paste(paste0("Ontario · ", r$references$school_language, " · ", year_label(r$references$assessment_period), ": ", r$references$value, "% (", ifelse(r$references$school_language == "French", "dotted", "solid"), " line)"), collapse = " / "))),
+          div(class = "profile-distribution", plotlyOutput(paste0("profile_", r$key), height = "140px"),
+            if (!is.null(r$references) && nrow(r$references)) p(class = "profile-reference-label",
+              paste(paste0("Ontario · ", r$references$school_language, " · ", year_label(r$references$assessment_period), ": ", r$references$value, "%"), collapse = " / "))),
           div(class = "profile-values", lapply(seq_len(nrow(r$selected)), function(i) {
             s <- r$selected[i, ]
             div(class = "profile-value compare-linked", tabindex = "0", `data-id` = s$school_id,
@@ -91,10 +89,7 @@ compare_matrix_ui <- function(model) {
                 compare_badge(s$num), div(strong(compare_cell_label(s)),
                   if (is.finite(s$value[1])) span(s$position)))
           })),
-          div(class = "profile-foot",
-            if (r$key == "osslt") p(class = "hint", "School and Ontario literacy figures use different student groups. No Ontario benchmark line is drawn; the city median compares reported school rates."),
-            if (r$key == "enrolment" || r$group == "Results") compare_row_differences_ui(r),
-            compare_row_notes(r)))
+          div(class = "profile-foot", compare_row_notes(r)))
     }))
   }
   core <- Filter(function(r) r$key == "enrolment" || r$group == "Results", model$rows)
@@ -103,32 +98,8 @@ compare_matrix_ui <- function(model) {
     div(class = "profile-core", render_rows(core)),
     tags$details(class = "profile-extra compare-disclosure",
       tags$summary(sprintf("Student context and enrolment change (%d indicators)", length(extra))),
-      p(class = "hint", "Background information to help you ask about school supports. These percentages do not measure school quality. English-related indicators retain their English-based definitions at French-language schools; they are not language-proficiency scores."),
+      p(class = "hint", "Background information to help you ask about school supports. These percentages do not measure school quality."),
       render_rows(extra)))
-}
-
-# Shared content for Profile, Exact table and the open-house print sheet.
-compare_row_differences_ui <- function(r, print = FALSE) {
-  if (nrow(r$selected) < 2L) return(NULL)
-  short <- r
-  short$selected$school_name <- paste("School", r$selected$num)
-  gaps <- compare_pair_differences(short)
-  pairs <- utils::combn(seq_len(nrow(r$selected)), 2L)
-  content <- tagList(
-    tags$ul(class = "difference-pairs", lapply(seq_along(gaps), function(i) {
-      tags$li(div(class = "difference-identities", lapply(pairs[, i], function(j) {
-        s <- r$selected[j, ]
-        span(class = if (print) "difference-identity" else "difference-identity compare-linked",
-          tabindex = if (!print) "0" else NULL, `data-id` = s$school_id,
-          `aria-label` = paste("School", s$num, s$school_name), title = s$school_name,
-          compare_badge(s$num), span(s$school_name))
-      })), p(gaps[i]))
-    })),
-    p(class = "difference-ask", strong("Ask the school: "),
-      compare_difference_question(r$key, r$selected)))
-  if (print) div(class = "print-difference", h3(r$label),
-    p(class = "difference-period", r$period), content) else
-    tags$details(class = "row-differences", tags$summary("Differences and questions"), content)
 }
 
 compare_table_ui <- function(model) {
@@ -140,8 +111,7 @@ compare_table_ui <- function(model) {
       tags$caption(paste(
         "Exact profile values ·", model$city,
         "· record", year_label(model$year),
-        "· percentages displayed to one decimal where needed.",
-        "Position labels describe reporting city schools, not school-quality ranks."
+        "· percentages displayed to one decimal where needed"
       )),
 
       tags$thead(
@@ -221,7 +191,6 @@ compare_table_ui <- function(model) {
                   r$n, r$total
                 )
               ),
-              if (r$key == "enrolment" || r$group == "Results") compare_row_differences_ui(r),
               tags$details(
                 tags$summary("Reporting details and sources"),
                 compare_reporting_notes(r)
@@ -265,9 +234,7 @@ compare_trend_notes <- function(series, model) {
 
 compare_similar_ui <- function(result, selected, model, definitions) {
   tagList(p(sprintf("%d of %d city schools have all eight inputs; %d excluded for missing inputs or nonpositive enrolment/baseline.",result$complete,result$total,result$excluded)),
-    p(class = "hint", "Smaller profile distances mean more similar profiles in this city and year. Distances are not kilometres and should not be compared across cities or years."),
-    p(strong("Similar is not better or worse.")," Similarity uses school size, enrolment change, student background and assessment results, not admission eligibility or school quality."),
-    p(class = "hint", "Only schools with all eight inputs, including a published 2019–20 enrolment baseline, are included. English- and French-language schools may appear together."),
+    p(strong("Similar is not better or worse.")," This describes profiles, not admission eligibility or school quality."),
     tags$details(tags$summary("How these schools are found · eight inputs and limitations"),
       p("Same city and selected record year. Inputs: log(total enrolment), percentage change from 2019–20, first language other than English, new to Canada from a non-English-speaking country, special education, low-income context, Grade 9 mathematics and literacy (OSSLT / TPCL)."),
       p("The change compares two endpoints, not continuous annual growth. Missing baseline or endpoint is not filled; this differs from the profile's immediately preceding-year change. All eight values are required."),
@@ -294,18 +261,13 @@ compare_questions_ui <- function(model, data, compact = FALSE) {
 }
 
 compare_print_ui <- function(model, data) {
-  tagList(h1("Our school comparison · open-house notes"),p(paste(model$city,"· record",year_label(model$year),"· School profiles and open-house questions")),
+  tagList(h1("Our school comparison · open-house notes"),p(paste(model$city,"· record",year_label(model$year),"· Context, not ranking")),
     if(model$year %in% c("2019-2020","2020-2021")) p("All assessment rows below: 2018–19 results repeated in this record; no new assessment. Academic and Applied are separate groups."),
     tags$table(class="print-profile",tags$thead(tags$tr(tags$th(scope="col","Measure"),lapply(seq_len(nrow(model$schools)),function(i)
       tags$th(scope="col",compare_badge(i),model$schools$school_name[i])))),
-      tags$tbody(lapply(model$rows,function(r)tags$tr(tags$th(scope="row",r$label, tags$br(), tags$small(paste(r$unit, r$period, sep = " · "))),
+      tags$tbody(lapply(model$rows,function(r)tags$tr(tags$th(scope="row",r$label),
         lapply(r$selected$display,function(v)tags$td(v)))))),
-    h2("Differences and questions"),
-    p(class = "print-caveats", "Differences use rounded published values. Assessment gaps require matching languages and periods. Percentage differences are in percentage points; they do not establish school quality or predict an individual result."),
-    lapply(Filter(function(r) r$key == "enrolment" || r$group == "Results", model$rows),
-      compare_row_differences_ui, print = TRUE),
-    div(style = paste0("--print-school-count:", nrow(model$schools), ";"),
-      compare_questions_ui(model,data,compact=TRUE)),
+    compare_questions_ui(model,data,compact=TRUE),
     p(class="print-caveats","Missing is not zero. Enrolment is rounded, all grades; SP means fewer than 50, not published. Change uses the immediately preceding year only. Population percentages are rounded; fewer than 10 represented individuals are suppressed; 0/100 may be rounded. Low-income context estimates pupils’ home-postcode areas, not individual family income or the school neighbourhood. Current 2024–25 metadata cite 2021 Census; archived definitions cite 2016."),
     p(class="print-caveats","School literacy is first-attempt OSSLT / French TPCL; provincial first-time-eligible-writer reference has a different denominator. Assessment trends start in 2021–22; historical Academic/Applied results stay separate. 2019–20 and 2020–21 records repeat 2018–19 assessments. Confirm admission and program availability directly."),
     p(class="print-caveats","Sources: Ontario Ministry of Education, School Information and Student Demographics (data.ontario.ca); ministry glossary; SHSM list where listed. Source snapshot accessed 28 November 2026. Full definitions and source links are available in the comparison’s exact table."))

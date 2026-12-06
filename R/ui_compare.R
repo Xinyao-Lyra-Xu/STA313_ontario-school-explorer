@@ -32,8 +32,7 @@ compare_view <- function() {
 
       div(class = "panel profile-panel",
           compare_question("Compare", "School size and assessment results"),
-          p("Compare your selected schools with all eligible city schools, regardless of map filters. Student background and enrolment change are available below."),
-          p(class = "hint", "Open Differences and questions beneath a measure to see pairwise gaps and a question to bring to an open house. Percentages differ in percentage points; 70% versus 60% is 10 points. Rounded results describe cohorts, not school quality or your child’s future results."),
+          p("Compare your selected schools with all eligible city schools, regardless of map filters. Each row has its own scale. Student background and enrolment change are available below."),
           radioButtons(
             "profile_mode",
             "View profile as",
@@ -42,13 +41,12 @@ compare_view <- function() {
           ),
           conditionalPanel(
             "input.profile_mode === 'profile'",
-            p(class = "hint", "Each row has its own scale. Compare schools within a row; do not add distances across different measures. Position labels describe reporting city schools, not school-quality ranks."),
             div(class = "profile-legend",
               span("● Other city schools"),
               span(class = "median-key",
                    "City school median · all languages"),
               span(class = "province-key",
-                   "Ontario mathematics reference · English solid / French dotted")),
+                   "Ontario reference · matching language and assessment")),
             uiOutput("profile_rows"),
             tags$details(
               class = "context-inspector",
@@ -57,7 +55,6 @@ compare_view <- function() {
               uiOutput("context_detail"))),
           conditionalPanel(
             "input.profile_mode === 'table'",
-            p(class = "hint", "Read each measure with its unit and period. Missing values are not zero. These measures are not combined into an overall school score."),
             uiOutput("profile_table")
           ),
           actionLink("math_story", "Assessment periods: why older mathematics results are separate")),

@@ -80,54 +80,6 @@ compare_profile <- function(data, city, year, ids, definitions) {
   list(city = city, year = year, schools = sel, rows = rows)
 }
 
-# Compare within a measure only. Every pair keeps its identities, unit and period;
-# missing endpoints are never replaced by zero or silently dropped.
-compare_pair_differences <- function(r) {
-  s <- r$selected
-  if (nrow(s) < 2L) return(character())
-  pairs <- utils::combn(seq_len(nrow(s)), 2L)
-  apply(pairs, 2L, function(pair) {
-    a <- s[pair[1], ]; b <- s[pair[2], ]
-    names <- paste(a$school_name, "vs", b$school_name)
-    if (!is.finite(a$value) || !is.finite(b$value))
-      return(paste0(names, ": difference unavailable (one or both values are unavailable)."))
-    if (identical(r$group, "Results")) {
-      # English/French assessments are distinct instruments; do not summarise
-      # their published percentages as a directly comparable achievement gap.
-      languages <- c(a$school_language, b$school_language)
-      periods <- c(a$assessment_period, b$assessment_period)
-      if (length(languages) != 2L || anyNA(languages) ||
-          any(!nzchar(languages)) || length(unique(languages)) != 1L)
-        return(paste0(names, ": no direct gap — assessment languages differ or are unknown."))
-      if (length(periods) != 2L || anyNA(periods) ||
-          any(!nzchar(periods)) || length(unique(periods)) != 1L)
-        return(paste0(names, ": no direct gap — assessment periods differ or are unknown."))
-    }
-    # Display precision matches compare_value(); avoid claiming a gap hidden by rounding.
-    delta <- round(b$value, if (r$unit == "students") 0 else 1) -
-      round(a$value, if (r$unit == "students") 0 else 1)
-    if (abs(delta) < 1e-8) return(paste0(names, ": same published value at displayed precision."))
-    unit <- if (r$unit == "students") "students" else "percentage points"
-    paste0(b$school_name, ": ", format(round(abs(delta), 1), trim = TRUE,
-      scientific = FALSE, big.mark = ","), " ", unit,
-      if (delta > 0) " higher than " else " lower than ", a$school_name, ".")
-  })
-}
-
-compare_difference_question <- function(key, selected) {
-  if (any(!is.finite(selected$value))) return(if (key == "enrolment")
-    "What current enrolment, class-size and course-availability information can families review?" else
-    "Which recent assessment results and participation information can families review, and what learning supports are available?")
-  displayed <- round(selected$value, if (key == "enrolment") 0 else 1)
-  if (length(displayed) > 1L && length(unique(displayed)) == 1L) return(if (key == "enrolment")
-    "Published enrolments are equal at displayed precision. How do class sizes and course availability differ?" else
-    "Published percentages are equal at displayed precision. What learning supports and participation context should families compare beyond these results?")
-  switch(key,
-    enrolment = "How does current enrolment affect class sizes, course availability and the Grade 8–9 transition?",
-    osslt = "What literacy supports are available, and which students are included in these first-attempt results?",
-    "What Grade 9 mathematics supports are available, and what participation and cohort context should families consider?")
-}
-
 compare_similar <- function(data, municipality, year, anchor) {
   d <- data$schools[data$schools$municipality %in% municipality & data$schools$year == year, ]
   unavailable <- function(reason) list(ok = FALSE, reason = reason, total = nrow(d), complete = 0, excluded = nrow(d))
@@ -320,13 +272,10 @@ compare_server <- function(input, output, session, state, data, scope) {
     req(input$context_school)
     m <- profile()
     div(class='context-detail', strong(scope$name_of(input$context_school)),
-      tags$table(class = 'compare-table',
-        tags$thead(tags$tr(tags$th(scope = 'col', 'Measure / period'), tags$th(scope = 'col', 'Value'))),
-        tags$tbody(lapply(m$rows,function(r) {
+      lapply(m$rows,function(r) {
         s <- r$context[r$context$school_id==input$context_school, ]
-        if(nrow(s)) tags$tr(tags$th(scope = 'row', r$label, tags$br(), tags$small(r$period)),
-          tags$td(compare_value(s$value, s$status, r$unit)))
-      }))))
+        if(nrow(s)) span(paste0(r$label, ': ', compare_value(s$value,s$status,r$unit), ' · ',r$period))
+      }))
   })
   rankings <- load_fraser_rankings()
   fraser <- reactive({

@@ -104,9 +104,6 @@
 .context-inspector { font-size:14px; margin:12px 0; }
 .context-detail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:16px 0; font-size:12px; }
 .context-detail strong { grid-column:1 / -1; }
-.context-detail > table { grid-column:1 / -1; width:100%; table-layout:fixed; }
-.context-detail > table th,.context-detail > table td { overflow-wrap:anywhere; }
-.context-detail > table th:first-child { width:65%; }
 .similar-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
 .similar-item { display:flex; align-items:center; justify-content:space-between; gap:16px; border:1px solid var(--card-border); border-radius:var(--radius-sm); padding:16px; }
 .similar-item p { font-size:12px; margin:4px 0 0; }
@@ -141,7 +138,7 @@
   .print-profile th,.print-profile td { padding:4pt; border-bottom:1px solid var(--muted); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
   .print-profile th:first-child { width:28%; }
   .compare-print-only .compare-badge { width:22px; height:22px; flex-basis:22px; }
-  .compare-print-only .question-grid { display:grid; grid-template-columns:repeat(var(--print-school-count, 3),minmax(0,1fr)); gap:12pt; margin:12pt 0; }
+  .compare-print-only .question-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12pt; margin:12pt 0; }
   .compare-print-only h3 { font-size:10pt; }
   .compare-print-only li { font-size:9pt; line-height:1.3; margin:6pt 0; }
   .print-caveats { font-size:8pt; line-height:1.3; margin:6pt 0; }
@@ -262,20 +259,3 @@
 .fraser-period { font-weight: 600; margin-bottom: 4px; }
 .fraser-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px;
   overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-
-/* Measure-level disclosures keep the charts first; print expands the same content. */
-.row-differences { margin:10px 0; }
-.difference-pairs { padding-left:20px; margin:12px 0; }
-.difference-pairs li { margin-bottom:12px; font-variant-numeric:tabular-nums; }
-.difference-identities { display:flex; flex-wrap:wrap; gap:8px 16px; }
-.difference-identity { display:inline-flex; align-items:center; gap:6px; min-width:0; overflow-wrap:anywhere; }
-.difference-identity .compare-badge { width:24px; height:24px; flex:0 0 24px; }
-.difference-identity:focus-visible { outline:2px solid var(--btn); outline-offset:3px; }
-.difference-pairs p { margin:6px 0; }
-.difference-ask { margin:8px 0; }
-.difference-period { color:var(--muted); font-size:13px; }
-@media print {
-  .print-difference { break-inside:avoid; margin:10pt 0; }
-  .print-difference h3 { margin-bottom:4pt; }
-  .print-difference p { margin:3pt 0; }
-}
