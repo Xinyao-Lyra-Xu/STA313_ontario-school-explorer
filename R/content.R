@@ -51,12 +51,12 @@ how_to_strip <- function() {
       div(class = "howto-intro",
           p(class = "howto-lead", "How to use"),
           p("For families of students starting Grade 9: find the secondary schools in a",
-            "city and compare a few side by side. School profiles provide context; the separate Fraser report panel shows a published third-party academic rating. Confirm school boundaries, program entry and admission eligibility with the board."),
+            "city and compare a few side by side. School profiles provide context; the separate Fraser report panel shows a published third-party academic rating."),
           tags$a(href = "#", class = "js-about-data howto-about", "About the data")),
       step(1, "Choose a city",
            "Narrow the results by school type, language or data year if you like."),
       step(2, "Click a school on the map or list",
-           "Its details open on the map. Viewing a school does not add it to the comparison."),
+           "Its details appear below the map. Viewing a school does not add it to the comparison."),
       step(3, "Add 2–3 schools with “+ Compare”",
            "Then press Compare to see school size, Grade 9 math and Grade 10 literacy side by side."))
 }

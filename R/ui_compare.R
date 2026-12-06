@@ -33,7 +33,6 @@ compare_view <- function() {
       div(class = "panel profile-panel",
           compare_question("Compare", "School size and assessment results"),
           p("Compare your selected schools with all eligible city schools, regardless of map filters. Student background and enrolment change are available below."),
-          p(class = "hint", "Open Differences and questions beneath a measure to see pairwise gaps and a question to bring to an open house. Percentages differ in percentage points; 70% versus 60% is 10 points. Rounded results describe cohorts, not school quality or your child’s future results."),
           radioButtons(
             "profile_mode",
             "View profile as",
