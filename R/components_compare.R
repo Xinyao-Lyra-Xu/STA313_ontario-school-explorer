@@ -106,6 +106,16 @@ compare_matrix_ui <- function(model) {
       render_rows(extra)))
 }
 
+compare_differences_ui <- function(model) {
+  rows <- Filter(function(r) r$key == "enrolment" || r$group == "Results", model$rows)
+  div(class = "difference-grid", lapply(rows, function(r) {
+    div(class = "difference-card", `data-measure` = r$key,
+      h3(r$label), p(class = "difference-period", r$period),
+      tags$ul(lapply(compare_pair_differences(r), tags$li)),
+      p(class = "difference-ask", strong("Ask the school: "), compare_difference_question(r$key)))
+  }))
+}
+
 compare_table_ui <- function(model) {
   div(
     class = "compare-table-wrap",

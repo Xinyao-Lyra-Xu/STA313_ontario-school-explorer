@@ -80,6 +80,35 @@ compare_profile <- function(data, city, year, ids, definitions) {
   list(city = city, year = year, schools = sel, rows = rows)
 }
 
+# Compare within a measure only. Every pair keeps its identities, unit and period;
+# missing endpoints are never replaced by zero or silently dropped.
+compare_pair_differences <- function(r) {
+  s <- r$selected
+  if (nrow(s) < 2L) return(character())
+  pairs <- utils::combn(seq_len(nrow(s)), 2L)
+  apply(pairs, 2L, function(pair) {
+    a <- s[pair[1], ]; b <- s[pair[2], ]
+    names <- paste(a$school_name, "vs", b$school_name)
+    if (!is.finite(a$value) || !is.finite(b$value))
+      return(paste0(names, ": difference unavailable (one or both values are unavailable)."))
+    # Display precision matches compare_value(); avoid claiming a gap hidden by rounding.
+    delta <- round(b$value, if (r$unit == "students") 0 else 1) -
+      round(a$value, if (r$unit == "students") 0 else 1)
+    if (abs(delta) < 1e-8) return(paste0(names, ": same published value at displayed precision."))
+    unit <- if (r$unit == "students") "students" else "percentage points"
+    paste0(b$school_name, ": ", format(round(abs(delta), 1), trim = TRUE,
+      scientific = FALSE, big.mark = ","), " ", unit,
+      if (delta > 0) " higher than " else " lower than ", a$school_name, ".")
+  })
+}
+
+compare_difference_question <- function(key) {
+  switch(key,
+    enrolment = "How does current enrolment affect class sizes, course availability and the Grade 8–9 transition?",
+    osslt = "What literacy supports are available, and which students are included in these first-attempt results?",
+    "What Grade 9 mathematics supports are available, and what participation and cohort context should families consider?")
+}
+
 compare_similar <- function(data, municipality, year, anchor) {
   d <- data$schools[data$schools$municipality %in% municipality & data$schools$year == year, ]
   unavailable <- function(reason) list(ok = FALSE, reason = reason, total = nrow(d), complete = 0, excluded = nrow(d))
@@ -255,6 +284,7 @@ compare_server <- function(input, output, session, state, data, scope) {
       format(min(v), big.mark=','), '–', format(max(v), big.mark=','),
       ' students. City school median: ', format(r$median, big.mark=','), '.')
   })
+  output$compare_differences <- renderUI(compare_differences_ui(profile()))
   output$profile_rows <- renderUI(compare_matrix_ui(profile()))
   output$profile_table <- renderUI(compare_table_ui(profile()))
   for (key in c('enrolment','enrolment_change',names(POPULATION_MEASURES),'math','math_academic','math_applied','osslt')) local({

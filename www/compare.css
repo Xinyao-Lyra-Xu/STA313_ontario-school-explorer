@@ -262,3 +262,12 @@
 .fraser-period { font-weight: 600; margin-bottom: 4px; }
 .fraser-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px;
   overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* Side-by-side factual gaps, with the next practical question kept nearby. */
+.difference-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px; }
+.difference-card { padding:16px; border:1px solid var(--card-border); border-radius:10px; background:var(--page); min-width:0; overflow-wrap:anywhere; }
+.difference-card h3 { margin:0 0 6px; font-size:18px; }
+.difference-period { color:var(--muted); font-size:13px; }
+.difference-card ul { padding-left:20px; }
+.difference-card li { margin-bottom:8px; font-variant-numeric:tabular-nums; }
+.difference-ask { border-top:1px solid var(--card-border); padding-top:12px; margin-bottom:0; }
