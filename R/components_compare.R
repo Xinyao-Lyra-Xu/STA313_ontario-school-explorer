@@ -81,7 +81,7 @@ compare_matrix_ui <- function(model) {
     tagList(lapply(rows, function(r) {
         div(class = "profile-row", `data-measure` = r$key,
           div(class = "profile-label", h4(r$label), p(paste(r$unit, "·", r$period))),
-          div(class = "profile-distribution", plotlyOutput(paste0("profile_", r$key), height = "140px"),
+          div(class = "profile-distribution", plotlyOutput(paste0("profile_", r$key), height = "180px"),
             if (r$key != "osslt" && !is.null(r$references) && nrow(r$references)) p(class = "profile-reference-label",
               paste(paste0("Ontario · ", r$references$school_language, " · ", year_label(r$references$assessment_period), ": ", r$references$value, "% (", ifelse(r$references$school_language == "French", "dotted", "solid"), " line)"), collapse = " / "))),
           div(class = "profile-values", lapply(seq_len(nrow(r$selected)), function(i) {
