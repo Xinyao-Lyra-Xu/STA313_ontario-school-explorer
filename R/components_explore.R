@@ -113,7 +113,7 @@ enrol_sparkline <- function(v, years, w = 120, h = 28, cls = "spark") {
   dots <- vapply(unique(c(alone, last)), function(i)
     sprintf('<circle class="spark-dot" cx="%.1f" cy="%.1f" r="2"/>', x[i], y[i]), "")
   gaps <- sum(!ok)
-  aria <- sprintf("Enrolment %s to %s: reported values ranged from %s to %s students%s", year_label(years[1]), year_label(years[n]),
+  aria <- sprintf("Enrolment %s to %s: %s to %s students%s", year_label(years[1]), year_label(years[n]),
                   fmt_int(min(v[ok])), fmt_int(max(v[ok])),
                   if (gaps) sprintf("; no published figure for %d %s", gaps, if (gaps == 1) "year" else "years") else "")
   sprintf(paste0('<svg class="%s" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="%s">',

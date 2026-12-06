@@ -272,13 +272,10 @@ compare_server <- function(input, output, session, state, data, scope) {
     req(input$context_school)
     m <- profile()
     div(class='context-detail', strong(scope$name_of(input$context_school)),
-      tags$table(class = 'compare-table',
-        tags$thead(tags$tr(tags$th(scope = 'col', 'Measure / period'), tags$th(scope = 'col', 'Value'))),
-        tags$tbody(lapply(m$rows,function(r) {
+      lapply(m$rows,function(r) {
         s <- r$context[r$context$school_id==input$context_school, ]
-        if(nrow(s)) tags$tr(tags$th(scope = 'row', r$label, tags$br(), tags$small(r$period)),
-          tags$td(compare_value(s$value, s$status, r$unit)))
-      }))))
+        if(nrow(s)) span(paste0(r$label, ': ', compare_value(s$value,s$status,r$unit), ' · ',r$period))
+      }))
   })
   rankings <- load_fraser_rankings()
   fraser <- reactive({

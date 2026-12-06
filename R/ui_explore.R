@@ -25,7 +25,7 @@ explore_view <- function(data) {
     tags$details(class = "howto-wrap",
                  tags$summary(class = "howto-summary",
                               span(class = "howto-summary-lead", "How to use"),
-                              span("Choose a city, find a school on the map or by name, then add 2–3 schools with “+ Compare”. We do not create an overall school score.")),
+                              span("Choose a city, find a school on the map or by name, then add 2–3 schools with “+ Compare”. Not a ranking.")),
                  how_to_strip()),
 
     div(class = "explore-grid",
@@ -84,7 +84,7 @@ explore_view <- function(data) {
                 # 1b Map, with the details card docked on it ----------------------------
                 div(class = "panel panel-map",
                     div(class = "panel-head",
-                        h3(class = "section-title", span(class = "question-badge", "Q1"), "Which schools are nearby?"),
+                        h3(class = "section-title", span(class = "question-badge", "Q1"), "Which schools are realistic options?"),
                         div(class = "home-controls",
                             actionButton("home_centre", "Home at map centre", class = "btn-small",
                                          title = "Set your home pin at the centre of the map (keyboard alternative to clicking the map)"),
@@ -128,6 +128,8 @@ explore_view <- function(data) {
                                                     "Enrolment (high → low)" = "enrolment"),
                                         selected = "selected", selectize = FALSE, width = "auto"))),
                     p(class = "hint", "Click a school name for details. Use + Compare to select 2–3 schools."),
+                    div(class="list-type-control", tags$label(`for`="list_type", "School type in this list"),
+                      tags$select(id="list_type",class="form-select",lapply(c("All",types),function(t)tags$option(value=t,t)))),
                     textInput("school_query", "Find a school by name", placeholder = "e.g. Agincourt or York Mills"),
                     div(class = "list-columns",
                         span(class = "col-name", "School"),
