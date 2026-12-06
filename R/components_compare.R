@@ -47,7 +47,6 @@ compare_reporting_notes <- function(r) {
 
 compare_row_notes <- function(r) {
   tagList(
-    p(class = "hint", "Position labels compare reporting city schools in this record year, regardless of map filters. They are not school-quality ranks."),
     p(class = "profile-coverage", sprintf("%d of %d city schools report this measure · %d unavailable", r$n, r$total, r$total - r$n)),
     tags$details(tags$summary("Definition, reporting details and sources"), compare_reporting_notes(r)))
 }
@@ -240,6 +239,7 @@ compare_trend_notes <- function(series, model) {
 
 compare_similar_ui <- function(result, selected, model, definitions) {
   tagList(p(sprintf("%d of %d city schools have all eight inputs; %d excluded for missing inputs or nonpositive enrolment/baseline.",result$complete,result$total,result$excluded)),
+    p(class = "hint", "Smaller profile distances mean more similar profiles in this city and year. Distances are not kilometres and should not be compared across cities or years."),
     p(strong("Similar is not better or worse.")," Similarity uses school size, enrolment change, student background and assessment results, not admission eligibility or school quality."),
     p(class = "hint", "Only schools with all eight inputs, including a published 2019–20 enrolment baseline, are included. English- and French-language schools may appear together."),
     tags$details(tags$summary("How these schools are found · eight inputs and limitations"),

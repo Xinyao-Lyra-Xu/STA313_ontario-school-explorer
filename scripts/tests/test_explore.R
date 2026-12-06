@@ -17,7 +17,13 @@ check("SEARCH-NAME","case-insensitive partial name filters only the list, not ma
  rows()==1 && grepl("Agincourt",js("$('.school-row .school-name').text()")) && mapstat()$n+missing_loc()==TOR)
 js("$('#school_query').val('no such school qqq').trigger('input');null");idle(.5)
 check("SEARCH-NAME","unmatched school query has an explicit empty list",rows()==0 && grepl("No schools",js("$('#school_list').text()")))
-js("$('#school_query').val('').trigger('input');null");idle(.5)
+# Clearing an unmatched name must preserve the selected context and comparison.
+before_clear <- js("JSON.stringify({city:$('#f_muni').val(),year:$('#f_year').val(),type:$('#f_type').val(),language:$('#f_lang').val(),selected:$('.tray-chip-remove').map(function(){return this.dataset.id}).get()})")
+js("document.querySelector('.js-clear-school-query').click();null");idle(.5)
+check('SEARCH-CLEAR','clear unmatched name preserves city/year/type/language and selection',
+ identical(before_clear,js("JSON.stringify({city:$('#f_muni').val(),year:$('#f_year').val(),type:$('#f_type').val(),language:$('#f_lang').val(),selected:$('.tray-chip-remove').map(function(){return this.dataset.id}).get()})")) &&
+ identical(js("$('#school_query').val()"),"") && rows()>0)
+
 set_sel("f_lang","French")
 check("SEARCH-LANG","current French filter includes the verified English-main Agincourt immersion listing",
  js("$('.school-row[data-id=890723]').length")==1 && grepl("French Immersion",js("$('.school-row[data-id=890723]').text()")))

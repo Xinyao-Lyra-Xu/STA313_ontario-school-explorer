@@ -125,6 +125,12 @@ js("document.querySelector('.profile-extra').open=false;null");idle(1)
 check('C1','ranking keeps numbered chart labels and hidden precise descriptions without a table/key',isTRUE(js("(function(){let t=document.getElementById('fraser_plot').data.find(t=>oseMetaOf(t)==='sel');return t.mode==='markers+text' && t.marker.size===24 && document.querySelectorAll('#fraser_accessible li').length===3 && !document.querySelector('#fraser_table,#fraser_legend');})()")))
 identity_issues <- function() unlist(js("(function(){let errors=[],root=getComputedStyle(document.documentElement),ids={};document.querySelectorAll('#compare_selected .selected-item').forEach((e,i)=>ids[e.dataset.id]=i+1);let arr=(v,n)=>Array.isArray(v)?v:Array(n).fill(v);document.querySelectorAll('.view-compare .js-plotly-plot').forEach(g=>g.data.forEach(t=>{let m=oseMetaOf(t);if(!['sel','line'].includes(m))return;let keys=arr(t.customdata,t.x.length),colors=arr(t.marker.color,keys.length),shapes=arr(t.marker.symbol,keys.length),nums=arr(t.text,keys.length);keys.forEach((id,k)=>{if(id==null&&!Number.isFinite(t.y[k]))return;let n=ids[id];if(!n||colors[k].toLowerCase()!==root.getPropertyValue('--id-'+n).trim().toLowerCase()||shapes[k]!==['circle','square','diamond'][n-1]||String(nums[k])!==String(n))errors.push(g.id+':'+id);});}));return errors;})()"))
 check('C1','all charts preserve selection-order colour/shape/number',length(identity_issues())==0,paste(identity_issues(),collapse=';'))
+check('PROFILE-NUMBERS','profile numbers are rendered at readable sizes',
+ isTRUE(js("(function(){let t=document.getElementById('profile_math').data.find(t=>oseMetaOf(t)==='sel');return t.mode==='markers+text' && t.textfont.size>=12 && t.marker.size>=24;})()")))
+check('LITERACY-REFERENCE','literacy keeps the city median but omits incompatible Ontario benchmarks',
+ isTRUE(js("(function(){let shapes=document.getElementById('profile_osslt').layout.shapes||[];return shapes.length===1 && shapes[0].line.dash==='dash';})()")) &&
+ grepl('different student groups',js("$('.profile-row[data-measure=osslt]').text()"),fixed=TRUE))
+
 js("document.querySelector('#compare_selected .selected-item').focus();null")
 b$Input$dispatchKeyEvent(type="keyDown",key="Tab",code="Tab",windowsVirtualKeyCode=9)
 b$Input$dispatchKeyEvent(type="keyUp",key="Tab",code="Tab",windowsVirtualKeyCode=9)

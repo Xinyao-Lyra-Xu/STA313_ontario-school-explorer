@@ -41,7 +41,7 @@ compare_view <- function() {
           ),
           conditionalPanel(
             "input.profile_mode === 'profile'",
-            p(class = "hint", "Each row has its own scale. Compare schools within a row; do not add distances across different measures."),
+            p(class = "hint", "Each row has its own scale. Compare schools within a row; do not add distances across different measures. Position labels describe reporting city schools, not school-quality ranks."),
             div(class = "profile-legend",
               span("● Other city schools"),
               span(class = "median-key",
