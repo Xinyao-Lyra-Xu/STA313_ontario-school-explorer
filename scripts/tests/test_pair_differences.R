@@ -36,3 +36,8 @@ stopifnot(
   grepl('current enrolment', compare_difference_question('enrolment', row(c(NA_real_, 70), 'students')$selected))
 )
 cat('Assessment comparability and missing-data questions: passed\n')
+stopifnot(
+  grepl('equal at displayed precision', compare_difference_question('math', row(c(60.01, 60.04))$selected)),
+  grepl('class sizes', compare_difference_question('enrolment', row(c(500, 500), 'students')$selected))
+)
+cat('Equal-value question checks: passed\n')

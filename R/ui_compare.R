@@ -30,15 +30,10 @@ compare_view <- function() {
       p(class = "compare-takeaway",
         textOutput("compare_takeaway", inline = TRUE)),
 
-      div(class = "panel differences-panel",
-          compare_question("Start here", "Differences to discuss"),
-          p(class = "hint", "Assessment gaps are shown only for matching languages and periods. Percentage-point gaps compare reported percentages: 70% versus 60% is 10 percentage points. Published values are rounded; these differences do not establish school quality or predict your child’s results."),
-          uiOutput("compare_differences"),
-          p(class = "hint", "Use the profiles below for exact values, city context and sources. Bring the questions to an open house; the printable sheet is under Questions to ask at an open house.")),
-
       div(class = "panel profile-panel",
           compare_question("Compare", "School size and assessment results"),
           p("Compare your selected schools with all eligible city schools, regardless of map filters. Student background and enrolment change are available below."),
+          p(class = "hint", "Open Differences and questions beneath a measure to see pairwise gaps and a question to bring to an open house. Percentages differ in percentage points; 70% versus 60% is 10 points. Rounded results describe cohorts, not school quality or your child’s future results."),
           radioButtons(
             "profile_mode",
             "View profile as",

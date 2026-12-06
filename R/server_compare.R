@@ -118,6 +118,10 @@ compare_difference_question <- function(key, selected) {
   if (any(!is.finite(selected$value))) return(if (key == "enrolment")
     "What current enrolment, class-size and course-availability information can families review?" else
     "Which recent assessment results and participation information can families review, and what learning supports are available?")
+  displayed <- round(selected$value, if (key == "enrolment") 0 else 1)
+  if (length(displayed) > 1L && length(unique(displayed)) == 1L) return(if (key == "enrolment")
+    "Published enrolments are equal at displayed precision. How do class sizes and course availability differ?" else
+    "Published percentages are equal at displayed precision. What learning supports and participation context should families compare beyond these results?")
   switch(key,
     enrolment = "How does current enrolment affect class sizes, course availability and the Grade 8–9 transition?",
     osslt = "What literacy supports are available, and which students are included in these first-attempt results?",
@@ -299,7 +303,6 @@ compare_server <- function(input, output, session, state, data, scope) {
       format(min(v), big.mark=','), '–', format(max(v), big.mark=','),
       ' students. City school median: ', format(r$median, big.mark=','), '.')
   })
-  output$compare_differences <- renderUI(compare_differences_ui(profile()))
   output$profile_rows <- renderUI(compare_matrix_ui(profile()))
   output$profile_table <- renderUI(compare_table_ui(profile()))
   for (key in c('enrolment','enrolment_change',names(POPULATION_MEASURES),'math','math_academic','math_applied','osslt')) local({
