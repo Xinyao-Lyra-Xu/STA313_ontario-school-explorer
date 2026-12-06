@@ -93,6 +93,7 @@ compare_matrix_ui <- function(model) {
           })),
           div(class = "profile-foot",
             if (r$key == "osslt") p(class = "hint", "School and Ontario literacy figures use different student groups. No Ontario benchmark line is drawn; the city median compares reported school rates."),
+            if (r$key == "enrolment" || r$group == "Results") compare_row_differences_ui(r),
             compare_row_notes(r)))
     }))
   }
@@ -104,6 +105,30 @@ compare_matrix_ui <- function(model) {
       tags$summary(sprintf("Student context and enrolment change (%d indicators)", length(extra))),
       p(class = "hint", "Background information to help you ask about school supports. These percentages do not measure school quality. English-related indicators retain their English-based definitions at French-language schools; they are not language-proficiency scores."),
       render_rows(extra)))
+}
+
+# Shared content for Profile, Exact table and the open-house print sheet.
+compare_row_differences_ui <- function(r, print = FALSE) {
+  if (nrow(r$selected) < 2L) return(NULL)
+  short <- r
+  short$selected$school_name <- paste("School", r$selected$num)
+  gaps <- compare_pair_differences(short)
+  pairs <- utils::combn(seq_len(nrow(r$selected)), 2L)
+  content <- tagList(
+    tags$ul(class = "difference-pairs", lapply(seq_along(gaps), function(i) {
+      tags$li(div(class = "difference-identities", lapply(pairs[, i], function(j) {
+        s <- r$selected[j, ]
+        span(class = if (print) "difference-identity" else "difference-identity compare-linked",
+          tabindex = if (!print) "0" else NULL, `data-id` = s$school_id,
+          `aria-label` = paste("School", s$num, s$school_name), title = s$school_name,
+          compare_badge(s$num), span(s$school_name))
+      })), p(gaps[i]))
+    })),
+    p(class = "difference-ask", strong("Ask the school: "),
+      compare_difference_question(r$key, r$selected)))
+  if (print) div(class = "print-difference", h3(r$label),
+    p(class = "difference-period", r$period), content) else
+    tags$details(class = "row-differences", tags$summary("Differences and questions"), content)
 }
 
 compare_table_ui <- function(model) {
@@ -196,6 +221,7 @@ compare_table_ui <- function(model) {
                   r$n, r$total
                 )
               ),
+              if (r$key == "enrolment" || r$group == "Results") compare_row_differences_ui(r),
               tags$details(
                 tags$summary("Reporting details and sources"),
                 compare_reporting_notes(r)
@@ -268,12 +294,16 @@ compare_questions_ui <- function(model, data, compact = FALSE) {
 }
 
 compare_print_ui <- function(model, data) {
-  tagList(h1("Our school comparison · open-house notes"),p(paste(model$city,"· record",year_label(model$year),"· Context, not ranking")),
+  tagList(h1("Our school comparison · open-house notes"),p(paste(model$city,"· record",year_label(model$year),"· School profiles and open-house questions")),
     if(model$year %in% c("2019-2020","2020-2021")) p("All assessment rows below: 2018–19 results repeated in this record; no new assessment. Academic and Applied are separate groups."),
     tags$table(class="print-profile",tags$thead(tags$tr(tags$th(scope="col","Measure"),lapply(seq_len(nrow(model$schools)),function(i)
       tags$th(scope="col",compare_badge(i),model$schools$school_name[i])))),
       tags$tbody(lapply(model$rows,function(r)tags$tr(tags$th(scope="row",r$label, tags$br(), tags$small(paste(r$unit, r$period, sep = " · "))),
         lapply(r$selected$display,function(v)tags$td(v)))))),
+    h2("Differences and questions"),
+    p(class = "print-caveats", "Differences use rounded published values. Assessment gaps require matching languages and periods. Percentage differences are in percentage points; they do not establish school quality or predict an individual result."),
+    lapply(Filter(function(r) r$key == "enrolment" || r$group == "Results", model$rows),
+      compare_row_differences_ui, print = TRUE),
     div(style = paste0("--print-school-count:", nrow(model$schools), ";"),
       compare_questions_ui(model,data,compact=TRUE)),
     p(class="print-caveats","Missing is not zero. Enrolment is rounded, all grades; SP means fewer than 50, not published. Change uses the immediately preceding year only. Population percentages are rounded; fewer than 10 represented individuals are suppressed; 0/100 may be rounded. Low-income context estimates pupils’ home-postcode areas, not individual family income or the school neighbourhood. Current 2024–25 metadata cite 2021 Census; archived definitions cite 2016."),

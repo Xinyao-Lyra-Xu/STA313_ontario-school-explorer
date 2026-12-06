@@ -262,3 +262,20 @@
 .fraser-period { font-weight: 600; margin-bottom: 4px; }
 .fraser-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px;
   overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* Measure-level disclosures keep the charts first; print expands the same content. */
+.row-differences { margin:10px 0; }
+.difference-pairs { padding-left:20px; margin:12px 0; }
+.difference-pairs li { margin-bottom:12px; font-variant-numeric:tabular-nums; }
+.difference-identities { display:flex; flex-wrap:wrap; gap:8px 16px; }
+.difference-identity { display:inline-flex; align-items:center; gap:6px; min-width:0; overflow-wrap:anywhere; }
+.difference-identity .compare-badge { width:24px; height:24px; flex:0 0 24px; }
+.difference-identity:focus-visible { outline:2px solid var(--btn); outline-offset:3px; }
+.difference-pairs p { margin:6px 0; }
+.difference-ask { margin:8px 0; }
+.difference-period { color:var(--muted); font-size:13px; }
+@media print {
+  .print-difference { break-inside:avoid; margin:10pt 0; }
+  .print-difference h3 { margin-bottom:4pt; }
+  .print-difference p { margin:3pt 0; }
+}
