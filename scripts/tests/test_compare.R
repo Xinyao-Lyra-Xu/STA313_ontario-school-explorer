@@ -127,6 +127,8 @@ identity_issues <- function() unlist(js("(function(){let errors=[],root=getCompu
 check('C1','all charts preserve selection-order colour/shape/number',length(identity_issues())==0,paste(identity_issues(),collapse=';'))
 check('PROFILE-NUMBERS','profile numbers are rendered at readable sizes',
  isTRUE(js("(function(){let t=document.getElementById('profile_math').data.find(t=>oseMetaOf(t)==='sel');return t.mode==='markers+text' && t.textfont.size>=12 && t.marker.size>=24;})()")))
+check('PROFILE-SPACING','selected-school lanes leave space between 24px numbered markers',
+ isTRUE(js("(function(){let g=document.getElementById('profile_math'),t=g.data.find(t=>oseMetaOf(t)==='sel'),ys=t.y.map(y=>g._fullLayout.yaxis.l2p(y)).sort((a,b)=>a-b);return ys.length===3 && ys.slice(1).every((y,i)=>y-ys[i]>=26);})()")))
 check('LITERACY-REFERENCE','literacy keeps the city median but omits incompatible Ontario benchmarks',
  isTRUE(js("(function(){let shapes=document.getElementById('profile_osslt').layout.shapes||[];return shapes.length===1 && shapes[0].line.dash==='dash';})()")) &&
  grepl('different student groups',js("$('.profile-row[data-measure=osslt]').text()"),fixed=TRUE))
