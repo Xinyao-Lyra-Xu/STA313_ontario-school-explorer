@@ -125,6 +125,10 @@ js("document.querySelector('.profile-extra').open=false;null");idle(1)
 check('C1','ranking keeps numbered chart labels and hidden precise descriptions without a table/key',isTRUE(js("(function(){let t=document.getElementById('fraser_plot').data.find(t=>oseMetaOf(t)==='sel');return t.mode==='markers+text' && t.marker.size===24 && document.querySelectorAll('#fraser_accessible li').length===3 && !document.querySelector('#fraser_table,#fraser_legend');})()")))
 identity_issues <- function() unlist(js("(function(){let errors=[],root=getComputedStyle(document.documentElement),ids={};document.querySelectorAll('#compare_selected .selected-item').forEach((e,i)=>ids[e.dataset.id]=i+1);let arr=(v,n)=>Array.isArray(v)?v:Array(n).fill(v);document.querySelectorAll('.view-compare .js-plotly-plot').forEach(g=>g.data.forEach(t=>{let m=oseMetaOf(t);if(!['sel','line'].includes(m))return;let keys=arr(t.customdata,t.x.length),colors=arr(t.marker.color,keys.length),shapes=arr(t.marker.symbol,keys.length),nums=arr(t.text,keys.length);keys.forEach((id,k)=>{if(id==null&&!Number.isFinite(t.y[k]))return;let n=ids[id];if(!n||colors[k].toLowerCase()!==root.getPropertyValue('--id-'+n).trim().toLowerCase()||shapes[k]!==['circle','square','diamond'][n-1]||String(nums[k])!==String(n))errors.push(g.id+':'+id);});}));return errors;})()"))
 check('C1','all charts preserve selection-order colour/shape/number',length(identity_issues())==0,paste(identity_issues(),collapse=';'))
+# Keep #27's actual-browser geometry check, relative to the submitted marker
+# diameter rather than requiring the reverted 24px numbered-marker design.
+check('PROFILE-SPACING','three selected-school lanes leave a gap between actual marker edges',
+ isTRUE(js("(function(){let g=document.getElementById('profile_math'),t=g.data.find(t=>oseMetaOf(t)==='sel'),ys=t.y.map(y=>g._fullLayout.yaxis.l2p(y)).sort((a,b)=>a-b),size=Math.max(...[].concat(t.marker.size)),stroke=Math.max(...[].concat(t.marker.line.width));return ys.length===3 && ys.slice(1).every((y,i)=>y-ys[i]>=size+stroke+2);})()")))
 js("document.querySelector('#compare_selected .selected-item').focus();null")
 b$Input$dispatchKeyEvent(type="keyDown",key="Tab",code="Tab",windowsVirtualKeyCode=9)
 b$Input$dispatchKeyEvent(type="keyUp",key="Tab",code="Tab",windowsVirtualKeyCode=9)
@@ -182,6 +186,10 @@ check('C10','full shortlist replaces only school 3 and rebuilds identities',iden
 js("$('#back_to_map').click();null");idle(1)
 check('C10','return Explore shares the replaced selection',all(new_ids %in% unlist(js("$('.tray-chip-remove').map(function(){return this.dataset.id}).get()"))))
 js("$('.js-go-compare:visible').click();null");idle(1)
+js("document.getElementById('undo_school_replacement').click();null");idle(1)
+check('UNDO','pre-submission Undo restores the original three schools after navigation',
+ identical(unlist(js("$('#compare_selected .selected-item').map(function(){return this.dataset.id}).get()")),trio) &&
+ identical(js("$('#similar_anchor').val()"),'890723') && length(identity_issues())==0)
 # Three-step narrative and keyboard return.
 js("document.getElementById('math_story').scrollIntoView();document.getElementById('math_story').focus();document.getElementById('math_story').click();null");idle(1)
 check('C9','step 1 retains registrations/denominator caveat',grepl('360 and 520',js("$('#compare-story').text()"),fixed=TRUE))
@@ -212,4 +220,28 @@ for(w in c(1440,1366,390)) {
  check('C11',paste('visible chart labels at least 12px at',w),isTRUE(js("Array.from(document.querySelectorAll('.view-compare .js-plotly-plot text')).filter(e=>e.getBoundingClientRect().width).every(e=>parseFloat(getComputedStyle(e).fontSize)>=12)")))
 }
 full_page('compare_full_1440.png');reset_view()
+# The submitted open-house questions and print route must survive removing #28.
+js("document.querySelector('.js-compare-print').closest('details').open=true;null");idle(1)
+check('OPEN-HOUSE','all three schools retain four original open-house questions',
+ js("$('#questions .question-school').length")==3 && js("$('#questions .question-school li').length")==12)
+js("window.oseSavedPrint=window.print;window.osePrintCalls=0;window.print=()=>{window.osePrintCalls++};document.querySelector('.js-compare-print').click();null")
+check('PRINT','open-house print button invokes browser printing',js('window.osePrintCalls')==1)
+js("window.print=window.oseSavedPrint;delete window.oseSavedPrint;null")
+for (n in c(3,2)) {
+ if(n==2) {js("$('#back_to_map').click();null");idle(1);clear_tray();for(id in trio[1:2])add_any(id);js("$('.js-go-compare:visible').click();null");idle(2)}
+ b$Emulation$setEmulatedMedia(media='print');idle(1)
+ # Shiny's output wrapper uses display:contents; test its printable container,
+ # not jQuery :visible on the wrapper (which has no box of its own).
+ print_state <- js("({rows:$('#print_summary .print-profile tbody tr').length,headers:$('#print_summary .print-profile thead th').length,schools:$('#print_summary .question-school').length,media:matchMedia('print').matches,outputDisplay:getComputedStyle(document.getElementById('print_summary')).display,printDisplay:getComputedStyle(document.querySelector('.compare-print-only')).display,explore:$('.view-explore:visible').length})")
+ check('PRINT',paste(n,'schools retain the original eight-measure print table and question cards'),
+  js("$('#print_summary .print-profile tbody tr').length")==8 &&
+  js("$('#print_summary .print-profile thead th').length")==n+1 &&
+  js("$('#print_summary .question-school').length")==n &&
+  isTRUE(js("matchMedia('print').matches && getComputedStyle(document.querySelector('.compare-print-only')).display==='block' && $('.view-explore:visible').length===0")),
+  as.character(jsonlite::toJSON(print_state,auto_unbox=TRUE)))
+ pdf <- b$Page$printToPDF(printBackground=TRUE,preferCSSPageSize=TRUE)
+ writeBin(jsonlite::base64_dec(pdf$data),file.path(out_dir,paste0('open_house_',n,'_schools.pdf')))
+ check('PRINT',paste(n,'school print produces a PDF'),file.info(file.path(out_dir,paste0('open_house_',n,'_schools.pdf')))$size>5000)
+ b$Emulation$setEmulatedMedia(media='screen');idle(.5)
+}
 js("$('#back_to_map').click();null");idle(1)

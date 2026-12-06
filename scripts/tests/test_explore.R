@@ -18,6 +18,22 @@ check("SEARCH-NAME","case-insensitive partial name filters only the list, not ma
 js("$('#school_query').val('no such school qqq').trigger('input');null");idle(.5)
 check("SEARCH-NAME","unmatched school query has an explicit empty list",rows()==0 && grepl("No schools",js("$('#school_list').text()")))
 js("$('#school_query').val('').trigger('input');null");idle(.5)
+# Retain the non-default-context regression from #27, using the submitted
+# search field rather than the post-submission Clear search button.
+set_muni("Ottawa")
+set_sel("f_year","2023-2024")
+set_sel("f_type","Catholic")
+set_sel("f_lang","English")
+clear_id <- js("document.querySelector('.school-row .btn-compare').dataset.id")
+add(clear_id)
+js("$('#school_query').val('no such school qqq').trigger('input');null");idle(.5)
+check('SEARCH-CLEAR','unmatched name keeps the selected school in a non-default context',
+ rows()==0 && js("$('.tray-chip-remove').length")==1)
+before_clear <- js("JSON.stringify({city:$('#f_muni').val(),year:$('#f_year').val(),type:$('#f_type').val(),language:$('#f_lang').val(),selected:$('.tray-chip-remove').map(function(){return this.dataset.id}).get()})")
+js("$('#school_query').val('').trigger('input').trigger('change');null");idle(.5)
+check('SEARCH-CLEAR','editing search back to empty preserves filters and selection',
+ identical(before_clear,js("JSON.stringify({city:$('#f_muni').val(),year:$('#f_year').val(),type:$('#f_type').val(),language:$('#f_lang').val(),selected:$('.tray-chip-remove').map(function(){return this.dataset.id}).get()})")) && rows()>0)
+fresh_start()
 set_sel("f_lang","French")
 check("SEARCH-LANG","current French filter includes the verified English-main Agincourt immersion listing",
  js("$('.school-row[data-id=890723]').length")==1 && grepl("French Immersion",js("$('.school-row[data-id=890723]').text()")))
@@ -45,8 +61,9 @@ js("$('#home_address').val('').trigger('input');window.fetch=window.oseOriginalF
 
 cat("\n== A1-A5 self-explanatory layer (map view) ==\n")
 howto <- js("$('.howto').text().replace(/\\s+/g,' ')")
-check("A1", "How to use strip: audience, no ranking, 3 steps (filters, inspect, + Compare)",
-      js("$('.howto .howto-step').length") == 3 && grepl("Grade 9", howto) && grepl("does not rank", howto) &&
+check("A1", "How to use strip: audience, context vs third-party rating, 3 steps (filters, inspect, + Compare)",
+      js("$('.howto .howto-step').length") == 3 && grepl("Grade 9", howto) &&
+        grepl("School profiles provide context", howto) && grepl("third-party academic rating", howto) &&
         grepl("city", howto) && grepl("map or list", howto) && grepl("+ Compare", howto, fixed = TRUE))
 check("A2", "workflow guide is explanatory, not clickable navigation", js("$('.workflow-guide').length") == 1 && js("$('.step-btn').length") == 0)
 tips <- c(year = tip_text("year"), enrolment = tip_text("enrolment"))
