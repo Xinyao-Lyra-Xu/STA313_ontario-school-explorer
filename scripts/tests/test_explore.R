@@ -17,7 +17,24 @@ check("SEARCH-NAME","case-insensitive partial name filters only the list, not ma
  rows()==1 && grepl("Agincourt",js("$('.school-row .school-name').text()")) && mapstat()$n+missing_loc()==TOR)
 js("$('#school_query').val('no such school qqq').trigger('input');null");idle(.5)
 check("SEARCH-NAME","unmatched school query has an explicit empty list",rows()==0 && grepl("No schools",js("$('#school_list').text()")))
+# Non-default context and a nonempty tray distinguish Clear search from Reset.
 js("$('#school_query').val('').trigger('input');null");idle(.5)
+set_muni("Ottawa")
+set_sel("f_year","2023-2024")
+set_sel("f_type","Catholic")
+set_sel("f_lang","English")
+clear_id <- js("document.querySelector('.school-row .btn-compare').dataset.id")
+add(clear_id)
+js("$('#school_query').val('no such school qqq').trigger('input');null");idle(.5)
+check('SEARCH-CLEAR','test starts with an unmatched name and one selected school',
+ rows()==0 && js("$('.tray-chip-remove').length")==1)
+before_clear <- js("JSON.stringify({city:$('#f_muni').val(),year:$('#f_year').val(),type:$('#f_type').val(),language:$('#f_lang').val(),selected:$('.tray-chip-remove').map(function(){return this.dataset.id}).get()})")
+js("document.querySelector('.js-clear-school-query').click();null");idle(.5)
+check('SEARCH-CLEAR','clear unmatched name preserves city/year/type/language and selection',
+ identical(before_clear,js("JSON.stringify({city:$('#f_muni').val(),year:$('#f_year').val(),type:$('#f_type').val(),language:$('#f_lang').val(),selected:$('.tray-chip-remove').map(function(){return this.dataset.id}).get()})")) &&
+ identical(js("$('#school_query').val()"),"") && rows()>0)
+fresh_start()
+
 set_sel("f_lang","French")
 check("SEARCH-LANG","current French filter includes the verified English-main Agincourt immersion listing",
  js("$('.school-row[data-id=890723]').length")==1 && grepl("French Immersion",js("$('.school-row[data-id=890723]').text()")))
